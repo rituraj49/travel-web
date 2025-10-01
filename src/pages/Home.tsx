@@ -1,6 +1,10 @@
+import FlightSearchBar from "../components/FlightSearchBar"
+
 function Home() {
   return (
-    <div>Home</div>
+    <div>
+      <FlightSearchBar />
+    </div>
   )
 }
 export default Home

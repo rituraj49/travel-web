@@ -1,6 +1,101 @@
-import { Box } from "@mui/material";
+import { Box, Button } from "@mui/material";
+import LocationAutocomplete from "./LocationAutocomplete";
+import { useAppDispatch, useAppSelector } from "../redux/store/hooks";
+import axiosInstance from "../config/axios.config";
+import { useEffect, useState } from "react";
+import { setFrom, setTo } from "../redux/slices/flightSearchSlice";
+import { debouncedFetcher } from "../utils";
 
 function FlightSearchBar() {
+  const dispatch = useAppDispatch();
+  const { params } = useAppSelector((state) => state.flightSearch);
+  
+  const [fromInput, setFromInput] = useState("");
+  const [fromSuggestions, setFromSuggestions] = useState([]);
+  const [fromLoading, setFromLoading] = useState(false);
+
+  const [toInput, setToInput] = useState("");
+  const [toSuggestions, setToSuggestions] = useState([]);
+  const [toLoading, setToLoading] = useState(false);
+  
+  const fetchSuggestions = async (type: string, keyword: string) => {
+      try {
+          type === "from" ? setFromLoading(true) : setToLoading(true);
+          const response = await axiosInstance.get(`/locations/search?keyword=${keyword}`);
+          console.log(response);
+          // setFromSuggestions(response.data.flatMap(loc => loc.groupData || []));
+          const suggestions = response.data.flatMap((entry: any) => {
+              return entry.groupData.length > 0 ?  [entry, ...entry.groupData] : [entry];
+          });
+          
+          if(type === "from") setFromSuggestions(suggestions);
+          
+          if(type === "to") setToSuggestions(suggestions);
+      } catch (error) {
+          console.error(error);
+      } finally {
+          setFromLoading(false);
+          setToLoading(false);
+      }
+  }
+
+  const handleFromInputChange = (_: React.SyntheticEvent, newVal: string, reason: string) => {
+      if(reason === "clear") {
+        setFromInput("");
+        setFromSuggestions([]);
+        return;
+      }
+      if(reason === 'input') {
+        setFromInput(newVal);
+      }
+
+      if(newVal?.length === 0) {
+        setFromInput("");
+        setFromSuggestions([]);
+      }
+  }
+  
+  const handleToInputChange = (_: React.SyntheticEvent, newVal: string, reason: string) => {
+      if(reason === "clear") {
+        setToInput("");
+        setToSuggestions([]);
+        return;
+      }
+      if(reason === 'input') {
+        setToInput(newVal);
+      }
+
+      if(newVal?.length === 0) {
+        setToInput("");
+        setToSuggestions([]);
+      }
+  }
+  
+  function handleLocationChange(location: any, type: string): void {
+    console.log("locat in handl: ", location, type)
+    if(type === "from") {
+      dispatch(setFrom(location.iata))
+      setFromInput(location.iata + " " + location.name);
+    } else if(type === "to") {
+      dispatch(setTo(location.iata))
+      setToInput(location.iata + " " + location.name);
+    }
+  }
+
+  useEffect(() => {
+    const fetchFromSuggestions = () => {
+      fetchSuggestions("from", fromInput)
+    }
+    debouncedFetcher(fetchFromSuggestions);
+  }, [params.from]);
+
+  useEffect(() => {
+    const fetchToSuggestions = () => {
+      fetchSuggestions("to", toInput)
+    }
+    debouncedFetcher(fetchToSuggestions);
+  }, [params.to]);
+
   return (
      <Box
       sx={{
@@ -16,6 +111,25 @@ function FlightSearchBar() {
         alignItems: "center",
       }}
     >
+      <LocationAutocomplete 
+        options={fromSuggestions}
+        onChange={(_: React.SyntheticEvent, newVal: string) => handleLocationChange(newVal, "from")}
+        onInputChange={handleFromInputChange}
+        inputValue={fromInput}
+        value={fromSuggestions.find((s: any) => s.iata === params.from) || null}
+        loading={fromLoading}
+        inputLabel="From"
+      />
+      
+      <LocationAutocomplete 
+        options={toSuggestions}
+        onChange={(_: React.SyntheticEvent, newVal: string) => handleLocationChange(newVal, "to")}
+        onInputChange={handleToInputChange}
+        inputValue={toInput}
+        value={toSuggestions.find((s: any) => s.iata === params.to) || null}
+        loading={toLoading}
+        inputLabel="To"
+      />
 
     </Box>
   )
