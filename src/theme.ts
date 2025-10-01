@@ -26,4 +26,55 @@ export const theme = createTheme({
     body2: { fontSize: '0.875rem', fontWeight: 400 },
     button: { fontSize: '0.875rem', fontWeight: 500, textTransform: 'none' },
   },
+
+  components: {
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: '8px',
+          padding: '10px 20px',
+          fontSize: '0.875rem',
+          fontWeight: 500,
+          textTransform: 'none',
+          boxShadow: 'none',
+          '&:hover': {
+            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+          },
+        },
+        contained: {
+          backgroundColor: '#EF7722',
+          color: '#FFFFFF',
+          '&:hover': {
+            backgroundColor: '#D65A0A',
+          },
+          '&:disabled': {
+            backgroundColor: '#EBEBEB',
+            color: '#9E9E9E',
+          },
+        },
+        outlined: {
+          borderColor: '#EF7722',
+          color: '#EF7722',
+          '&:hover': {
+            borderColor: '#D65A0A',
+            backgroundColor: 'rgba(239, 119, 34, 0.04)',
+          },
+        },
+        text: {
+          color: '#EF7722',
+          '&:hover': {
+            backgroundColor: 'rgba(239, 119, 34, 0.04)',
+          },
+        },
+        sizeSmall: {
+          padding: '6px 16px',
+          fontSize: '0.75rem',
+        },
+        sizeLarge: {
+          padding: '14px 28px',
+          fontSize: '1rem',
+        },
+      },
+    },
+  },
 });
