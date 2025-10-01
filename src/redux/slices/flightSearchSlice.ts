@@ -14,12 +14,12 @@ interface FlightSearchParams {
 interface FlightSearchState {
     params: FlightSearchParams;
     flightClasses: string[];
-    fromInput: string;
-    fromSuggestions: string[];
-    fromLoading: boolean;
-    toInput: string;
-    toSuggestions: string[];
-    toLoading: boolean;
+    // fromInput: string;
+    // fromSuggestions: string[];
+    // fromLoading: boolean;
+    // toInput: string;
+    // toSuggestions: string[];
+    // toLoading: boolean;
 }
 
 const initialState: FlightSearchState = {
@@ -34,12 +34,12 @@ const initialState: FlightSearchState = {
         infants: 0,
     },
     flightClasses: ["Economy", "Premium_Economy", "Business", "First"],
-    fromInput: "",
-    fromSuggestions: [],
-    fromLoading: false,
-    toInput: "",
-    toSuggestions: [],
-    toLoading: false,
+    // fromInput: "",
+    // fromSuggestions: [],
+    // fromLoading: false,
+    // toInput: "",
+    // toSuggestions: [],
+    // toLoading: false,
 }
 
 const flightSearchSlice = createSlice({
@@ -73,32 +73,32 @@ const flightSearchSlice = createSlice({
         updateParams(state, action: PayloadAction<Partial<FlightSearchParams>>) {
             state.params = { ...state.params, ...action.payload };
         },
-        setFromInput(state, action: PayloadAction<string>) {
-            state.fromInput = action.payload;
-        },
-        setFromSuggestions(state, action: PayloadAction<string[]>) {
-            state.fromSuggestions = action.payload;
-        },
-        setFromLoading(state, action: PayloadAction<boolean>) {
-            state.fromLoading = action.payload;
-        },
-        setToInput(state, action: PayloadAction<string>) {
-            state.toInput = action.payload;
-        },
-        setToSuggestions(state, action: PayloadAction<string[]>) {
-            state.toSuggestions = action.payload;
-        },
-        setToLoading(state, action: PayloadAction<boolean>) {
-            state.toLoading = action.payload;
-        },
+        // setFromInput(state, action: PayloadAction<string>) {
+        //     state.fromInput = action.payload;
+        // },
+        // setFromSuggestions(state, action: PayloadAction<string[]>) {
+        //     state.fromSuggestions = action.payload;
+        // },
+        // setFromLoading(state, action: PayloadAction<boolean>) {
+        //     state.fromLoading = action.payload;
+        // },
+        // setToInput(state, action: PayloadAction<string>) {
+        //     state.toInput = action.payload;
+        // },
+        // setToSuggestions(state, action: PayloadAction<string[]>) {
+        //     state.toSuggestions = action.payload;
+        // },
+        // setToLoading(state, action: PayloadAction<boolean>) {
+        //     state.toLoading = action.payload;
+        // },
         resetSearch(state) {
             state.params = initialState.params;
-            state.fromInput = "";
-            state.fromSuggestions = [];
-            state.fromLoading = false;
-            state.toInput = "";
-            state.toSuggestions = [];
-            state.toLoading = false;
+            // state.fromInput = "";
+            // state.fromSuggestions = [];
+            // state.fromLoading = false;
+            // state.toInput = "";
+            // state.toSuggestions = [];
+            // state.toLoading = false;
         }
     },
     extraReducers: (builder) => {
@@ -116,12 +116,12 @@ export const {
   setChildren,
   setInfants,
   updateParams,
-  setFromInput,
-  setFromSuggestions,
-  setFromLoading,
-  setToInput,
-  setToSuggestions,
-  setToLoading,
+//   setFromInput,
+//   setFromSuggestions,
+//   setFromLoading,
+//   setToInput,
+//   setToSuggestions,
+//   setToLoading,
   resetSearch,
 } = flightSearchSlice.actions;
 
