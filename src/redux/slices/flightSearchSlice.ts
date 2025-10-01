@@ -4,8 +4,8 @@ interface FlightSearchParams {
     from: string;
     to: string;
     flightClass: string;
-    departureDate: string | null;
-    returnDate: string | null;
+    departureDate: Date | null;
+    returnDate: Date | null;
     adults: number;
     children: number;
     infants: number;
@@ -55,10 +55,10 @@ const flightSearchSlice = createSlice({
         setFlightClass(state, action: PayloadAction<string>) {
             state.params.flightClass = action.payload;
         },
-        setDepartureDate(state, action: PayloadAction<string | null>) {
+        setDepartureDate(state, action: PayloadAction<Date | null>) {
             state.params.departureDate = action.payload;
         },
-        setReturnDate(state, action: PayloadAction<string | null>) {
+        setReturnDate(state, action: PayloadAction<Date | null>) {
             state.params.returnDate = action.payload;
         },
         setAdults(state, action: PayloadAction<number>) {

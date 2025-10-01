@@ -1,10 +1,12 @@
-import { Box, Button } from "@mui/material";
+import { Box, Button, ClickAwayListener, Popper, TextField, Typography } from "@mui/material";
 import LocationAutocomplete from "./LocationAutocomplete";
 import { useAppDispatch, useAppSelector } from "../redux/store/hooks";
 import axiosInstance from "../config/axios.config";
-import { useEffect, useState } from "react";
-import { setFrom, setTo } from "../redux/slices/flightSearchSlice";
+import { useEffect, useRef, useState } from "react";
+import { setDepartureDate, setFrom, setReturnDate, setTo } from "../redux/slices/flightSearchSlice";
 import { debouncedFetcher } from "../utils";
+import { theme } from "../theme";
+import { DatePicker } from "@mui/x-date-pickers";
 
 function FlightSearchBar() {
   const dispatch = useAppDispatch();
@@ -18,12 +20,15 @@ function FlightSearchBar() {
   const [toSuggestions, setToSuggestions] = useState([]);
   const [toLoading, setToLoading] = useState(false);
   
+  const [calendarOpen, setCalendarOpen] = useState(false);
+
+  const anchorRef = useRef(null);
+
   const fetchSuggestions = async (type: string, keyword: string) => {
       try {
           type === "from" ? setFromLoading(true) : setToLoading(true);
           const response = await axiosInstance.get(`/locations/search?keyword=${keyword}`);
           console.log(response);
-          // setFromSuggestions(response.data.flatMap(loc => loc.groupData || []));
           const suggestions = response.data.flatMap((entry: any) => {
               return entry.groupData.length > 0 ?  [entry, ...entry.groupData] : [entry];
           });
@@ -130,7 +135,43 @@ function FlightSearchBar() {
         loading={toLoading}
         inputLabel="To"
       />
-
+{/* 
+      <TextField
+        inputRef={anchorRef}
+        label="Departure - Return"
+        value={`${params?.departureDate} - ${params?.returnDate}`}
+        onClick={() => setCalendarOpen(true)}
+        fullWidth
+      />
+      <Popper
+        open={calendarOpen}
+        anchorEl={anchorRef.current}
+        placement="bottom-start"
+      >
+        <ClickAwayListener
+          onClickAway={() => setCalendarOpen(false)}
+        >
+          <Box sx={{ display: "flex", gap: 2, p: 2, bgcolor: theme.palette.background.paper, borderRadius: 2, boxShadow: 3 }}>
+            <Box>
+              <Typography variant="subtitle1">Departure</Typography>
+              <DatePicker 
+                value={params.departureDate}
+                onChange={(newVal) => dispatch(setDepartureDate(newVal))}
+                disablePast
+              />
+            </Box>
+            <Box>
+              <Typography variant="subtitle1">Return</Typography>
+              <DatePicker 
+                value={params.returnDate}
+                onChange={(newVal) => dispatch(setReturnDate(newVal))}
+                disablePast
+                minDate={params.departureDate || undefined}
+              />
+            </Box>
+          </Box>
+        </ClickAwayListener>
+      </Popper> */}
     </Box>
   )
 }
