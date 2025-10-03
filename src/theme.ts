@@ -37,6 +37,8 @@ export const theme = createTheme({
           fontWeight: 500,
           textTransform: 'none',
           boxShadow: 'none',
+          border: 'none !important',
+          outline: 'none !important',
           '&:hover': {
             boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
           },

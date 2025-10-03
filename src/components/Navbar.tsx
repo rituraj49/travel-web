@@ -12,20 +12,20 @@ import {
   ListItem,
   ListItemButton,
   ListItemText,
-  Divider,
   useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import FlightTakeoffIcon from "@mui/icons-material/FlightTakeoff";
 import { useNavigate } from "react-router-dom";
 
 const navItems = [
-  "Search Flight",
-  "Hotel Search",
-  "Car Rental",
-  "Packages",
-  "Activities",
-  "Check Booking",
+  { label: "Search Flight", path: "/" },
+  { label: "Hotel Search", path: "/hotels" },
+  { label: "Car Rental", path: "/cars" },
+  { label: "Packages", path: "/packages" },
+  { label: "Activities", path: "/activities" },
+  { label: "Check Booking", path: "/manage-reservation" },
 ];
 
 const Navbar: React.FC = () => {
@@ -33,40 +33,55 @@ const Navbar: React.FC = () => {
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const isMobile = useMediaQuery("(max-width:1000px)");
   const navigate = useNavigate();
+  const theme = useTheme();
 
-  const handleDrawerToggle = () => {
-    setMobileOpen(!mobileOpen);
+  const toggleMobileMenu = () => setMobileOpen(!mobileOpen);
+  const handleNavigation = (item: { label: string; path: string }) => {
+    setSelected(item.label);
+    navigate(item.path);
+    if (isMobile) setMobileOpen(false);
   };
 
-  const handleNavClick = (item: string) => {
-    setSelected(item);
-    if (item === "Search Flight") navigate("/");
-    else if (item === "Hotel Search") navigate("/hotels");
-    else if (item === "Car Rental") navigate("/cars");
-    else if (item === "Packages") navigate("/packages");
-    else if (item === "Activities") navigate("/activities");
-    else if (item === "Check Booking") navigate("/manage-reservation");
-  };
-
-  const drawer = (
-    <Box sx={{ width: 250 }} role="presentation" onClick={handleDrawerToggle}>
-      <Typography
-        variant="h6"
-        sx={{ my: 2, textAlign: "center", fontWeight: "bold", color: "#1976d2" }}
-      >
-        BookFlight
-      </Typography>
-      <Divider />
-      <List>
+  const MobileDrawer = () => (
+    <Box sx={{ width: 280, height: '100%', background: 'linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%)' }}>
+      <Box sx={{ p: 3, borderBottom: `1px solid ${theme.palette.divider}` }}>
+        <Typography variant="h5" sx={{ fontWeight: 700, color: theme.palette.primary.main, textAlign: 'center' }}>
+          BookFlight
+        </Typography>
+      </Box>
+      
+      <List sx={{ py: 2 }}>
         {navItems.map((item) => (
-          <ListItem key={item} disablePadding>
-            <ListItemButton onClick={() => handleNavClick(item)}>
+          <ListItem key={item.label} disablePadding sx={{ mx: 1, mb: 0.5 }}>
+            <ListItemButton 
+              onClick={() => handleNavigation(item)}
+              sx={{
+                borderRadius: 2,
+                backgroundColor: selected === item.label ? `${theme.palette.primary.main}15` : 'transparent',
+                border: 'none !important',
+                outline: 'none !important',
+                boxShadow: 'none !important',
+                transition: 'all 0.2s ease-in-out',
+                '&:focus': {
+                  border: 'none !important',
+                  outline: 'none !important',
+                  boxShadow: 'none !important',
+                },
+                '&:hover': {
+                  backgroundColor: `${theme.palette.primary.main}10`,
+                  border: 'none !important',
+                  outline: 'none !important',
+                  boxShadow: 'none !important',
+                }
+              }}
+            >
               <ListItemText
-                primary={item}
+                primary={item.label}
                 primaryTypographyProps={{
                   sx: {
-                    fontWeight: selected === item ? 600 : 400,
-                    color: selected === item ? "black" : "gray",
+                    fontWeight: selected === item.label ? 600 : 500,
+                    color: selected === item.label ? theme.palette.primary.main : theme.palette.text.primary,
+                    fontSize: '16px'
                   },
                 }}
               />
@@ -74,60 +89,76 @@ const Navbar: React.FC = () => {
           </ListItem>
         ))}
       </List>
-      <Divider />
-      <Stack spacing={1} sx={{ p: 2 }}>
-        <Button
-          variant="text"
-          sx={{
-            color: "black",
-            textTransform: "none",
-            fontSize: "16px",
-            fontWeight: 500,
-          }}
-        >
-          Sign In
-        </Button>
-        <Button
-          variant="contained"
-          sx={{
-            backgroundColor: "#1976d2",
-            color: "white",
-            textTransform: "none",
-            fontSize: "16px",
-            fontWeight: 500,
-            borderRadius: "8px",
-            "&:hover": { backgroundColor: "#115293" },
-          }}
-        >
-          Sign Up
-        </Button>
-      </Stack>
+      
+      <Box sx={{ p: 3, mt: 'auto' }}>
+        <Stack spacing={2}>
+          <Button variant="text" fullWidth sx={{ py: 1.5, fontSize: '16px', fontWeight: 500, border: 'none' }}>
+            Sign In
+          </Button>
+          <Button variant="contained" fullWidth sx={{ py: 1.5, fontSize: '16px', fontWeight: 500, border: 'none' }}>
+            Sign Up
+          </Button>
+        </Stack>
+      </Box>
     </Box>
   );
 
   return (
     <>
       <AppBar
-        position="static"
+        position="fixed"
+        elevation={0}
         sx={{
-          backgroundColor: "white",
-          boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
-          px: 3,
+          top: 0,
+          left: 0,
+          right: 0,
+          zIndex: 1000,
+          backgroundColor: theme.palette.background.default,
+          borderBottom: `1px solid ${theme.palette.divider}`,
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)',
+          px: { xs: 2, md: 4 },
+          boxShadow: '0 2px 20px rgba(0, 0, 0, 0.08)',
         }}
       >
-        <Toolbar disableGutters sx={{ justifyContent: "space-between" }}>
+        <Toolbar disableGutters sx={{ justifyContent: "space-between", minHeight: '72px !important' }}>
           {/* Logo */}
-          <Box sx={{ display: "flex", alignItems: "center" }}>
-            <IconButton edge="start" color="inherit" sx={{ mr: 1 }} onClick={() => navigate("/")}>
-              <FlightTakeoffIcon sx={{ color: "#1976d2", fontSize: 30 }} />
-            </IconButton>
-
+          <Box 
+            sx={{ 
+              display: "flex", 
+              alignItems: "center", 
+              cursor: 'pointer',
+              '&:hover': { opacity: 0.8 },
+              transition: 'opacity 0.2s'
+            }}
+            onClick={() => navigate("/")}
+          >
+            <Box sx={{ 
+              p: 1.5, 
+              borderRadius: 2, 
+              backgroundColor: `${theme.palette.primary.main}15`,
+              mr: 2,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              transition: 'all 0.2s ease',
+              '&:hover': {
+                backgroundColor: `${theme.palette.primary.main}20`,
+                transform: 'scale(1.05)'
+              }
+            }}>
+              <FlightTakeoffIcon sx={{ color: theme.palette.primary.main, fontSize: 28 }} />
+            </Box>
             <Typography
               variant="h5"
               sx={{
                 color: "black",
                 fontWeight: 700,
-                letterSpacing: "0.5px",
+                letterSpacing: "-0.5px",
+                background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+                backgroundClip: 'text',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent'
               }}
             >
               BookFlight
@@ -137,36 +168,41 @@ const Navbar: React.FC = () => {
           {/* Center nav for desktop */}
           {!isMobile && (
             <Box sx={{ flexGrow: 1, display: "flex", justifyContent: "center" }}>
-              <Stack direction="row" spacing={4}>
+              <Stack direction="row" spacing={1}>
                 {navItems.map((item) => (
                   <Button
-                    key={item}
-                    onClick={() => handleNavClick(item)}
+                    key={item.label}
+                    onClick={() => handleNavigation(item)}
                     disableRipple
                     sx={{
-                      color: selected === item ? "black" : "gray",
-                      fontWeight: selected === item ? 600 : 400,
+                      color: selected === item.label ? theme.palette.primary.main : theme.palette.text.secondary,
+                      fontWeight: selected === item.label ? 600 : 500,
                       textTransform: "none",
-                      fontSize: "16px",
-                      position: "relative",
-                      "&::after": {
-                        content: '""',
-                        display: "block",
-                        width: selected === item ? "100%" : "0",
-                        height: "2px",
-                        background: "#1976d2",
-                        transition: "width 0.3s",
-                        position: "absolute",
-                        bottom: 0,
-                        left: 0,
+                      fontSize: "15px",
+                      px: 2.5,
+                      py: 1,
+                      borderRadius: 2,
+                      backgroundColor: selected === item.label ? `${theme.palette.primary.main}10` : 'transparent',
+                      border: 'none !important',
+                      outline: 'none !important',
+                      boxShadow: 'none !important',
+                      transition: 'all 0.2s ease-in-out',
+                      "&:focus": {
+                        border: 'none !important',
+                        outline: 'none !important',
+                        boxShadow: 'none !important',
                       },
                       "&:hover": {
-                        color: "black",
-                        "&::after": { width: "100%" },
+                        color: theme.palette.primary.main,
+                        backgroundColor: `${theme.palette.primary.main}08`,
+                        transform: 'translateY(-1px)',
+                        border: 'none !important',
+                        outline: 'none !important',
+                        boxShadow: 'none !important',
                       },
                     }}
                   >
-                    {item}
+                    {item.label}
                   </Button>
                 ))}
               </Stack>
@@ -175,30 +211,32 @@ const Navbar: React.FC = () => {
 
           {/* Sign In / Sign Up desktop buttons */}
           {!isMobile && (
-            <Stack direction="row" spacing={2}>
-              <Button
-                variant="text"
-                sx={{
-                  color: "black",
-                  textTransform: "none",
-                  fontSize: "16px",
+            <Stack direction="row" spacing={1.5}>
+              <Button 
+                variant="text" 
+                sx={{ 
                   fontWeight: 500,
-                  "&:hover": { backgroundColor: "rgba(25, 118, 210, 0.04)" },
+                  px: 2.5,
+                  border: 'none',
+                  '&:hover': {
+                    backgroundColor: `${theme.palette.primary.main}08`,
+                  }
                 }}
               >
                 Sign In
               </Button>
-              <Button
-                variant="contained"
-                sx={{
-                  backgroundColor: "#1976d2",
-                  color: "white",
-                  textTransform: "none",
-                  fontSize: "16px",
+              <Button 
+                variant="contained" 
+                sx={{ 
                   fontWeight: 500,
-                  borderRadius: "8px",
-                  px: 2.5,
-                  "&:hover": { backgroundColor: "#115293" },
+                  px: 3,
+                  borderRadius: 2,
+                  border: 'none',
+                  boxShadow: `0 4px 12px ${theme.palette.primary.main}30`,
+                  '&:hover': {
+                    transform: 'translateY(-1px)',
+                    boxShadow: `0 6px 16px ${theme.palette.primary.main}40`,
+                  }
                 }}
               >
                 Sign Up
@@ -208,8 +246,19 @@ const Navbar: React.FC = () => {
 
           {/* Mobile toggle button */}
           {isMobile && (
-            <IconButton onClick={handleDrawerToggle} color="inherit">
-              <MenuIcon sx={{ color: "#1976d2", fontSize: 28 }} />
+            <IconButton 
+              onClick={toggleMobileMenu} 
+              sx={{
+                p: 1.5,
+                borderRadius: 2,
+                border: 'none',
+                backgroundColor: `${theme.palette.primary.main}10`,
+                '&:hover': {
+                  backgroundColor: `${theme.palette.primary.main}20`,
+                }
+              }}
+            >
+              <MenuIcon sx={{ color: theme.palette.primary.main, fontSize: 24 }} />
             </IconButton>
           )}
         </Toolbar>
@@ -219,11 +268,34 @@ const Navbar: React.FC = () => {
       <Drawer
         anchor="right"
         open={mobileOpen}
-        onClose={handleDrawerToggle}
-        ModalProps={{ keepMounted: true }}
+        onClose={toggleMobileMenu}
+        ModalProps={{ 
+          keepMounted: true,
+          BackdropProps: {
+            sx: {
+              backgroundColor: 'rgba(0, 0, 0, 0.3)',
+              backdropFilter: 'blur(4px)',
+              zIndex: 999
+            }
+          }
+        }}
+        sx={{
+          zIndex: 1001,
+          '& .MuiDrawer-paper': {
+            borderTopLeftRadius: 16,
+            borderBottomLeftRadius: 16,
+            border: 'none',
+            boxShadow: '-4px 0 24px rgba(0, 0, 0, 0.1)',
+            top: 0,
+            height: '100vh'
+          }
+        }}
       >
-        {drawer}
+        <MobileDrawer />
       </Drawer>
+      
+      {/* Spacer for fixed navbar */}
+      <Box sx={{ height: '72px' }} />
     </>
   );
 };
