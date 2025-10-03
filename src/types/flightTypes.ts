@@ -1,4 +1,4 @@
-type FlightClassTypes = "Economy" | "Premium_Economy" | "Business" | "First"
+export type FlightClassTypes = "Economy" | "Premium_Economy" | "Business" | "First"
 
 type DocumentType = "VISA" | "PASSPORT" | "IDENTITY_CARD" | "KNOWN_TRAVELER" | "REDRESS"
 
@@ -30,21 +30,24 @@ type TravelerDetails = {
     documents: TravelerDocument[];
 }
 
-export type flightSearchParams = {
+export type FlightSearchApiParams = {
     originLocationCode: string,
     destinationLocationCode: string,
-    departureDate: string,
-    returnDate?: string,
+    departureDate: Date | string,
+    returnDate?: Date | string,
     currencyCode: string,
-    travelClass: FlightClassTypes,
-    adults: number,
-    children: number,
-    max: number
+    travelClass: string,
+    adults: string,
+    children: string,
+    infants: string,
+    max: string,
+    nonStop: string,
+    maxPrice: string
 }
-export type flightPricingParams = {
+export type FlightPricingParams = {
     fllightOffer: string
 }
-export type flightOrderParams = {
+export type FlightOrderParams = {
     flightOffer: [string],
     travelers: [TravelerDetails]
 }
