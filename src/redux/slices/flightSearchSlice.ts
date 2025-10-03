@@ -14,32 +14,26 @@ interface FlightSearchParams {
 interface FlightSearchState {
     params: FlightSearchParams;
     flightClasses: string[];
-    // fromInput: string;
-    // fromSuggestions: string[];
-    // fromLoading: boolean;
-    // toInput: string;
-    // toSuggestions: string[];
-    // toLoading: boolean;
+    searchResults: any[];
+    loading: boolean;
+    error: string | null;
 }
 
 const initialState: FlightSearchState = {
     params: {
         from: "",
         to: "",
-        flightClass: "",
+        flightClass: "ECONOMY",
         departureDate: null,
         returnDate: null,
         adults: 1,
         children: 0,
         infants: 0,
     },
-    flightClasses: ["Economy", "Premium_Economy", "Business", "First"],
-    // fromInput: "",
-    // fromSuggestions: [],
-    // fromLoading: false,
-    // toInput: "",
-    // toSuggestions: [],
-    // toLoading: false,
+    flightClasses: ["ECONOMY", "PREMIUM_ECONOMY", "BUSINESS", "FIRST"],
+    searchResults: [],
+    loading: false,
+    error: null,
 }
 
 const flightSearchSlice = createSlice({
@@ -91,14 +85,20 @@ const flightSearchSlice = createSlice({
         // setToLoading(state, action: PayloadAction<boolean>) {
         //     state.toLoading = action.payload;
         // },
+        setSearchResults(state, action: PayloadAction<any[]>) {
+            state.searchResults = action.payload;
+        },
+        setLoading(state, action: PayloadAction<boolean>) {
+            state.loading = action.payload;
+        },
+        setError(state, action: PayloadAction<string | null>) {
+            state.error = action.payload;
+        },
         resetSearch(state) {
             state.params = initialState.params;
-            // state.fromInput = "";
-            // state.fromSuggestions = [];
-            // state.fromLoading = false;
-            // state.toInput = "";
-            // state.toSuggestions = [];
-            // state.toLoading = false;
+            state.searchResults = [];
+            state.loading = false;
+            state.error = null;
         }
     },
     extraReducers: (builder) => {
@@ -116,12 +116,9 @@ export const {
   setChildren,
   setInfants,
   updateParams,
-//   setFromInput,
-//   setFromSuggestions,
-//   setFromLoading,
-//   setToInput,
-//   setToSuggestions,
-//   setToLoading,
+  setSearchResults,
+  setLoading,
+  setError,
   resetSearch,
 } = flightSearchSlice.actions;
 
