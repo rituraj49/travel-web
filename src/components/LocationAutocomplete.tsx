@@ -1,6 +1,6 @@
 import { Autocomplete, CircularProgress } from "@mui/material";
 import { TextField } from "@mui/material";
-import axiosInstance from "../config/axios.config";
+import axiosInstance from "../config/api/axios.config";
 import { useState } from "react";
 
 interface LocationAutocompleteProps {

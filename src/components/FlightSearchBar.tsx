@@ -1,12 +1,13 @@
 import { Box, Button, ClickAwayListener, Popper, TextField, Typography } from "@mui/material";
 import LocationAutocomplete from "./LocationAutocomplete";
 import { useAppDispatch, useAppSelector } from "../redux/store/hooks";
-import axiosInstance from "../config/axios.config";
-import { useEffect, useRef, useState } from "react";
+import axiosInstance from "../config/api/axios.config";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { setDepartureDate, setFrom, setReturnDate, setTo } from "../redux/slices/flightSearchSlice";
-import { debouncedFetcher } from "../utils";
+import { createDebouncedFetcher } from "../utils";
 import { theme } from "../theme";
 import { DatePicker } from "@mui/x-date-pickers";
+import { locations } from "../config/api/endpoints";
 
 function FlightSearchBar() {
   const dispatch = useAppDispatch();
@@ -23,11 +24,23 @@ function FlightSearchBar() {
   const [calendarOpen, setCalendarOpen] = useState(false);
 
   const anchorRef = useRef(null);
+  const debouncedFromFetch = useMemo(
+    () => createDebouncedFetcher((keyword) => fetchSuggestions("from", keyword)),
+    []
+  );useMemo
+
+  const debouncedToFetch = useMemo(
+    () => createDebouncedFetcher((keyword) => fetchSuggestions("to", keyword)),
+    []
+  );
 
   const fetchSuggestions = async (type: string, keyword: string) => {
-      try {
+    console.log("called from suggestions", type, keyword) 
+    try {
           type === "from" ? setFromLoading(true) : setToLoading(true);
-          const response = await axiosInstance.get(`/locations/search?keyword=${keyword}`);
+          // const response = await axiosInstance.get(`/locations/search?keyword=${keyword}`);
+          
+          const response = await locations.search({keyword});
           console.log(response);
           const suggestions = response.data.flatMap((entry: any) => {
               return entry.groupData.length > 0 ?  [entry, ...entry.groupData] : [entry];
@@ -88,18 +101,21 @@ function FlightSearchBar() {
   }
 
   useEffect(() => {
-    const fetchFromSuggestions = () => {
-      fetchSuggestions("from", fromInput)
-    }
-    debouncedFetcher(fetchFromSuggestions);
-  }, [params.from]);
+    console.log('use eff from trigged')
+    // const fetchFromSuggestions = () => {
+    //   console.log("called from fetch suggests")
+    //   fetchSuggestions("from", fromInput)
+    // }
+    // debouncedFetcher(fetchFromSuggestions);
+    debouncedFromFetch(fromInput);
+  }, [fromInput]);
 
   useEffect(() => {
-    const fetchToSuggestions = () => {
-      fetchSuggestions("to", toInput)
-    }
-    debouncedFetcher(fetchToSuggestions);
-  }, [params.to]);
+    // const fetchToSuggestions = () => {
+    //   fetchSuggestions("to", toInput)
+    // }
+    // debouncedFetcher(fetchToSuggestions);
+  }, [toInput]);
 
   return (
      <Box
@@ -116,6 +132,8 @@ function FlightSearchBar() {
         alignItems: "center",
       }}
     >
+    <Button onClick={()=>console.log(params)}>params</Button>
+    <Button onClick={()=>console.log(fromInput)}>from inpout</Button>
       <LocationAutocomplete 
         options={fromSuggestions}
         onChange={(_: React.SyntheticEvent, newVal: string) => handleLocationChange(newVal, "from")}
