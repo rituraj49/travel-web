@@ -1,12 +1,10 @@
-import { Box, Button, ClickAwayListener, Popper, TextField, Typography } from "@mui/material";
+import { Box, Button, Typography } from "@mui/material";
 import LocationAutocomplete from "./LocationAutocomplete";
 import { useAppDispatch, useAppSelector } from "../redux/store/hooks";
 import axiosInstance from "../config/axios.config";
-import { useEffect, useRef, useState } from "react";
-import { setDepartureDate, setFrom, setReturnDate, setTo } from "../redux/slices/flightSearchSlice";
+import { useState } from "react";
+import { setFrom, setTo } from "../redux/slices/flightSearchSlice";
 import { debouncedFetcher } from "../utils";
-import { theme } from "../theme";
-import { DatePicker } from "@mui/x-date-pickers";
 
 function FlightSearchBar() {
   const dispatch = useAppDispatch();
@@ -19,159 +17,182 @@ function FlightSearchBar() {
   const [toInput, setToInput] = useState("");
   const [toSuggestions, setToSuggestions] = useState([]);
   const [toLoading, setToLoading] = useState(false);
-  
-  const [calendarOpen, setCalendarOpen] = useState(false);
 
-  const anchorRef = useRef(null);
+  // Simple API call function
+  const fetchSuggestions = async (keyword: string, setSuggestions: any, setLoading: any) => {
+    if (!keyword || keyword.length < 2) {
+      setSuggestions([]);
+      return;
+    }
 
-  const fetchSuggestions = async (type: string, keyword: string) => {
-      try {
-          type === "from" ? setFromLoading(true) : setToLoading(true);
-          const response = await axiosInstance.get(`/locations/search?keyword=${keyword}`);
-          console.log(response);
-          const suggestions = response.data.flatMap((entry: any) => {
-              return entry.groupData.length > 0 ?  [entry, ...entry.groupData] : [entry];
-          });
-          
-          if(type === "from") setFromSuggestions(suggestions);
-          
-          if(type === "to") setToSuggestions(suggestions);
-      } catch (error) {
-          console.error(error);
-      } finally {
-          setFromLoading(false);
-          setToLoading(false);
-      }
-  }
+    try {
+      setLoading(true);
+      const response = await axiosInstance.get(`/locations/search?keyword=${keyword}`);
+      
+      // Flatten the response to include both main entries and group data
+      const suggestions = response.data.flatMap((entry: any) => {
+        return entry.groupData && entry.groupData.length > 0 
+          ? [entry, ...entry.groupData] 
+          : [entry];
+      });
+      
+      setSuggestions(suggestions);
+    } catch (error) {
+      console.error("Error fetching suggestions:", error);
+      setSuggestions([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  // Fast debounced API calls (100ms) to prevent too many requests
+  const debouncedFromSearch = debouncedFetcher((keyword: string) => {
+    fetchSuggestions(keyword, setFromSuggestions, setFromLoading);
+  }, 100);
+
+  const debouncedToSearch = debouncedFetcher((keyword: string) => {
+    fetchSuggestions(keyword, setToSuggestions, setToLoading);
+  }, 100);
+
+  // Handle input changes - called on every keystroke
   const handleFromInputChange = (_: React.SyntheticEvent, newVal: string, reason: string) => {
-      if(reason === "clear") {
-        setFromInput("");
-        setFromSuggestions([]);
-        return;
-      }
-      if(reason === 'input') {
-        setFromInput(newVal);
-      }
-
-      if(newVal?.length === 0) {
-        setFromInput("");
+    if (reason === 'input') {
+      setFromInput(newVal);
+      // Call API on every keystroke with fast debouncing
+      if (newVal && newVal.length >= 2) {
+        debouncedFromSearch(newVal);
+      } else {
         setFromSuggestions([]);
       }
-  }
+    } else if (reason === 'clear') {
+      setFromInput("");
+      setFromSuggestions([]);
+    }
+  };
   
   const handleToInputChange = (_: React.SyntheticEvent, newVal: string, reason: string) => {
-      if(reason === "clear") {
-        setToInput("");
-        setToSuggestions([]);
-        return;
-      }
-      if(reason === 'input') {
-        setToInput(newVal);
-      }
-
-      if(newVal?.length === 0) {
-        setToInput("");
+    if (reason === 'input') {
+      setToInput(newVal);
+      // Call API on every keystroke with fast debouncing
+      if (newVal && newVal.length >= 2) {
+        debouncedToSearch(newVal);
+      } else {
         setToSuggestions([]);
       }
-  }
+    } else if (reason === 'clear') {
+      setToInput("");
+      setToSuggestions([]);
+    }
+  };
   
-  function handleLocationChange(location: any, type: string): void {
-    console.log("locat in handl: ", location, type)
-    if(type === "from") {
-      dispatch(setFrom(location.iata))
-      setFromInput(location.iata + " " + location.name);
-    } else if(type === "to") {
-      dispatch(setTo(location.iata))
-      setToInput(location.iata + " " + location.name);
+  // Handle location selection - only allow airports, not parent cities
+  const handleLocationChange = (location: any, type: string) => {
+    // Only allow selection of airports, not parent cities
+    if (location && location.subType === "AIRPORT") {
+      if (type === "from") {
+        dispatch(setFrom(location.iata));
+        setFromInput(`${location.iata} - ${location.name}`);
+      } else if (type === "to") {
+        dispatch(setTo(location.iata));
+        setToInput(`${location.iata} - ${location.name}`);
+      }
     }
-  }
+  };
 
-  useEffect(() => {
-    const fetchFromSuggestions = () => {
-      fetchSuggestions("from", fromInput)
+  // Handle search
+  const handleSearch = () => {
+    if (params.from && params.to) {
+      console.log("Searching flights from", params.from, "to", params.to);
+      // TODO: Implement flight search logic
     }
-    debouncedFetcher(fetchFromSuggestions);
-  }, [params.from]);
-
-  useEffect(() => {
-    const fetchToSuggestions = () => {
-      fetchSuggestions("to", toInput)
-    }
-    debouncedFetcher(fetchToSuggestions);
-  }, [params.to]);
+  };
 
   return (
-     <Box
+    <Box
       sx={{
         backgroundImage: "url('/flightsearch-1.png')",
         backgroundSize: "cover",
         backgroundPosition: "center",
-        minHeight: "5vh",
-        px: { xs: 1, md: 2 },
-        pt: { xs: 2, md: 3 },
-        pb: { xs: 2, md: 3 },
+        minHeight: "400px",
+        px: { xs: 2, md: 4 },
+        py: { xs: 4, md: 6 },
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
+        justifyContent: "center",
       }}
     >
-      <LocationAutocomplete 
-        options={fromSuggestions}
-        onChange={(_: React.SyntheticEvent, newVal: string) => handleLocationChange(newVal, "from")}
-        onInputChange={handleFromInputChange}
-        inputValue={fromInput}
-        value={fromSuggestions.find((s: any) => s.iata === params.from) || null}
-        loading={fromLoading}
-        inputLabel="From"
-      />
-      
-      <LocationAutocomplete 
-        options={toSuggestions}
-        onChange={(_: React.SyntheticEvent, newVal: string) => handleLocationChange(newVal, "to")}
-        onInputChange={handleToInputChange}
-        inputValue={toInput}
-        value={toSuggestions.find((s: any) => s.iata === params.to) || null}
-        loading={toLoading}
-        inputLabel="To"
-      />
-{/* 
-      <TextField
-        inputRef={anchorRef}
-        label="Departure - Return"
-        value={`${params?.departureDate} - ${params?.returnDate}`}
-        onClick={() => setCalendarOpen(true)}
-        fullWidth
-      />
-      <Popper
-        open={calendarOpen}
-        anchorEl={anchorRef.current}
-        placement="bottom-start"
+      {/* Title */}
+      <Typography 
+        variant="h3" 
+        sx={{ 
+          color: "white", 
+          mb: 4, 
+          textAlign: "center",
+          textShadow: "2px 2px 4px rgba(0,0,0,0.5)"
+        }}
       >
-        <ClickAwayListener
-          onClickAway={() => setCalendarOpen(false)}
+        Find Your Perfect Flight
+      </Typography>
+
+      {/* Search Form */}
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: { xs: "column", md: "row" },
+          gap: 2,
+          alignItems: "center",
+          bgcolor: "rgba(255, 255, 255, 0.95)",
+          borderRadius: 3,
+          p: 3,
+          boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
+          backdropFilter: "blur(10px)",
+          maxWidth: "800px",
+          width: "100%",
+        }}
+      >
+        {/* From Location */}
+        <Box sx={{ flex: 1, minWidth: "200px" }}>
+          <LocationAutocomplete 
+            options={fromSuggestions}
+            onChange={(_: React.SyntheticEvent, newVal: any) => handleLocationChange(newVal, "from")}
+            onInputChange={handleFromInputChange}
+            inputValue={fromInput}
+            value={fromSuggestions.find((s: any) => s.iata === params.from) || null}
+            loading={fromLoading}
+            inputLabel="From"
+          />
+        </Box>
+
+        {/* To Location */}
+        <Box sx={{ flex: 1, minWidth: "200px" }}>
+          <LocationAutocomplete 
+            options={toSuggestions}
+            onChange={(_: React.SyntheticEvent, newVal: any) => handleLocationChange(newVal, "to")}
+            onInputChange={handleToInputChange}
+            inputValue={toInput}
+            value={toSuggestions.find((s: any) => s.iata === params.to) || null}
+            loading={toLoading}
+            inputLabel="To"
+          />
+        </Box>
+
+        {/* Search Button */}
+        <Button
+          variant="contained"
+          size="large"
+          onClick={handleSearch}
+          disabled={!params.from || !params.to}
+          sx={{
+            minWidth: "120px",
+            height: "56px",
+            fontSize: "1rem",
+            fontWeight: 600,
+          }}
         >
-          <Box sx={{ display: "flex", gap: 2, p: 2, bgcolor: theme.palette.background.paper, borderRadius: 2, boxShadow: 3 }}>
-            <Box>
-              <Typography variant="subtitle1">Departure</Typography>
-              <DatePicker 
-                value={params.departureDate}
-                onChange={(newVal) => dispatch(setDepartureDate(newVal))}
-                disablePast
-              />
-            </Box>
-            <Box>
-              <Typography variant="subtitle1">Return</Typography>
-              <DatePicker 
-                value={params.returnDate}
-                onChange={(newVal) => dispatch(setReturnDate(newVal))}
-                disablePast
-                minDate={params.departureDate || undefined}
-              />
-            </Box>
-          </Box>
-        </ClickAwayListener>
-      </Popper> */}
+          Search Flights
+        </Button>
+      </Box>
     </Box>
   )
 }
