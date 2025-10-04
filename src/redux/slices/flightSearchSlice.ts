@@ -1,4 +1,6 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { flights } from "../../config/api/endpoints";
+import type { FlightSearchApiParams } from "../../types/flightTypes";
 
 interface FlightSearchParams {
     from: string;
@@ -67,24 +69,6 @@ const flightSearchSlice = createSlice({
         updateParams(state, action: PayloadAction<Partial<FlightSearchParams>>) {
             state.params = { ...state.params, ...action.payload };
         },
-        // setFromInput(state, action: PayloadAction<string>) {
-        //     state.fromInput = action.payload;
-        // },
-        // setFromSuggestions(state, action: PayloadAction<string[]>) {
-        //     state.fromSuggestions = action.payload;
-        // },
-        // setFromLoading(state, action: PayloadAction<boolean>) {
-        //     state.fromLoading = action.payload;
-        // },
-        // setToInput(state, action: PayloadAction<string>) {
-        //     state.toInput = action.payload;
-        // },
-        // setToSuggestions(state, action: PayloadAction<string[]>) {
-        //     state.toSuggestions = action.payload;
-        // },
-        // setToLoading(state, action: PayloadAction<boolean>) {
-        //     state.toLoading = action.payload;
-        // },
         setSearchResults(state, action: PayloadAction<any[]>) {
             state.searchResults = action.payload;
         },

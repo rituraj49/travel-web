@@ -1,7 +1,8 @@
 import axios from "axios";
+import { config } from "./api.config";
 
 const axiosInstance = axios.create({
-    baseURL: "http://localhost:8080"
+    baseURL: config.api_url
     // baseURL: "http://13.61.185.172:8080"
 });
 

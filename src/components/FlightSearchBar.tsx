@@ -1,15 +1,18 @@
-import { Box, Button, Typography, TextField, Select, MenuItem, FormControl, InputLabel, RadioGroup, FormControlLabel, Radio, Paper, CircularProgress } from "@mui/material";
+import { Box, Button, Typography, TextField, Select, MenuItem, FormControl, RadioGroup, FormControlLabel, Radio, Paper, CircularProgress } from "@mui/material";
 import FlightTakeoffIcon from "@mui/icons-material/FlightTakeoff";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import PersonIcon from "@mui/icons-material/Person";
 import SearchIcon from "@mui/icons-material/Search";
 import LocationAutocomplete from "./LocationAutocomplete";
 import { useAppDispatch, useAppSelector } from "../redux/store/hooks";
-import axiosInstance from "../config/axios.config";
+import axiosInstance from "../config/api/axios.config";
 import { useState } from "react";
-import { setFrom, setTo, setSearchResults, setLoading, setError, setDepartureDate, setReturnDate, setAdults, setChildren, setInfants, setFlightClass } from "../redux/slices/flightSearchSlice";
-import { useNavigate } from "react-router-dom";
+import { setAdults, setDepartureDate, setError, setFlightClass, setFrom, setLoading, setReturnDate, setSearchResults, setTo } from "../redux/slices/flightSearchSlice";
+// import { createDebouncedFetcher } from "../utils";
 import { DatePicker } from "@mui/x-date-pickers";
+import { useNavigate } from "react-router-dom";
+import { flights } from "../config/api/endpoints";
+import type { FlightSearchApiParams } from "../types/flightTypes";
 
 function FlightSearchBar() {
   const dispatch = useAppDispatch();
@@ -48,7 +51,16 @@ function FlightSearchBar() {
     }
   };
 
-  // Handle input changes
+  // Fast debounced API calls (100ms) to prevent too many requests
+  // const debouncedFromSearch = createDebouncedFetcher((keyword: string) => {
+  //   fetchSuggestions(keyword, setFromSuggestions, setFromLoading);
+  // }, 100);
+
+  // const debouncedToSearch = createDebouncedFetcher((keyword: string) => {
+  //   fetchSuggestions(keyword, setToSuggestions, setToLoading);
+  // }, 100);
+
+  // Handle input changes - called on every keystroke
   const handleFromInputChange = (_: React.SyntheticEvent, newVal: string, reason: string) => {
     if (reason === 'input') {
       setFromInput(newVal);
@@ -79,7 +91,8 @@ function FlightSearchBar() {
   
   // Handle location selection
   const handleLocationChange = (location: any, type: string) => {
-    if (location && location.subType === "AIRPORT") {
+    // Only allow selection of airports, not parent cities
+    // if (location && location.subType === "AIRPORT") {
       if (type === "from") {
         dispatch(setFrom(location.iata));
         setFromInput(`${location.iata} - ${location.name}`);
@@ -87,7 +100,7 @@ function FlightSearchBar() {
         dispatch(setTo(location.iata));
         setToInput(`${location.iata} - ${location.name}`);
       }
-    }
+    // }
   };
 
   // Handle search
@@ -100,7 +113,8 @@ function FlightSearchBar() {
       dispatch(setLoading(true));
       dispatch(setError(null));
 
-      const searchParams = new URLSearchParams({
+      // Build API URL with search parameters
+      const searchParams: FlightSearchApiParams = {
         originLocationCode: params.from,
         destinationLocationCode: params.to,
         departureDate: params.departureDate.toISOString().split('T')[0],
@@ -111,10 +125,12 @@ function FlightSearchBar() {
         travelClass: params.flightClass,
         maxPrice: '140000',
         currencyCode: 'INR',
-        max: '5'
-      });
+        max: '5',
+        nonStop: "false"
+      };
 
-      const response = await axiosInstance.get(`/flights/search?${searchParams}`);
+      const response = await flights.search(searchParams);
+      console.log("response flight search: ", response)
       dispatch(setSearchResults(response.data));
       navigate('/results');
     } catch (error) {
@@ -212,7 +228,7 @@ function FlightSearchBar() {
         </Box>
 
         {/* Main Search Row */}
-        <Box sx={{ display: "flex", gap: 1.5, alignItems: "flex-end" }}>
+        <Box sx={{ display: "flex", gap: 1.5, alignItems: "flex-end", flexWrap: "wrap" }}>
           {/* From */}
           <Box sx={{ flex: "1", minWidth: "120px" }}>
             <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
@@ -279,7 +295,10 @@ function FlightSearchBar() {
               </Typography>
               <DatePicker
                 value={params.returnDate}
-                onChange={(newValue) => dispatch(setReturnDate(newValue))}
+                onChange={(newValue) => {
+                console.log("new val: ", newValue)
+                dispatch(setReturnDate(newValue))
+              }}
                 disablePast
                 minDate={params.departureDate || undefined}
                 slotProps={{
@@ -330,7 +349,7 @@ function FlightSearchBar() {
                 displayEmpty
                 startAdornment={<FlightTakeoffIcon sx={{ mr: 0.5, color: "action.active", fontSize: 18 }} />}
               >
-                {flightClasses.map((flightClass) => (
+                {flightClasses.map((flightClass: string) => (
                   <MenuItem key={flightClass} value={flightClass}>
                     {flightClass.replace('_', ' ')}
                   </MenuItem>
