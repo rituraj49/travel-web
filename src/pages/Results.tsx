@@ -1,43 +1,9 @@
-import { Box, Typography, Container, CircularProgress, Alert } from "@mui/material";
+import { Box, Typography, Container } from "@mui/material";
 import { useAppSelector } from "../redux/store/hooks";
-import FlightCard from "../components/FlightCard";
+import FetchFlights from "../components/FetchFlights";
 
 function Results() {
-  const { searchResults, loading, error } = useAppSelector((state) => state.flightSearch);
-
-  if (loading) {
-    return (
-      <Container maxWidth="md" sx={{ py: 4, textAlign: 'center' }}>
-        <CircularProgress size={60} sx={{ color: '#EF7722' }} />
-        <Typography variant="h6" sx={{ mt: 2, color: '#666' }}>
-          Searching for flights...
-        </Typography>
-      </Container>
-    );
-  }
-
-  if (error) {
-    return (
-      <Container maxWidth="md" sx={{ py: 4 }}>
-        <Alert severity="error">
-          {error}
-        </Alert>
-      </Container>
-    );
-  }
-
-  if (!searchResults || searchResults.length === 0) {
-    return (
-      <Container maxWidth="md" sx={{ py: 4, textAlign: 'center' }}>
-        <Typography variant="h5" sx={{ mb: 2, color: '#666' }}>
-          No flights found
-        </Typography>
-        <Typography variant="body1" color="text.secondary">
-          Try adjusting your search criteria
-        </Typography>
-      </Container>
-    );
-  }
+  const { searchResults } = useAppSelector((state) => state.flightSearch);
 
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
@@ -46,15 +12,12 @@ function Results() {
           Flight Results
         </Typography>
         <Typography variant="body1" color="text.secondary">
-          Found {searchResults.length} flight{searchResults.length !== 1 ? 's' : ''}
+          Found {searchResults?.length || 0} flight{(searchResults?.length || 0) !== 1 ? 's' : ''}
         </Typography>
       </Box>
+      {/* other new components like sort and filter, breadcrumps */}
 
-      <Box>
-        {searchResults.map((flight: any, index: number) => (
-          <FlightCard key={index} flight={flight} />
-        ))}
-      </Box>
+      <FetchFlights />
     </Container>
   );
 }

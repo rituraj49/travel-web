@@ -15,7 +15,7 @@ export const theme = createTheme({
 
 
   typography: {
-    fontFamily: 'Inter, system-ui, sans-serif',
+    fontFamily: 'Poppins, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
     h1: { fontSize: '2.5rem', fontWeight: 600 },
     h2: { fontSize: '2rem', fontWeight: 600 },
     h3: { fontSize: '1.75rem', fontWeight: 600 },
@@ -25,6 +25,21 @@ export const theme = createTheme({
     body1: { fontSize: '1rem', fontWeight: 400 },
     body2: { fontSize: '0.875rem', fontWeight: 400 },
     button: { fontSize: '0.875rem', fontWeight: 500, textTransform: 'none' },
+    // Custom typography variants
+    hero: { 
+      fontSize: '3.5rem', 
+      fontWeight: 700, 
+      lineHeight: 1.1,
+      letterSpacing: '-0.02em',
+      fontFamily: 'Playfair Display, serif'
+    },
+    subtitle: { 
+      fontSize: '1.25rem', 
+      fontWeight: 400, 
+      lineHeight: 1.4,
+      color: '#666666',
+      fontFamily: 'Poppins, sans-serif'
+    },
   },
 
   components: {

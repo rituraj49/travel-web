@@ -1,4 +1,4 @@
-import { Box, Card, CardContent, Typography, Chip, Divider } from "@mui/material";
+import { Box, Card, CardContent, Typography, Chip } from "@mui/material";
 import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoff';
 import FlightLandIcon from '@mui/icons-material/FlightLand';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
@@ -13,105 +13,90 @@ function FlightCard({ flight }: FlightCardProps) {
   const lastLeg = trip.legs[trip.legs.length - 1];
 
   return (
-    <Card sx={{ mb: 2, boxShadow: 2, borderRadius: 2 }}>
-      <CardContent>
-        {/* Header with price and basic info */}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-          <Box>
-            <Typography variant="h6" sx={{ color: '#EF7722', fontWeight: 'bold' }}>
-              {flight.currencyCode} {flight.totalPrice}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {flight.seatsAvailable} seats available
-            </Typography>
-          </Box>
-          <Box sx={{ textAlign: 'right' }}>
-            <Chip 
-              label={`${trip.stops} stop${trip.stops !== 1 ? 's' : ''}`} 
-              size="small" 
-              color={trip.stops === 0 ? 'success' : 'warning'}
-            />
-            <Typography variant="body2" sx={{ mt: 1, display: 'flex', alignItems: 'center', gap: 0.5 }}>
-              <AccessTimeIcon sx={{ fontSize: 16 }} />
-              {trip.totalFlightDuration}
-            </Typography>
-          </Box>
-        </Box>
-
-        <Divider sx={{ mb: 2 }} />
-
-        {/* Flight route */}
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+    <Card sx={{ mb: 1, boxShadow: 1, borderRadius: 1 }}>
+      <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+        {/* Top: Destinations */}
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.5 }}>
           <Box sx={{ textAlign: 'center', flex: 1 }}>
-            <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
+            <Typography variant="body1" sx={{ fontWeight: 'bold', fontSize: '0.9rem', lineHeight: 1 }}>
               {firstLeg.departureAirport}
             </Typography>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem', lineHeight: 1 }}>
               {new Date(firstLeg.departureDateTime).toLocaleTimeString('en-US', { 
                 hour: '2-digit', 
                 minute: '2-digit' 
               })}
             </Typography>
-            <Typography variant="caption" color="text.secondary">
-              {new Date(firstLeg.departureDateTime).toLocaleDateString()}
-            </Typography>
           </Box>
 
-          <Box sx={{ display: 'flex', alignItems: 'center', flex: 2, px: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', flex: 2, px: 1 }}>
             <Box sx={{ flex: 1, height: '1px', bgcolor: '#ddd' }} />
-            <FlightTakeoffIcon sx={{ mx: 1, color: '#EF7722' }} />
-            <Typography variant="caption" sx={{ mx: 1, color: '#666' }}>
+            <FlightTakeoffIcon sx={{ mx: 0.25, color: '#EF7722', fontSize: '14px' }} />
+            <Typography variant="caption" sx={{ mx: 0.25, color: '#666', fontSize: '0.65rem' }}>
               {trip.totalFlightDuration}
             </Typography>
-            <FlightLandIcon sx={{ mx: 1, color: '#EF7722' }} />
+            <FlightLandIcon sx={{ mx: 0.25, color: '#EF7722', fontSize: '14px' }} />
             <Box sx={{ flex: 1, height: '1px', bgcolor: '#ddd' }} />
           </Box>
 
           <Box sx={{ textAlign: 'center', flex: 1 }}>
-            <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
+            <Typography variant="body1" sx={{ fontWeight: 'bold', fontSize: '0.9rem', lineHeight: 1 }}>
               {lastLeg.arrivalAirport}
             </Typography>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem', lineHeight: 1 }}>
               {new Date(lastLeg.arrivalDateTime).toLocaleTimeString('en-US', { 
                 hour: '2-digit', 
                 minute: '2-digit' 
               })}
             </Typography>
-            <Typography variant="caption" color="text.secondary">
-              {new Date(lastLeg.arrivalDateTime).toLocaleDateString()}
-            </Typography>
           </Box>
         </Box>
 
-        {/* Flight details */}
-        <Box sx={{ bgcolor: '#f5f5f5', p: 2, borderRadius: 1 }}>
-          <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 'bold' }}>
-            Flight Details
-          </Typography>
+        {/* Middle: Aircraft details */}
+        <Box sx={{ mb: 0.5 }}>
           {trip.legs.map((leg: any, index: number) => (
-            <Box key={index} sx={{ mb: 1 }}>
-              <Typography variant="body2">
-                <strong>{leg.carrierName} {leg.flightNumber}</strong> • {leg.aircraft}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                {leg.departureAirport} → {leg.arrivalAirport} • {leg.duration}
-                {leg.layoverAfter && ` • Layover: ${leg.layoverAfter}`}
-              </Typography>
-            </Box>
+            <Typography key={index} variant="caption" sx={{ display: 'block', fontSize: '0.65rem', lineHeight: 1.2, color: 'text.secondary' }}>
+              <strong>{leg.carrierName} {leg.flightNumber}</strong> • {leg.aircraft}
+              {leg.layoverAfter && ` • Layover: ${leg.layoverAfter}`}
+            </Typography>
           ))}
         </Box>
 
-        {/* Select button */}
-        <Box sx={{ mt: 2, textAlign: 'center' }}>
-          <Chip 
-            label="Select Flight" 
-            sx={{ 
-              bgcolor: '#EF7722', 
-              color: 'white',
-              '&:hover': { bgcolor: '#D65A0A' },
-              cursor: 'pointer'
-            }}
-          />
+        {/* Bottom: Left side - seats, stops, duration | Right side - price and select button */}
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem' }}>
+              {flight.seatsAvailable} seats
+            </Typography>
+            <Chip 
+              label={`${trip.stops} stop${trip.stops !== 1 ? 's' : ''}`} 
+              size="small" 
+              color={trip.stops === 0 ? 'success' : 'warning'}
+              sx={{ fontSize: '0.65rem', height: '18px' }}
+            />
+            <Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', gap: 0.25, fontSize: '0.7rem' }}>
+              <AccessTimeIcon sx={{ fontSize: 12 }} />
+              {trip.totalFlightDuration}
+            </Typography>
+          </Box>
+
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Typography variant="h6" sx={{ color: '#EF7722', fontWeight: 'bold', fontSize: '0.9rem', lineHeight: 1 }}>
+              {flight.currencyCode} {flight.totalPrice}
+            </Typography>
+            <Chip 
+              label="Select" 
+              size="small"
+              sx={{ 
+                bgcolor: '#EF7722', 
+                color: 'white',
+                '&:hover': { bgcolor: '#D65A0A' },
+                cursor: 'pointer',
+                fontSize: '0.65rem',
+                height: '20px'
+              }}
+            />
+          </Box>
         </Box>
       </CardContent>
     </Card>
