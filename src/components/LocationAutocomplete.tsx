@@ -1,7 +1,5 @@
 import { Autocomplete, CircularProgress, Box, Typography } from "@mui/material";
 import { TextField } from "@mui/material";
-import axiosInstance from "../config/api/axios.config";
-import { useState } from "react";
 import LocationCityIcon from '@mui/icons-material/LocationCity';
 import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoff';
 

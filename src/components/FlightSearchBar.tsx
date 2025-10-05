@@ -3,90 +3,89 @@ import LocationAutocomplete from "./LocationAutocomplete";
 import { useAppDispatch, useAppSelector } from "../redux/store/hooks";
 import axiosInstance from "../config/api/axios.config";
 import { useState } from "react";
-import { setAdults, setChildren, setDepartureDate, setError, setFlightClass, setFrom, setInfants, setLoading, setReturnDate, setSearchResults, setTo } from "../redux/slices/flightSearchSlice";
+import { fetchLocationSuggestions, searchFlights, setAdults, setChildren, setDepartureDate, setError, setFlightClass, setFrom, setFromInput, setFromLoading, setFromSuggestions, setInfants, setLoading, setReturnDate, setSearchResults, setTo, setToInput, setToLoading, setToSuggestions } from "../redux/slices/flightSearchSlice";
 import { createDebouncedFetcher } from "../utils";
 import { DatePicker } from "@mui/x-date-pickers";
 import { useNavigate } from "react-router-dom";
-import { flights } from "../config/api/endpoints";
 import type { FlightSearchApiParams } from "../types/flightTypes";
 
 function FlightSearchBar() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const { params, flightClasses } = useAppSelector((state) => state.flightSearch);
+  const { params, flightClasses, loading, fromInput, fromSuggestions, fromLoading, toInput, toSuggestions, toLoading } = useAppSelector((state) => state.flightSearch);
   
-  const [fromInput, setFromInput] = useState("");
-  const [fromSuggestions, setFromSuggestions] = useState([]);
-  const [fromLoading, setFromLoading] = useState(false);
+  // const [fromInput, setFromInput] = useState("");
+  // const [fromSuggestions, setFromSuggestions] = useState([]);
+  // const [fromLoading, setFromLoading] = useState(false);
 
-  const [toInput, setToInput] = useState("");
-  const [toSuggestions, setToSuggestions] = useState([]);
-  const [toLoading, setToLoading] = useState(false);
+  // const [toInput, setToInput] = useState("");
+  // const [toSuggestions, setToSuggestions] = useState([]);
+  // const [toLoading, setToLoading] = useState(false);
 
-  // Simple API call function
-  const fetchSuggestions = async (keyword: string, setSuggestions: any, setLoading: any) => {
-    if (!keyword || keyword.length < 2) {
-      setSuggestions([]);
-      return;
-    }
+  // // Simple API call function
+  // const fetchSuggestions = async (keyword: string, setSuggestions: any, type: string) => {
+  //   if (!keyword || keyword.length < 2) {
+  //     setSuggestions([]);
+  //     return;
+  //   }
 
-    try {
-      setLoading(true);
-      const response = await axiosInstance.get(`/locations/search?keyword=${keyword}`);
+  //   try {
+  //     setLoading(true);
+  //     const response = await axiosInstance.get(`/locations/search?keyword=${keyword}`);
       
-      // Flatten the response to include both main entries and group data
-      const suggestions = response.data.flatMap((entry: any) => {
-        return entry.groupData && entry.groupData.length > 0 
-          ? [entry, ...entry.groupData] 
-          : [entry];
-      });
+  //     // Flatten the response to include both main entries and group data
+  //     const suggestions = response.data.flatMap((entry: any) => {
+  //       return entry.groupData && entry.groupData.length > 0 
+  //         ? [entry, ...entry.groupData] 
+  //         : [entry];
+  //     });
       
-      setSuggestions(suggestions);
-    } catch (error) {
-      console.error("Error fetching suggestions:", error);
-      setSuggestions([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+  //     setSuggestions(suggestions);
+  //   } catch (error) {
+  //     console.error("Error fetching suggestions:", error);
+  //     setSuggestions([]);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
   // Fast debounced API calls (100ms) to prevent too many requests
   const debouncedFromSearch = createDebouncedFetcher((keyword: string) => {
-    fetchSuggestions(keyword, setFromSuggestions, setFromLoading);
+    dispatch(fetchLocationSuggestions({ keyword, type: "from" }));
   }, 100);
 
   const debouncedToSearch = createDebouncedFetcher((keyword: string) => {
-    fetchSuggestions(keyword, setToSuggestions, setToLoading);
+    dispatch(fetchLocationSuggestions({ keyword, type: "to" }));
   }, 100);
 
   // Handle input changes - called on every keystroke
   const handleFromInputChange = (_: React.SyntheticEvent, newVal: string, reason: string) => {
     if (reason === 'input') {
-      setFromInput(newVal);
+      dispatch(setFromInput(newVal));
       // Call API on every keystroke with fast debouncing
       if (newVal && newVal.length >= 2) {
         debouncedFromSearch(newVal);
       } else {
-        setFromSuggestions([]);
+        dispatch(setFromSuggestions([]));
       }
     } else if (reason === 'clear') {
-      setFromInput("");
-      setFromSuggestions([]);
+      dispatch(setFromInput(""));
+      dispatch(setFromSuggestions([]));
     }
   };
   
   const handleToInputChange = (_: React.SyntheticEvent, newVal: string, reason: string) => {
     if (reason === 'input') {
-      setToInput(newVal);
+      dispatch(setToInput(newVal));
       // Call API on every keystroke with fast debouncing
       if (newVal && newVal.length >= 2) {
         debouncedToSearch(newVal);
       } else {
-        setToSuggestions([]);
+        dispatch(setToSuggestions([]));
       }
     } else if (reason === 'clear') {
-      setToInput("");
-      setToSuggestions([]);
+      dispatch(setToInput(""));
+      dispatch(setToSuggestions([]));
     }
   };
   
@@ -96,10 +95,10 @@ function FlightSearchBar() {
     // if (location && location.subType === "AIRPORT") {
       if (type === "from") {
         dispatch(setFrom(location.iata));
-        setFromInput(`${location.iata} - ${location.name}`);
+        dispatch(setFromInput(`${location.iata} - ${location.name}`));
       } else if (type === "to") {
         dispatch(setTo(location.iata));
-        setToInput(`${location.iata} - ${location.name}`);
+        dispatch(setToInput(`${location.iata} - ${location.name}`));
       }
     // }
   };
@@ -110,7 +109,7 @@ function FlightSearchBar() {
       return;
     }
 
-    try {
+    // try {
       dispatch(setLoading(true));
       dispatch(setError(null));
 
@@ -130,16 +129,12 @@ function FlightSearchBar() {
         max: '5'
       };
 
-      const response = await flights.search(searchParams);
-      console.log("response flight search: ", response)
-      dispatch(setSearchResults(response.data));
-      navigate('/results');
-    } catch (error) {
-      console.error("Flight search error:", error);
-      dispatch(setError("Failed to search flights. Please try again."));
-    } finally {
-      dispatch(setLoading(false));
-    }
+    dispatch(searchFlights(searchParams)).unwrap()
+    .then(() => {
+      console.log('navigating to results');
+      navigate("/results");
+    })
+    .catch((err) => console.error("something went wrong with flight search calll: ", err));
   };
 
   return (
@@ -304,6 +299,8 @@ function FlightSearchBar() {
             size="large"
             onClick={handleSearch}
             disabled={!params.from || !params.to || !params.departureDate}
+            loading={loading}
+            loadingPosition="end"
             sx={{
               minWidth: "200px",
               height: "56px",
@@ -311,7 +308,7 @@ function FlightSearchBar() {
               fontWeight: 600,
             }}
           >
-            Search Flights
+            {loading ? 'Searching' : 'Search Flights'}
           </Button>
         </Box>
       </Box>
