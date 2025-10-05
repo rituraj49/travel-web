@@ -2,8 +2,15 @@ import { Box, Typography, Container, CircularProgress, Alert } from "@mui/materi
 import { useAppSelector } from "../redux/store/hooks";
 import FlightCard from "./FlightCard";
 
-function FetchFlights() {
+interface FetchFlightsProps {
+  filteredData?: any[];
+}
+
+function FetchFlights({ filteredData }: FetchFlightsProps) {
   const { searchResults, loading, error } = useAppSelector((state) => state.flightSearch);
+  
+  // Use filtered data if provided, otherwise use original search results
+  const displayData = filteredData || searchResults;
 
   if (loading) {
     return (
@@ -26,14 +33,14 @@ function FetchFlights() {
     );
   }
 
-  if (!searchResults || searchResults.length === 0) {
+  if (!displayData || displayData.length === 0) {
     return (
       <Container maxWidth="md" sx={{ py: 4, textAlign: 'center' }}>
         <Typography variant="h5" sx={{ mb: 2, color: '#666' }}>
-          No flights found
+          {filteredData ? 'No flights match your filters' : 'No flights found'}
         </Typography>
         <Typography variant="body1" color="text.secondary">
-          Try adjusting your search criteria
+          {filteredData ? 'Try adjusting your filter criteria' : 'Try adjusting your search criteria'}
         </Typography>
       </Container>
     );
@@ -41,7 +48,7 @@ function FetchFlights() {
 
   return (
     <Box>
-      {searchResults.map((flight: any, index: number) => (
+      {displayData.map((flight: any, index: number) => (
         <FlightCard key={index} flight={flight} />
       ))}
     </Box>
