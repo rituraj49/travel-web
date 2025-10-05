@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useCallback } from 'react';
 import SortAndFilter, { type SortOption, type FilterOption } from './SortAndFilter';
 
 // Flight data type based on the structure observed in FlightCard
@@ -110,7 +110,7 @@ function FlightSortAndFilter({ flights, onFilteredFlightsChange }: FlightSortAnd
   ];
 
   // Custom filter logic for flight-specific filtering
-  const customFilterLogic = (data: FlightData[], filters: Record<string, any>) => {
+  const customFilterLogic = useCallback((data: FlightData[], filters: Record<string, any>) => {
     let result = [...data];
 
     // Price range filter
@@ -154,7 +154,7 @@ function FlightSortAndFilter({ flights, onFilteredFlightsChange }: FlightSortAnd
     }
 
     return result;
-  };
+  }, []); // Empty dependency array since this function doesn't depend on any props or state
 
   return (
     <SortAndFilter

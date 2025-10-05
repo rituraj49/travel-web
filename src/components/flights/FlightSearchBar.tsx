@@ -1,104 +1,90 @@
+import React, { useState } from "react";
 import { Box, Button, Typography, TextField, Select, MenuItem, FormControl, RadioGroup, FormControlLabel, Radio, Paper, CircularProgress } from "@mui/material";
 import FlightTakeoffIcon from "@mui/icons-material/FlightTakeoff";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import PersonIcon from "@mui/icons-material/Person";
 import SearchIcon from "@mui/icons-material/Search";
-import LocationAutocomplete from "./LocationAutocomplete";
-import { useAppDispatch, useAppSelector } from "../redux/store/hooks";
-import axiosInstance from "../config/api/axios.config";
-import { useState } from "react";
-import { setAdults, setDepartureDate, setError, setFlightClass, setFrom, setLoading, setReturnDate, setSearchResults, setTo } from "../redux/slices/flightSearchSlice";
+import LocationAutocomplete from "../partials/LocationAutocomplete";
+import { useAppDispatch, useAppSelector } from "../../redux/store/hooks";
+import { 
+  fetchLocationSuggestions, 
+  searchFlights, 
+  setAdults, 
+  setDepartureDate, 
+  setError, 
+  setFlightClass, 
+  setFrom, 
+  setFromInput, 
+  setFromSuggestions, 
+  setLoading,
+  setReturnDate, 
+  setTo, 
+  setToInput, 
+  setToSuggestions } from "../../redux/slices/flightSearchSlice";
 // import { createDebouncedFetcher } from "../utils";
 import { DatePicker } from "@mui/x-date-pickers";
 import { useNavigate } from "react-router-dom";
-import { flights } from "../config/api/endpoints";
-import type { FlightSearchApiParams } from "../types/flightTypes";
+import type { FlightSearchApiParams } from "../../types/flightTypes";
+import { createDebouncedFetcher } from "../../utils";
 
 function FlightSearchBar() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const { params, flightClasses, loading } = useAppSelector((state) => state.flightSearch);
+  const { params, flightClasses, loading, fromInput, fromSuggestions, fromLoading, toInput, toSuggestions, toLoading } = useAppSelector((state) => state.flightSearch);
   
-  const [fromInput, setFromInput] = useState("");
-  const [fromSuggestions, setFromSuggestions] = useState([]);
-  const [fromLoading, setFromLoading] = useState(false);
-  const [toInput, setToInput] = useState("");
-  const [toSuggestions, setToSuggestions] = useState([]);
-  const [toLoading, setToLoading] = useState(false);
   const [tripType, setTripType] = useState("roundtrip");
 
-  // Fetch location suggestions
-  const fetchSuggestions = async (keyword: string, setSuggestions: any, setLoading: any) => {
-    if (!keyword || keyword.length < 2) {
-      setSuggestions([]);
-      return;
-    }
-
-    try {
-      setLoading(true);
-      const response = await axiosInstance.get(`/locations/search?keyword=${keyword}`);
-      const suggestions = response.data.flatMap((entry: any) => {
-        return entry.groupData && entry.groupData.length > 0 
-          ? [entry, ...entry.groupData] 
-          : [entry];
-      });
-      setSuggestions(suggestions);
-    } catch (error) {
-      console.error("Error fetching suggestions:", error);
-      setSuggestions([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   // Fast debounced API calls (100ms) to prevent too many requests
-  // const debouncedFromSearch = createDebouncedFetcher((keyword: string) => {
-  //   fetchSuggestions(keyword, setFromSuggestions, setFromLoading);
-  // }, 100);
+  const debouncedFromSearch = createDebouncedFetcher((keyword: string) => {
+    dispatch(fetchLocationSuggestions({ keyword, type: "from" }));
+  }, 100);
 
-  // const debouncedToSearch = createDebouncedFetcher((keyword: string) => {
-  //   fetchSuggestions(keyword, setToSuggestions, setToLoading);
-  // }, 100);
+  const debouncedToSearch = createDebouncedFetcher((keyword: string) => {
+    dispatch(fetchLocationSuggestions({ keyword, type: "to" }));
+  }, 100);
 
   // Handle input changes - called on every keystroke
   const handleFromInputChange = (_: React.SyntheticEvent, newVal: string, reason: string) => {
     if (reason === 'input') {
-      setFromInput(newVal);
+      dispatch(setFromInput(newVal));
+      // Call API on every keystroke with fast debouncing
       if (newVal && newVal.length >= 2) {
-        fetchSuggestions(newVal, setFromSuggestions, setFromLoading);
+        debouncedFromSearch(newVal);
+        // fetchSuggestions(newVal, setFromSuggestions, setFromLoading);
       } else {
-        setFromSuggestions([]);
+        dispatch(setFromSuggestions([]));
       }
     } else if (reason === 'clear') {
-      setFromInput("");
-      setFromSuggestions([]);
+      dispatch(setFromInput(""));
+      dispatch(setFromSuggestions([]));
     }
   };
   
   const handleToInputChange = (_: React.SyntheticEvent, newVal: string, reason: string) => {
     if (reason === 'input') {
-      setToInput(newVal);
+      dispatch(setToInput(newVal));
+      // Call API on every keystroke with fast debouncing
       if (newVal && newVal.length >= 2) {
-        fetchSuggestions(newVal, setToSuggestions, setToLoading);
+        debouncedToSearch(newVal);
+        // fetchSuggestions(newVal, setToSuggestions, setToLoading);
       } else {
-        setToSuggestions([]);
+        dispatch(setToSuggestions([]));
       }
     } else if (reason === 'clear') {
-      setToInput("");
-      setToSuggestions([]);
+      dispatch(setToInput(""));
+      dispatch(setToSuggestions([]));
     }
   };
   
-  // Handle location selection
   const handleLocationChange = (location: any, type: string) => {
     // Only allow selection of airports, not parent cities
     // if (location && location.subType === "AIRPORT") {
       if (type === "from") {
         dispatch(setFrom(location.iata));
-        setFromInput(`${location.iata} - ${location.name}`);
+        dispatch(setFromInput(`${location.iata} - ${location.name}`));
       } else if (type === "to") {
         dispatch(setTo(location.iata));
-        setToInput(`${location.iata} - ${location.name}`);
+        dispatch(setToInput(`${location.iata} - ${location.name}`));
       }
     // }
   };
@@ -109,7 +95,7 @@ function FlightSearchBar() {
       return;
     }
 
-    try {
+    // try {
       dispatch(setLoading(true));
       dispatch(setError(null));
 
@@ -117,8 +103,8 @@ function FlightSearchBar() {
       const searchParams: FlightSearchApiParams = {
         originLocationCode: params.from,
         destinationLocationCode: params.to,
-        departureDate: params.departureDate.toISOString().split('T')[0],
-        returnDate: params.returnDate ? params.returnDate.toISOString().split('T')[0] : '',
+        departureDate: params.departureDate ? params.departureDate.split('T')[0] : '',
+        returnDate: params.returnDate ? params.returnDate.split('T')[0] : '',
         adults: params.adults.toString(),
         children: params.children.toString(),
         infants: params.infants.toString(),
@@ -129,16 +115,12 @@ function FlightSearchBar() {
         nonStop: "false"
       };
 
-      const response = await flights.search(searchParams);
-      console.log("response flight search: ", response)
-      dispatch(setSearchResults(response.data));
-      navigate('/results');
-    } catch (error) {
-      console.error("Flight search error:", error);
-      dispatch(setError("Failed to search flights. Please try again."));
-    } finally {
-      dispatch(setLoading(false));
-    }
+    dispatch(searchFlights(searchParams)).unwrap()
+    .then(() => {
+      console.log('navigating to results');
+      navigate("/results");
+    })
+    .catch((err: any) => console.error("something went wrong with flight search calll: ", err));
   };
 
   return (
@@ -271,7 +253,7 @@ function FlightSearchBar() {
               Departure
             </Typography>
             <DatePicker
-              value={params.departureDate}
+              value={params.departureDate ? new Date(params.departureDate) : null}
               onChange={(newValue) => dispatch(setDepartureDate(newValue))}
               disablePast
               slotProps={{
@@ -294,13 +276,13 @@ function FlightSearchBar() {
                 Return
               </Typography>
               <DatePicker
-                value={params.returnDate}
+                value={params.returnDate ? new Date(params.returnDate) : null}
                 onChange={(newValue) => {
                 console.log("new val: ", newValue)
                 dispatch(setReturnDate(newValue))
               }}
                 disablePast
-                minDate={params.departureDate || undefined}
+                minDate={params.departureDate ? new Date(params.departureDate) : undefined}
                 slotProps={{
                   textField: {
                     fullWidth: true,
@@ -324,11 +306,18 @@ function FlightSearchBar() {
               fullWidth
               size="small"
               value={`${params.adults} Adult${params.adults > 1 ? 's' : ''}`}
-              InputProps={{
-                readOnly: true,
-                startAdornment: <PersonIcon sx={{ mr: 0.5, color: "action.active", fontSize: 18 }} />,
-                endAdornment: <Typography sx={{ mr: 0.5, fontSize: 12 }}>▼</Typography>,
+              slotProps={{
+                input: {
+                  readOnly: true,
+                  startAdornment: <PersonIcon sx={{ mr: 0.5, color: "action.active", fontSize: 18 }} />,
+                  endAdornment: <Typography sx={{ mr: 0.5, fontSize: 12 }}>▼</Typography>,  
+                }
               }}
+              // InputProps={{
+              //   readOnly: true,
+              //   startAdornment: <PersonIcon sx={{ mr: 0.5, color: "action.active", fontSize: 18 }} />,
+              //   endAdornment: <Typography sx={{ mr: 0.5, fontSize: 12 }}>▼</Typography>,
+              // }}
               sx={{ cursor: "pointer" }}
               onClick={() => {
                 const newAdults = params.adults < 9 ? params.adults + 1 : 1;

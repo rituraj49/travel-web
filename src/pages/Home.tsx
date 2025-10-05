@@ -1,4 +1,4 @@
-import FlightSearchBar from "../components/FlightSearchBar"
+import FlightSearchBar from "../components/flights/FlightSearchBar"
 import PopularDestinations from "../components/PopularDestinations"
 
 function Home() {

@@ -1,5 +1,5 @@
 import { Box, Typography, Container, CircularProgress, Alert } from "@mui/material";
-import { useAppSelector } from "../redux/store/hooks";
+import { useAppSelector } from "../../redux/store/hooks";
 import FlightCard from "./FlightCard";
 
 interface FetchFlightsProps {

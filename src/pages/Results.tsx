@@ -1,16 +1,20 @@
 import { Box, Typography, Container } from "@mui/material";
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useAppSelector } from "../redux/store/hooks";
-import FetchFlights from "../components/FetchFlights";
 import FlightSortAndFilter from "../components/FlightSortAndFilter";
+import FetchFlights from "../components/flights/FetchFlights";
 
 function Results() {
   const { searchResults } = useAppSelector((state) => state.flightSearch);
-  const [filteredFlights, setFilteredFlights] = useState(searchResults || []);
+  const [filteredFlights, setFilteredFlights] = useState<any[]>([]);
 
-  const handleFilteredFlightsChange = (filtered: any[]) => {
+  useEffect(() => {
+    setFilteredFlights(searchResults || []);
+  }, [searchResults]);
+
+  const handleFilteredFlightsChange = useCallback((filtered: any[]) => {
     setFilteredFlights(filtered);
-  };
+  }, []);
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh' }}>

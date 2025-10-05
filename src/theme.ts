@@ -26,20 +26,20 @@ export const theme = createTheme({
     body2: { fontSize: '0.875rem', fontWeight: 400 },
     button: { fontSize: '0.875rem', fontWeight: 500, textTransform: 'none' },
     // Custom typography variants
-    hero: { 
-      fontSize: '3.5rem', 
-      fontWeight: 700, 
-      lineHeight: 1.1,
-      letterSpacing: '-0.02em',
-      fontFamily: 'Playfair Display, serif'
-    },
-    subtitle: { 
-      fontSize: '1.25rem', 
-      fontWeight: 400, 
-      lineHeight: 1.4,
-      color: '#666666',
-      fontFamily: 'Poppins, sans-serif'
-    },
+    // hero: { 
+    //   fontSize: '3.5rem', 
+    //   fontWeight: 700, 
+    //   lineHeight: 1.1,
+    //   letterSpacing: '-0.02em',
+    //   fontFamily: 'Playfair Display, serif'
+    // },
+    // subtitle: { 
+    //   fontSize: '1.25rem', 
+    //   fontWeight: 400, 
+    //   lineHeight: 1.4,
+    //   color: '#666666',
+    //   fontFamily: 'Poppins, sans-serif'
+    // },
   },
 
   components: {
