@@ -43,7 +43,7 @@ const Navbar: React.FC = () => {
   };
 
   const MobileDrawer = () => (
-    <Box sx={{ width: 280, height: '100%', background: 'linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%)' }}>
+    <Box sx={{ width: 280, height: '100%'}}>
       <Box sx={{ p: 3, borderBottom: `1px solid ${theme.palette.divider}` }}>
         <Typography variant="h5" sx={{ fontWeight: 700, color: theme.palette.primary.main, textAlign: 'center' }}>
           BookFlight
@@ -119,6 +119,8 @@ const Navbar: React.FC = () => {
           WebkitBackdropFilter: 'blur(20px)',
           px: { xs: 2, md: 4 },
           boxShadow: '0 2px 20px rgba(0, 0, 0, 0.08)',
+          borderBottomLeftRadius: 16,
+          borderBottomRightRadius: 16,
         }}
       >
         <Toolbar disableGutters sx={{ justifyContent: "space-between", minHeight: '72px !important' }}>
