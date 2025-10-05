@@ -1,5 +1,5 @@
 import { Add, Remove } from "@mui/icons-material";
-import { Box, Icon, IconButton, Typography } from "@mui/material";
+import { Box, IconButton, Typography } from "@mui/material";
 
 export function PassengerControl({ type, count, increment, decrement, min, max, icon: Icon, ageRange }: any) {
     

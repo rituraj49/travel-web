@@ -1,3 +1,4 @@
+import React, { useState } from "react";
 import { Box, Button, Typography, TextField, Select, MenuItem, FormControl, RadioGroup, FormControlLabel, Radio, Paper, CircularProgress, Popover } from "@mui/material";
 import FlightTakeoffIcon from "@mui/icons-material/FlightTakeoff";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
@@ -5,7 +6,6 @@ import PersonIcon from "@mui/icons-material/Person";
 import SearchIcon from "@mui/icons-material/Search";
 import LocationAutocomplete from "../partials/LocationAutocomplete";
 import { useAppDispatch, useAppSelector } from "../../redux/store/hooks";
-import { useState } from "react";
 import { 
   fetchLocationSuggestions, 
   searchFlights, 
@@ -16,15 +16,12 @@ import {
   setFlightClass, 
   setFrom, 
   setFromInput, 
-  setFromLoading, 
   setFromSuggestions, 
   setInfants, 
-  setLoading, 
+  setLoading,
   setReturnDate, 
-  setSearchResults, 
   setTo, 
   setToInput, 
-  setToLoading, 
   setToSuggestions } from "../../redux/slices/flightSearchSlice";
 // import { createDebouncedFetcher } from "../utils";
 import { DatePicker } from "@mui/x-date-pickers";
@@ -113,8 +110,8 @@ function FlightSearchBar() {
       const searchParams: FlightSearchApiParams = {
         originLocationCode: params.from,
         destinationLocationCode: params.to,
-        departureDate: params.departureDate.toISOString().split('T')[0],
-        returnDate: params.returnDate ? params.returnDate.toISOString().split('T')[0] : '',
+        departureDate: params.departureDate ? params.departureDate.split('T')[0] : '',
+        returnDate: params.returnDate ? params.returnDate.split('T')[0] : '',
         adults: params.adults.toString(),
         children: params.children.toString(),
         infants: params.infants.toString(),
@@ -286,29 +283,33 @@ function FlightSearchBar() {
               </FormControl>
             </Box>
 
-            {/* Search Button */}
-            <Button
-              variant="contained"
-              size="small"
-              onClick={handleSearch}
-              disabled={!params.from || !params.to || !params.departureDate || loading}
-              loading={loading}
-              loadingPosition="end"
-              sx={{
-                minWidth: "140px",
-                height: "40px",
-                borderRadius: 2,
-                textTransform: "none",
-                fontSize: "0.875rem",
-                fontWeight: 600,
-              }}
-              startIcon={ <SearchIcon /> }
-            >
-              {loading ? 'Searching' : 'Search Flights'}
-            </Button>
-          </Box>
-        </Paper>
-    </>
+          {/* Search Button */}
+          <Button
+            variant="contained"
+            size="small"
+            onClick={handleSearch}
+            disabled={!params.from || !params.to || !params.departureDate || loading}
+            sx={{
+              minWidth: "140px",
+              height: "40px",
+              borderRadius: 2,
+              textTransform: "none",
+              fontSize: "0.875rem",
+              fontWeight: 600,
+            }}
+            startIcon={
+              loading ? (
+                <CircularProgress size={16} color="inherit" />
+              ) : (
+                <SearchIcon sx={{ fontSize: 18 }} />
+              )
+            }
+          >
+            {loading ? "Searching..." : "Search Flights"}
+          </Button>
+        </Box>
+      </Paper>
+    </Box>
   )
 }
 export default FlightSearchBar;

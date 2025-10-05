@@ -1,7 +1,7 @@
-import { Box, Button, TextField, Select, MenuItem, FormControl, InputLabel, Fade, Paper, IconButton, Typography, Popover } from "@mui/material";
+import React, { useState } from "react";
+import { Box, Button, Select, MenuItem, FormControl, InputLabel, IconButton, Popover } from "@mui/material";
 import { useAppDispatch, useAppSelector } from "../redux/store/hooks";
-import { useState } from "react";
-import { fetchLocationSuggestions, setAdults, setChildren, setDepartureDate, setError, setFlightClass, setFrom, setFromInput, setFromSuggestions, setInfants, setLoading, setReturnDate, setSearchResults, setTo, setToInput, setToSuggestions } from "../redux/slices/flightSearchSlice";
+import { fetchLocationSuggestions, setAdults, setChildren, setDepartureDate, setFlightClass, setFrom, setFromInput, setFromSuggestions, setInfants, setReturnDate, setTo, setToInput, setToSuggestions } from "../redux/slices/flightSearchSlice";
 import { DatePicker } from "@mui/x-date-pickers";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import LocationAutocomplete from "./partials/LocationAutocomplete";
@@ -12,7 +12,6 @@ import PassengerControl from "./flights/PassengerControl";
 function SearchEdit() {
     const dispatch = useAppDispatch();
     const { 
-        searchResults, 
         params, 
         flightClasses,
         fromInput, 
@@ -33,8 +32,6 @@ function SearchEdit() {
     // const [to, setTo] = useState("");
     // const [departureDate, setDepartureDate] = useState<Date | null>(null);
     // const [returnDate, setReturnDate] = useState<Date | null>(null);
-    const [travellers, setTravellers] = useState(1);
-    const [travelClass, setTravelClass] = useState("Economy");
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
      const debouncedFromSearch = createDebouncedFetcher((keyword: string) => {
@@ -133,7 +130,7 @@ function SearchEdit() {
             <Box sx={{ flex: 1 }}>
             <DatePicker
                 label="Departure Date"
-                value={params.departureDate}
+                value={params.departureDate ? new Date(params.departureDate) : null}
                 onChange={(newValue) => dispatch(setDepartureDate(newValue))}
                 disablePast
                 slotProps={{
@@ -147,13 +144,13 @@ function SearchEdit() {
             <Box sx={{ flex: 1 }}>
             <DatePicker
                 label="Return Date"
-                value={params.returnDate}
+                value={params.returnDate ? new Date(params.returnDate) : null}
                 onChange={(newValue) => {
                 console.log("new val: ", newValue)
                 dispatch(setReturnDate(newValue))
                 }}
                 disablePast
-                minDate={params.departureDate || undefined}
+                minDate={params.departureDate ? new Date(params.departureDate) : undefined}
                 slotProps={{
                     textField: {
                         fullWidth: true,

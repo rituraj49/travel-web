@@ -87,9 +87,12 @@ function LocationAutocomplete({
                 const isParentCity = option.subType === "CITY" && option.groupData && option.groupData.length > 0;
                 const isChildAirport = option.subType === "AIRPORT";
                 
+                const { key, ...restProps } = props;
+                
                 return (
                     <li 
-                        {...props} 
+                        key={key}
+                        {...restProps} 
                         style={{ 
                             paddingLeft: isChildAirport ? '20px' : '12px',
                             paddingTop: '6px',
