@@ -186,18 +186,21 @@ function SearchEdit() {
             </Button>
             
             <Popover
-            open={Boolean(anchorEl)}
-            anchorEl={anchorEl}
-            onClose={() => setAnchorEl(null)}
-            anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-            slotProps={{
-                paper: { sx: { p: 2, borderRadius: "14px", minWidth: 250, boxShadow: 6 } }
-            }}
+              open={Boolean(anchorEl)}
+              anchorEl={anchorEl}
+              onClose={() => setAnchorEl(null)}
+              anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+              slotProps={{
+                  paper: { sx: { p: 2, borderRadius: "14px", minWidth: 250, boxShadow: 6 } }
+              }}
             >
+
             <PassengerControl
                 type="Adult"
                 count={params.adults}
-                setCount={((c: number) => dispatch(setAdults(c)))}
+                // setCount={((c: number) => dispatch(setAdults(c)))}
+                increment={() => dispatch(setAdults(params.adults + 1))}
+                decrement={() => dispatch(setAdults(Math.max(0, params.adults - 1)))}
                 min={minAdults}
                 max={maxAdults}
                 icon={Person}
@@ -206,17 +209,20 @@ function SearchEdit() {
             <PassengerControl
                 type="Child"
                 count={params.children}
-                setCount={((c: number) => dispatch(setChildren(c)))}
+                // setCount={((c: number) => dispatch(setChildren(c)))}
+                increment={() => dispatch(setChildren(params.children + 1))}
+                decrement={() => dispatch(setChildren(Math.max(0, params.children - 1)))}
                 min={minChildren}
                 max={maxChildren}
                 icon={ChildCare}
                 ageRange="2-11"
             />
-
             <PassengerControl
                 type="Infants"
                 count={params.infants}
-                setCount={((c: number) => dispatch(setInfants(c)))}
+                // setCount={((c: number) => dispatch(setInfants(c)))}
+                increment={() => dispatch(setInfants(params.infants + 1))}
+                decrement={() => dispatch(setInfants(Math.max(0, params.infants - 1)))}
                 min={minInfants}
                 max={maxInfants}
                 icon={ChildCare}

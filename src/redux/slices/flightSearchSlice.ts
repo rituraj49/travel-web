@@ -113,7 +113,6 @@ export const searchFlights = createAsyncThunk(
   async (params: FlightSearchApiParams, { rejectWithValue }) => {
     try {
       const response = await flights.search(params);
-      localStorage.setItem("flights", JSON.stringify(response.data))
       return response.data;
     } catch (err: any) {
       return rejectWithValue(err.response?.data || "Failed to search flights");

@@ -1,6 +1,6 @@
 import { Box, Typography, Container, CircularProgress, Alert } from "@mui/material";
 import { useAppSelector } from "../../redux/store/hooks";
-import FlightCard from "../FlightCard";
+import FlightCard from "./FlightCard";
 
 function FetchFlights() {
   const { searchResults, loading, error } = useAppSelector((state) => state.flightSearch);

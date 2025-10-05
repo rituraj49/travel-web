@@ -1,4 +1,4 @@
-import { Autocomplete, CircularProgress, Box, Typography } from "@mui/material";
+import { Autocomplete, CircularProgress, Box, Typography, Tooltip, Popper } from "@mui/material";
 import { TextField } from "@mui/material";
 import LocationCityIcon from '@mui/icons-material/LocationCity';
 import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoff';
@@ -47,12 +47,42 @@ function LocationAutocomplete({
             onInputChange={onInputChange}
             onChange={onChange}
             value={value}
-            ListboxProps={{
-                style: {
-                    maxHeight: '200px',
-                    minWidth: '280px'
-                }
+            slots={{
+                popper: (props: any) => (
+                    <Popper
+                        {...props}
+                        modifiers={[
+                            {
+                                name: "sameWidth",
+                                enabled: false,
+                            },
+                        ]}
+                        style={{ width: "auto", minWidth: props.style?.width }}
+                        placement="bottom-start"
+                    />
+                )
             }}
+            // slotProps={{
+            //     popper: {
+            //         modifiers: [
+            //             {
+            //             name: "setWidth",
+            //             enabled: true,
+            //             phase: "beforeWrite",
+            //             fn: ({ state }) => {
+            //                 state.styles.popper.width = "500px"; // force override
+            //             },
+            //             },
+            //         ],
+            //     },
+            //     // listbox: {
+            //     //     style: {
+            //     //         maxHeight: '200px',
+            //     //         // minWidth: '280px',
+            //     //         width: 500,
+            //     //         border: '2px solid red'
+            //     // }}
+            // }}
             renderOption={(props, option) => {
                 const isParentCity = option.subType === "CITY" && option.groupData && option.groupData.length > 0;
                 const isChildAirport = option.subType === "AIRPORT";
@@ -61,7 +91,7 @@ function LocationAutocomplete({
                     <li 
                         {...props} 
                         style={{ 
-                            paddingLeft: isChildAirport ? '32px' : '12px',
+                            paddingLeft: isChildAirport ? '20px' : '12px',
                             paddingTop: '6px',
                             paddingBottom: '6px',
                             fontSize: '0.875rem',
@@ -81,21 +111,23 @@ function LocationAutocomplete({
                         </Box>
                         
                         {/* Compact Text */}
-                        <Box sx={{ flex: 1, overflow: 'hidden' }}>
-                            <Typography variant="body2" sx={{ 
-                                fontSize: '0.875rem',
-                                fontWeight: isParentCity ? 'bold' : 'normal',
-                                color: isParentCity ? '#666' : 'inherit',
-                                whiteSpace: 'nowrap',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis'
-                            }}>
-                                {isParentCity 
-                                    ? `${option.name} (${option.iata})`
-                                    : `${option.iata} - ${option.name?.split(',')[0]}`
-                                }
-                            </Typography>
-                        </Box>
+                         <Tooltip title={`${option.name}`}>
+                            <Box sx={{ flex: 1, overflow: 'hidden' }}>
+                                <Typography variant="body2" sx={{ 
+                                    fontSize: '0.875rem',
+                                    fontWeight: isParentCity ? 'bold' : 'normal',
+                                    color: isParentCity ? '#666' : 'inherit',
+                                    whiteSpace: 'nowrap',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis'
+                                }}>
+                                    {isParentCity 
+                                        ? `${option.name} (${option.iata})`
+                                        : `${option.iata} - ${option.name?.split(',')[0]}`
+                                    }
+                                </Typography>
+                            </Box>
+                        </Tooltip>
                     </li>
                 );
             }}
@@ -108,13 +140,13 @@ function LocationAutocomplete({
                     sx={{
                         transition: 'all 0.3s ease-in-out',
                         zIndex: isOpen ? 1000 : 1,
-                        backgroundColor: isOpen ? 'white' : 'transparent',
+                        // backgroundColor: isOpen ? 'white' : 'transparent',   
                         borderRadius: 1,
                         '& .MuiAutocomplete-inputRoot': {
                             transition: 'all 0.3s ease-in-out',
-                            minWidth: isOpen ? '280px' : 'auto',
-                            transform: isOpen ? 'scale(1.02)' : 'scale(1)',
-                            backgroundColor: 'white',
+                            minWidth: 'auto',
+                            // transform: isOpen ? 'scale(1.02)' : 'scale(1)',
+                            // backgroundColor: 'white',
                         }
                     }}
                     slotProps={{
