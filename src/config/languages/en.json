@@ -1,0 +1,26 @@
+{
+    "navbar": {
+        "searchFlight": "Search Flight",
+        "hotelSearch": "Hotel Search",
+        "carRental": "Car Rental",
+        "packages": "Packages",
+        "activities": "Activities",
+        "fetchBooking": "Bookings"
+    },
+    "headerHome": "Find Your Perfect Flight",
+    "fsForm": {
+        "roundTrip": "Round Trip",
+        "oneWay": "One Way",
+        "multiCity": "Multi City",
+        "origin": "Leaving From",
+        "destination": "Going To",
+        "departure": "Departure",
+        "return": "Return",
+        "datePlaceholder": "Select Dates",
+        "passengers": "Passengers",
+        "travelerPlaceholder": "Traveler",
+        "class": "Class",
+        "searchnButton": "Search Flights",
+        "searching": "Searching..."
+    }
+}

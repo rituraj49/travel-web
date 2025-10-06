@@ -1,10 +1,8 @@
 import React, { useState } from "react";
 import { Box, Button, Typography, TextField, Select, MenuItem, FormControl, RadioGroup, FormControlLabel, Radio, Paper, CircularProgress, Popover } from "@mui/material";
 import FlightTakeoffIcon from "@mui/icons-material/FlightTakeoff";
-import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
-import PersonIcon from "@mui/icons-material/Person";
 import SearchIcon from "@mui/icons-material/Search";
-import LocationAutocomplete from "../partials/LocationAutocomplete";
+import LocationAutocomplete from "../commons/LocationAutocomplete";
 import { useAppDispatch, useAppSelector } from "../../redux/store/hooks";
 import { 
   fetchLocationSuggestions, 
@@ -23,23 +21,28 @@ import {
   setTo, 
   setToInput, 
   setToSuggestions } from "../../redux/slices/flightSearchSlice";
-// import { createDebouncedFetcher } from "../utils";
-import { DatePicker } from "@mui/x-date-pickers";
 import { useNavigate } from "react-router-dom";
 import type { FlightSearchApiParams } from "../../types/flightTypes";
 import { createDebouncedFetcher } from "../../utils";
-import DateRangePicker from "../partials/DateRangePicker";
-import { ChildCare, ExpandMore, Person } from "@mui/icons-material";
+import DateRangePicker from "../commons/DateRangePicker";
+import { ChildCare,Person } from "@mui/icons-material";
 import PassengerControl from "./PassengerControl";
+import { useTranslation } from "react-i18next";
 
+/**
+ * Reusable component for flight search form
+ * @state uses global state from redux for form fields and some local states 
+ * @returns 
+ */
 function FlightSearchBar() {
+  const { t, i18n } = useTranslation();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { params, flightClasses, loading, fromInput, fromSuggestions, fromLoading, toInput, toSuggestions, toLoading,
     maxAdults, minAdults, maxChildren, minChildren, maxInfants, minInfants } = useAppSelector((state) => state.flightSearch);
   
   const [tripType, setTripType] = useState("roundtrip");
-  const[anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
   // Fast debounced API calls (100ms) to prevent too many requests
   const debouncedFromSearch = createDebouncedFetcher((keyword: string) => {
@@ -67,6 +70,7 @@ function FlightSearchBar() {
     }
   };
   
+  // Handle input changes - called on every keystroke
   const handleToInputChange = (_: React.SyntheticEvent, newVal: string, reason: string) => {
     if (reason === 'input') {
       dispatch(setToInput(newVal));
@@ -83,9 +87,9 @@ function FlightSearchBar() {
     }
   };
   
+  // changes the location selection
   const handleLocationChange = (location: any, type: string) => {
     // Only allow selection of airports, not parent cities
-    // if (location && location.subType === "AIRPORT") {
       if (type === "from") {
         dispatch(setFrom(location.iata));
         dispatch(setFromInput(`${location.iata} - ${location.name}`));
@@ -93,7 +97,6 @@ function FlightSearchBar() {
         dispatch(setTo(location.iata));
         dispatch(setToInput(`${location.iata} - ${location.name}`));
       }
-    // }
   };
 
   // Handle search
@@ -102,16 +105,15 @@ function FlightSearchBar() {
       return;
     }
 
-    // try {
       dispatch(setLoading(true));
       dispatch(setError(null));
 
-      // Build API URL with search parameters
+      // Build API search parameters
       const searchParams: FlightSearchApiParams = {
         originLocationCode: params.from,
         destinationLocationCode: params.to,
-        departureDate: params.departureDate ? params.departureDate.split('T')[0] : '',
-        returnDate: params.returnDate ? params.returnDate.split('T')[0] : '',
+        departureDate: params.departureDate ? params.departureDate.toISOString().split('T')[0] : '',
+        returnDate: params.returnDate ? params.returnDate.toISOString().split('T')[0] : '',
         adults: params.adults.toString(),
         children: params.children.toString(),
         infants: params.infants.toString(),
@@ -151,9 +153,9 @@ function FlightSearchBar() {
               onChange={(e) => setTripType(e.target.value)}
               sx={{ gap: 1 }}
             >
-              <FormControlLabel value="roundtrip" control={<Radio size="small" />} label="Round Trip" />
-              <FormControlLabel value="oneway" control={<Radio size="small" />} label="One Way" />
-              <FormControlLabel value="multicity" control={<Radio size="small" />} label="Multi City" />
+              <FormControlLabel value="roundtrip" control={<Radio size="small" />} label={t("fsForm.roundTrip")} />
+              <FormControlLabel value="oneway" control={<Radio size="small" />} label={t("fsForm.oneWay")} />
+              <FormControlLabel value="multicity" control={<Radio size="small" />} label={t("fsForm.multiCity")} />
             </RadioGroup>
           </Box>
 
@@ -162,7 +164,7 @@ function FlightSearchBar() {
             {/* From */}
             <Box sx={{ flex: "1", minWidth: "120px" }}>
               <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
-                Origin
+                {t('fsForm.origin')}
               </Typography>
               <LocationAutocomplete 
                 options={fromSuggestions}
@@ -180,7 +182,7 @@ function FlightSearchBar() {
             {/* To */}
             <Box sx={{ flex: "1", minWidth: "120px" }}>
               <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
-                Destination
+                {t("fsForm.destination")}
               </Typography>
               <LocationAutocomplete 
                 options={toSuggestions}
@@ -196,7 +198,7 @@ function FlightSearchBar() {
             </Box>
             <Box sx={{ flex: "1", minWidth: "120px" }}>
               <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
-                Departure - Return
+                {t("fsForm.departure")} - {t("fsForm.return")}
               </Typography>
                 <DateRangePicker 
                   startDate={params.departureDate}
@@ -209,14 +211,13 @@ function FlightSearchBar() {
             {/* Passengers */}
             <Box sx={{ flex: "1", minWidth: "120px" }}>
               <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
-                Passengers
+                {t("fsForm.passengers")}
               </Typography>
               <Box sx={{ display: "flex", gap: 2, flexDirection: { xs: "column", md: "row" } }}>
-                <TextField
-                  onClick={(e) => setAnchorEl(e.currentTarget)} 
-                  value={ `${params.adults + params.children + params.infants} Traveler${params.adults + params.children + params.infants > 1 ? "s" : ""}` }
-                />
-                
+                  <TextField
+                    onClick={(e) => setAnchorEl(e.currentTarget)} 
+                    value={t("fsForm.traveler", {count: params.adults + params.children + params.infants})}
+                  />
                 <Popover
                   open={Boolean(anchorEl)}
                   anchorEl={anchorEl}
@@ -258,13 +259,13 @@ function FlightSearchBar() {
                     ageRange="0-2"
                 />
                 </Popover>
-            </Box>
+              </Box>
             </Box>
 
             {/* Travel Class */}
             <Box sx={{ flex: "1", minWidth: "120px" }}>
               <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
-                Class
+                {t('fsForm.class')}
               </Typography>
               <FormControl fullWidth size="small">
                 <Select
@@ -305,11 +306,11 @@ function FlightSearchBar() {
               )
             }
           >
-            {loading ? "Searching..." : "Search Flights"}
+            {loading ? t("Searching...") : t("Search Flights")}
           </Button>
         </Box>
       </Paper>
-    </Box>
+    </>
   )
 }
 export default FlightSearchBar;

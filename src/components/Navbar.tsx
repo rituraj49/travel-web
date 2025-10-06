@@ -18,17 +18,19 @@ import {
 import MenuIcon from "@mui/icons-material/Menu";
 import FlightTakeoffIcon from "@mui/icons-material/FlightTakeoff";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const navItems = [
-  { label: "Search Flight", path: "/" },
-  { label: "Hotel Search", path: "/hotels" },
-  { label: "Car Rental", path: "/cars" },
-  { label: "Packages", path: "/packages" },
-  { label: "Activities", path: "/activities" },
-  { label: "Check Booking", path: "/manage-reservation" },
+  { path: "/", label: "navbar.searchFlight" },
+  { path: "/hotels", label: "navbar.hotelSearch" },
+  { path: "/cars", label: "navbar.carRental" },
+  { path: "/packages", label: "navbar.packages" },
+  { path: "/activities", label: "navbar.activities" },
+  { path: "/manage-reservation", label: "navbar.fetchBooking" },
 ];
 
 const Navbar: React.FC = () => {
+  const { t } = useTranslation();
   const [selected, setSelected] = React.useState("Search Flight");
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const isMobile = useMediaQuery("(max-width:1000px)");
@@ -76,7 +78,7 @@ const Navbar: React.FC = () => {
               }}
             >
               <ListItemText
-                primary={item.label}
+                primary={t(item.label)}
                 primaryTypographyProps={{
                   sx: {
                     fontWeight: selected === item.label ? 600 : 500,
@@ -204,7 +206,7 @@ const Navbar: React.FC = () => {
                       },
                     }}
                   >
-                    {item.label}
+                    {t(item.label)}
                   </Button>
                 ))}
               </Stack>

@@ -6,8 +6,8 @@ interface FlightSearchParams {
     from: string;
     to: string;
     flightClass: string;
-    departureDate: string | null;
-    returnDate: string | null;
+    departureDate: Date | null;
+    returnDate: Date | null;
     adults: number;
     children: number;
     infants: number;
@@ -29,7 +29,7 @@ interface FlightSearchState {
     toInput: string;
     toSuggestions: any[];
     toLoading: boolean;
-    searchResults: any[];
+    onwardFlights: any[];
     loading: boolean;
     error: string | null;
 }
@@ -59,7 +59,7 @@ const initialState: FlightSearchState = {
     toInput: "",
     toSuggestions: [],
     toLoading: false,
-    searchResults: [],
+    onwardFlights: [],
     loading: false,
     error: null,
 }
@@ -134,10 +134,10 @@ const flightSearchSlice = createSlice({
             state.params.flightClass = action.payload;
         },
         setDepartureDate(state, action: PayloadAction<Date | null>) {
-            state.params.departureDate = action.payload ? action.payload.toISOString() : null;
+            state.params.departureDate = action.payload ? action.payload : null;
         },
         setReturnDate(state, action: PayloadAction<Date | null>) {
-            state.params.returnDate = action.payload ? action.payload.toISOString() : null;
+            state.params.returnDate = action.payload ? action.payload : null;
         },
         setAdults(state, action: PayloadAction<number>) {
             state.params.adults = action.payload;
@@ -172,8 +172,8 @@ const flightSearchSlice = createSlice({
         setToLoading(state, action: PayloadAction<boolean>) {
             state.toLoading = action.payload;
         },
-        setSearchResults(state, action: PayloadAction<any[]>) {
-            state.searchResults = action.payload;
+        setOnwardFlights(state, action: PayloadAction<any[]>) {
+            state.onwardFlights = action.payload;
         },
         setLoading(state, action: PayloadAction<boolean>) {
             state.loading = action.payload;
@@ -183,7 +183,7 @@ const flightSearchSlice = createSlice({
         },
         resetSearch(state) {
             state.params = initialState.params;
-            state.searchResults = [];
+            state.onwardFlights = [];
             state.loading = false;
             state.error = null;
         }
@@ -195,8 +195,9 @@ const flightSearchSlice = createSlice({
             state.error = null;
         })
         .addCase(searchFlights.fulfilled, (state, action) => {
+            localStorage.setItem("flights", JSON.stringify(action.payload));
             state.loading = false;
-            state.searchResults = action.payload;
+            state.onwardFlights = action.payload;
         })
         .addCase(searchFlights.rejected, (state, action) => {
             state.loading = false;
@@ -222,7 +223,7 @@ export const {
     setToInput,
     setToSuggestions,
     setToLoading,
-    setSearchResults,
+    setOnwardFlights,
     setLoading,
     setError,
     resetSearch,

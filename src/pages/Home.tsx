@@ -1,8 +1,11 @@
 import { Box, Typography } from "@mui/material"
 import FlightSearchBar from "../components/flights/FlightSearchBar"
 import PopularDestinations from "../components/PopularDestinations"
+import en from "../config/languages/en.json"
+import { useTranslation } from "react-i18next"
 
 function Home() {
+  const {t, i18n } = useTranslation();
   return (
     <>
     <Box
@@ -44,7 +47,7 @@ function Home() {
           display: 'block'
         }}
       >
-        Find Your Perfect Flight
+        {t("headerHome")}
       </Typography>
     </Box>
       <FlightSearchBar />

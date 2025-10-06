@@ -10,6 +10,7 @@ import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { BrowserRouter } from 'react-router-dom';
 
 import { theme } from './theme.ts';
+import "./config/i18n";
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

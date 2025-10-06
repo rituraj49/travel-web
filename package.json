@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:staging": "tsc -b && vite build --mode staging",
     "lint": "eslint .",
     "preview": "vite preview"
   },
@@ -20,10 +21,13 @@
     "@reduxjs/toolkit": "^2.9.0",
     "axios": "^1.10.0",
     "date-fns": "^4.1.0",
+    "i18next": "^25.5.3",
+    "i18next-http-backend": "^3.0.2",
     "lodash": "^4.17.21",
     "lodash.debounce": "^4.0.8",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
+    "react-i18next": "^16.0.0",
     "react-redux": "^9.2.0",
     "react-router-dom": "^7.6.3"
   },

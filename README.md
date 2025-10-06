@@ -1,3 +1,8 @@
+# Running the project locally
+Run these commands in the terminal to start the project locally. Backend url is configured in the .env file
+- `npm install` installs the project dependencies
+- `npm run dev` runs the project on http://localhost:3000
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

@@ -6,11 +6,16 @@ interface FetchFlightsProps {
   filteredData?: any[];
 }
 
+/**
+ * 
+ * @param param0 filteredData = the flights to show after applying filters. Initially when no filters are applied, onwardFlights global state is used
+ * @returns the flight search results array of FlightCards
+ */
 function FetchFlights({ filteredData }: FetchFlightsProps) {
-  const { searchResults, loading, error } = useAppSelector((state) => state.flightSearch);
+  const { onwardFlights, loading, error } = useAppSelector((state) => state.flightSearch);
   
   // Use filtered data if provided, otherwise use original search results
-  const displayData = filteredData || searchResults;
+  const displayData = filteredData || onwardFlights;
 
   if (loading) {
     return (

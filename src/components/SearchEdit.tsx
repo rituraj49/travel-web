@@ -4,7 +4,7 @@ import { useAppDispatch, useAppSelector } from "../redux/store/hooks";
 import { fetchLocationSuggestions, setAdults, setChildren, setDepartureDate, setFlightClass, setFrom, setFromInput, setFromSuggestions, setInfants, setReturnDate, setTo, setToInput, setToSuggestions } from "../redux/slices/flightSearchSlice";
 import { DatePicker } from "@mui/x-date-pickers";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
-import LocationAutocomplete from "./partials/LocationAutocomplete";
+import LocationAutocomplete from "./commons/LocationAutocomplete";
 import { createDebouncedFetcher } from "../utils";
 import { Person, ChildCare, ExpandMore } from "@mui/icons-material";
 import PassengerControl from "./flights/PassengerControl";
