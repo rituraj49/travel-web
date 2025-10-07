@@ -51,3 +51,40 @@ export type FlightOrderParams = {
     flightOffer: [string],
     travelers: [TravelerDetails]
 }
+
+// Passenger form types
+export interface Passenger {
+    title: string;
+    firstName: string;
+    lastName: string;
+    dob: string;
+    gender: string;
+    passport?: string;
+}
+
+export interface Contact {
+    email: string;
+    phone: string;
+    countryCode: string;
+}
+
+export interface PassengerFormErrors {
+    passengers: Array<{
+        firstName: string;
+        lastName: string;
+        dob: string;
+        gender: string;
+    }>;
+    contact: {
+        email: string;
+        phone: string;
+        countryCode: string;
+    };
+}
+
+export interface BookingState {
+    selectedFlight: any;
+    passengers: Passenger[];
+    contact: Contact;
+    passengersCount: number;
+}

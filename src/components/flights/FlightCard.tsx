@@ -1,4 +1,7 @@
 import { Box, Card, CardContent, Typography, Chip } from "@mui/material";
+import { useNavigate } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "../../redux/store/hooks";
+import { setSelectedFlight, setPassengersCount } from "../../redux/slices/bookingSlice";
 import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoff';
 import FlightLandIcon from '@mui/icons-material/FlightLand';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
@@ -8,9 +11,19 @@ interface FlightCardProps {
 }
 
 function FlightCard({ flight }: FlightCardProps) {
+  const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const { params } = useAppSelector((state) => state.flightSearch);
+  
   const trip = flight.trips[0];
   const firstLeg = trip.legs[0];
   const lastLeg = trip.legs[trip.legs.length - 1];
+
+  const handleSelectFlight = () => {
+    dispatch(setSelectedFlight(flight));
+    dispatch(setPassengersCount(params.adults + params.children + params.infants));
+    navigate("/booking");
+  };
 
   return (
     <Card sx={{ mb: 1, boxShadow: 1, borderRadius: 1 }}>
@@ -87,6 +100,7 @@ function FlightCard({ flight }: FlightCardProps) {
             <Chip 
               label="Select" 
               size="small"
+              onClick={handleSelectFlight}
               sx={{ 
                 bgcolor: '#EF7722', 
                 color: 'white',
