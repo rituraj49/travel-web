@@ -1,24 +1,41 @@
-import React from "react";
-import { Box, Typography, Container, Paper, Button } from "@mui/material";
+import React, { useState } from "react";
+import { Box, Typography, Container, Paper, Button, Stepper, Step, StepLabel } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useAppSelector } from "../redux/store/hooks";
 import PassengerForm from "../components/booking/PassengerForm";
+import PaymentForm from "../components/booking/PaymentForm";
+import SeatSelection from "../components/booking/SeatSelection";
+import AddOns from "../components/booking/AddOns";
+import BookingConfirmation from "../components/booking/BookingConfirmation";
 import CancellationPolicy from "../components/booking/CancellationPolicy";
 import ImportantNotice from "../components/booking/ImportantNotice";
 import BaggagePolicy from "../components/booking/BaggagePolicy";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 
+// Define the steps in the booking process
+const bookingSteps = [
+    "Passenger Details",
+    "Payment",
+    "Seat Selection", 
+    "Add-ons",
+    "Confirmation"
+];
+
 const Booking: React.FC = () => {
     const navigate = useNavigate();
     const { selectedFlight, passengersCount } = useAppSelector((state) => state.booking);
+    const [activeStep, setActiveStep] = useState(0);
 
     const handleBack = () => {
-        navigate("/results");
+        if (activeStep === 0) {
+            navigate("/results");
+        } else {
+            setActiveStep(activeStep - 1);
+        }
     };
 
     const handleNext = () => {
-        // For now, just show an alert. In a real app, this would navigate to payment
-        alert("Passenger details saved! This would navigate to payment page.");
+        setActiveStep(activeStep + 1);
     };
 
     if (!selectedFlight) {
@@ -38,6 +55,24 @@ const Booking: React.FC = () => {
     const firstLeg = trip.legs[0];
     const lastLeg = trip.legs[trip.legs.length - 1];
 
+    // Render the appropriate component based on the current step
+    const renderStepContent = () => {
+        switch (activeStep) {
+            case 0:
+                return <PassengerForm onNext={handleNext} />;
+            case 1:
+                return <PaymentForm onNext={handleNext} onBack={handleBack} />;
+            case 2:
+                return <SeatSelection onNext={handleNext} onBack={handleBack} />;
+            case 3:
+                return <AddOns onNext={handleNext} onBack={handleBack} />;
+            case 4:
+                return <BookingConfirmation onBack={handleBack} />;
+            default:
+                return <PassengerForm onNext={handleNext} />;
+        }
+    };
+
     return (
         <Box sx={{ minHeight: "100vh", bgcolor: "#f5f5f5" }}>
             <Container maxWidth="lg" sx={{ py: 3 }}>
@@ -48,73 +83,115 @@ const Booking: React.FC = () => {
                         onClick={handleBack}
                         sx={{ mb: 2, textTransform: "none" }}
                     >
-                        Back to Results
+                        {activeStep === 0 ? "Back to Results" : "Back"}
                     </Button>
-                    <Typography variant="h4" sx={{ fontWeight: 600, color: "#EF7722" }}>
+                    <Typography variant="h4" sx={{ fontWeight: 600, color: "#EF7722", mb: 3 }}>
                         Complete Your Booking
                     </Typography>
+                    
+                    {/* Progress Stepper */}
+                    <Paper 
+                        elevation={2}
+                        sx={{ 
+                            p: 3, 
+                            mb: 3, 
+                            borderRadius: 2,
+                            bgcolor: "background.paper"
+                        }}
+                    >
+                        <Stepper activeStep={activeStep} alternativeLabel>
+                            {bookingSteps.map((label) => (
+                                <Step key={label}>
+                                    <StepLabel 
+                                        sx={{
+                                            "& .MuiStepLabel-label": {
+                                                fontSize: "0.875rem",
+                                                fontWeight: activeStep === bookingSteps.indexOf(label) ? 600 : 400,
+                                            },
+                                            "& .MuiStepIcon-root": {
+                                                "&.Mui-active": {
+                                                    color: "#EF7722",
+                                                },
+                                                "&.Mui-completed": {
+                                                    color: "#4caf50",
+                                                },
+                                            },
+                                        }}
+                                    >
+                                        {label}
+                                    </StepLabel>
+                                </Step>
+                            ))}
+                        </Stepper>
+                    </Paper>
                 </Box>
 
                 <Box sx={{ display: "flex", gap: 3, flexDirection: { xs: "column", lg: "row" } }}>
                     {/* Main Content */}
                     <Box sx={{ flex: 1 }}>
-                        <PassengerForm onNext={handleNext} />
+                        {renderStepContent()}
                         
-                        {/* Additional Policy Components */}
-                        <CancellationPolicy flight={selectedFlight} />
-                        <ImportantNotice flight={selectedFlight} />
-                        <BaggagePolicy flight={selectedFlight} />
+                        {/* Show policy components only on the first step */}
+                        {activeStep === 0 && (
+                            <>
+                                <CancellationPolicy flight={selectedFlight} />
+                                <ImportantNotice flight={selectedFlight} />
+                                <BaggagePolicy flight={selectedFlight} />
+                            </>
+                        )}
                     </Box>
 
-                    {/* Flight Summary Sidebar */}
-                    <Box sx={{ width: { xs: "100%", lg: 350 } }}>
-                        <Paper 
-                            elevation={8}
-                            sx={{ 
-                                p: 3, 
-                                borderRadius: 2, 
-                                bgcolor: "background",
-                                boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
-                                position: { lg: "sticky" }, 
-                                top: 90,
-                                width: "100%"
-                            }}
-                        >
-                            <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
-                                Flight Summary
-                            </Typography>
-                            
-                            <Box sx={{ mb: 2 }}>
-                                <Typography variant="body2" color="text.secondary">
-                                    {firstLeg.departureAirport} → {lastLeg.arrivalAirport}
+                    {/* Flight Summary Sidebar - Only show on first 3 steps */}
+                    {activeStep < 3 && (
+                        <Box sx={{ width: { xs: "100%", lg: 350 } }}>
+                            <Paper 
+                                elevation={8}
+                                sx={{ 
+                                    p: 3, 
+                                    borderRadius: 2, 
+                                    bgcolor: "background",
+                                    boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
+                                    position: { lg: "sticky" }, 
+                                    top: 90,
+                                    width: "100%"
+                                }}
+                            >
+                                <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
+                                    Flight Summary
                                 </Typography>
-                                <Typography variant="body2" color="text.secondary">
-                                    {new Date(firstLeg.departureDateTime).toLocaleDateString()} • {trip.totalFlightDuration}
-                                </Typography>
-                                <Typography variant="body2" color="text.secondary">
-                                    {trip.stops === 0 ? "Non-stop" : `${trip.stops} stop${trip.stops > 1 ? "s" : ""}`}
-                                </Typography>
-                            </Box>
-
-                            <Box sx={{ borderTop: 1, borderColor: "divider", pt: 2 }}>
-                                <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
-                                    <Typography variant="body2">
-                                        {passengersCount} Passenger{passengersCount > 1 ? "s" : ""}
-                                    </Typography>
-                                    <Typography variant="body2">
-                                        {selectedFlight.currencyCode} {selectedFlight.totalPrice}
-                                    </Typography>
-                                </Box>
                                 
-                                <Box sx={{ display: "flex", justifyContent: "space-between", fontWeight: 600 }}>
-                                    <Typography variant="h6">Total</Typography>
-                                    <Typography variant="h6" sx={{ color: "#EF7722" }}>
-                                        {selectedFlight.currencyCode} {selectedFlight.totalPrice}
+                                <Box sx={{ mb: 2 }}>
+                                    <Typography variant="body2" color="text.secondary">
+                                        {firstLeg.departureAirport} → {lastLeg.arrivalAirport}
+                                    </Typography>
+                                    <Typography variant="body2" color="text.secondary">
+                                        {new Date(firstLeg.departureDateTime).toLocaleDateString()} • {trip.totalFlightDuration}
+                                    </Typography>
+                                    <Typography variant="body2" color="text.secondary">
+                                        {trip.stops === 0 ? "Non-stop" : `${trip.stops} stop${trip.stops > 1 ? "s" : ""}`}
                                     </Typography>
                                 </Box>
-                            </Box>
-                        </Paper>
-                    </Box>
+
+                                <Box sx={{ borderTop: 1, borderColor: "divider", pt: 2 }}>
+                                    <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
+                                        <Typography variant="body2">
+                                            {passengersCount} Passenger{passengersCount > 1 ? "s" : ""}
+                                        </Typography>
+                                        <Typography variant="body2">
+                                            {selectedFlight.currencyCode} {selectedFlight.totalPrice}
+                                        </Typography>
+                                    </Box>
+                                    
+                                    <Box sx={{ display: "flex", justifyContent: "space-between", fontWeight: 600 }}>
+                                        <Typography variant="h6">Total</Typography>
+                                        <Typography variant="h6" sx={{ color: "#EF7722" }}>
+                                            {selectedFlight.currencyCode} {selectedFlight.totalPrice}
+                                        </Typography>
+                                    </Box>
+                                </Box>
+                            </Paper>
+                        </Box>
+                    )}
                 </Box>
             </Container>
         </Box>
