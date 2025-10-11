@@ -47,7 +47,7 @@ const Navbar: React.FC = () => {
   };
 
   const handleLoginLogout = () => {
-    if(keycloak?.authenticated) {
+    if (keycloak?.authenticated) {
       keycloak.logout();
     } else {
       keycloak?.login();
@@ -59,17 +59,17 @@ const Navbar: React.FC = () => {
   }
 
   const MobileDrawer = () => (
-    <Box sx={{ width: 280, height: '100%'}}>
+    <Box sx={{ width: 280, height: '100%' }}>
       <Box sx={{ p: 3, borderBottom: `1px solid ${theme.palette.divider}` }}>
         <Typography variant="h5" sx={{ fontWeight: 700, color: theme.palette.primary.main, textAlign: 'center' }}>
           BookFlight
         </Typography>
       </Box>
-      
+
       <List sx={{ py: 2 }}>
         {navItems.map((item) => (
           <ListItem key={item.label} disablePadding sx={{ mx: 1, mb: 0.5 }}>
-            <ListItemButton 
+            <ListItemButton
               onClick={() => handleNavigation(item)}
               sx={{
                 borderRadius: 2,
@@ -105,7 +105,7 @@ const Navbar: React.FC = () => {
           </ListItem>
         ))}
       </List>
-      
+
       <Box sx={{ p: 3, mt: 'auto' }}>
         <Stack spacing={2}>
           <Button onClick={handleLoginLogout} variant="text" fullWidth sx={{ py: 1.5, fontSize: '16px', fontWeight: 500, border: 'none' }}>
@@ -141,19 +141,19 @@ const Navbar: React.FC = () => {
       >
         <Toolbar disableGutters sx={{ justifyContent: "space-between", minHeight: '72px !important' }}>
           {/* Logo */}
-          <Box 
-            sx={{ 
-              display: "flex", 
-              alignItems: "center", 
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
               cursor: 'pointer',
               '&:hover': { opacity: 0.8 },
               transition: 'opacity 0.2s'
             }}
             onClick={() => navigate("/")}
           >
-            <Box sx={{ 
-              p: 1.5, 
-              borderRadius: 2, 
+            <Box sx={{
+              p: 1.5,
+              borderRadius: 2,
               backgroundColor: `${theme.palette.primary.main}15`,
               mr: 2,
               display: 'flex',
@@ -226,48 +226,77 @@ const Navbar: React.FC = () => {
               </Stack>
             </Box>
           )}
-
+{/* <Button onClick={()=>console.log(keycloak.tokenParsed)}>keycloak</Button>
+<Button onClick={()=>console.log(keycloak.token)}>keycloak</Button> */}
           {/* Sign In / Sign Up desktop buttons */}
           {!isMobile && (
             <Stack direction="row" spacing={1.5}>
-              <Button 
-                variant="text" 
-                onClick={handleLoginLogout}
-                sx={{ 
-                  fontWeight: 500,
-                  px: 2.5,
-                  border: 'none',
-                  '&:hover': {
-                    backgroundColor: `${theme.palette.primary.main}08`,
-                  }
-                }}
-              >
-                Sign In
-              </Button>
-              <Button 
-                variant="contained"
-                onClick={handleSignup} 
-                sx={{ 
-                  fontWeight: 500,
-                  px: 3,
-                  borderRadius: 2,
-                  border: 'none',
-                  boxShadow: `0 4px 12px ${theme.palette.primary.main}30`,
-                  '&:hover': {
-                    transform: 'translateY(-1px)',
-                    boxShadow: `0 6px 16px ${theme.palette.primary.main}40`,
-                  }
-                }}
-              >
-                Sign Up
-              </Button>
+              {!keycloak?.authenticated ?
+                (<>
+                  <Button
+                    variant="text"
+                    onClick={handleLoginLogout}
+                    sx={{
+                      fontWeight: 500,
+                      px: 2.5,
+                      border: 'none',
+                      '&:hover': {
+                        backgroundColor: `${theme.palette.primary.main}08`,
+                      }
+                    }}
+                  >
+                    Sign In
+                  </Button>
+                  <Button
+                    variant="contained"
+                    onClick={handleSignup}
+                    sx={{
+                      fontWeight: 500,
+                      px: 3,
+                      borderRadius: 2,
+                      border: 'none',
+                      boxShadow: `0 4px 12px ${theme.palette.primary.main}30`,
+                      '&:hover': {
+                        transform: 'translateY(-1px)',
+                        boxShadow: `0 6px 16px ${theme.palette.primary.main}40`,
+                      }
+                    }}
+                  >
+                    Sign Up
+                  </Button>
+                </>) : (
+                  <>
+                    <Typography variant="body2" sx={{ alignSelf: 'center', color: theme.palette.text.secondary }}>
+                      Welcome, {keycloak?.tokenParsed?.name || 'Guest'}
+                    </Typography>
+                    <Button
+                      variant="contained"
+                      onClick={handleLoginLogout}
+                      sx={{
+                        fontWeight: 500,
+                        px: 3,
+                        borderRadius: 2,
+                        border: 'none',
+                        boxShadow: `0 4px 12px ${theme.palette.primary.main}30`,
+                        '&:hover': {
+                          transform: 'translateY(-1px)',
+                          boxShadow: `0 6px 16px ${theme.palette.primary.main}40`,
+                        }
+                      }}
+                    >
+                      Sign Out
+                    </Button>
+                  </>
+                )
+              }
             </Stack>
-          )}
+          )
+          }
 
           {/* Mobile toggle button */}
           {isMobile && (
-            <IconButton 
-              onClick={toggleMobileMenu} 
+            <IconButton
+              onClick={toggleMobileMenu}
               sx={{
                 p: 1.5,
                 borderRadius: 2,
@@ -289,7 +318,7 @@ const Navbar: React.FC = () => {
         anchor="right"
         open={mobileOpen}
         onClose={toggleMobileMenu}
-        ModalProps={{ 
+        ModalProps={{
           keepMounted: true,
           BackdropProps: {
             sx: {
@@ -313,7 +342,7 @@ const Navbar: React.FC = () => {
       >
         <MobileDrawer />
       </Drawer>
-      
+
       {/* Spacer for fixed navbar */}
       <Box sx={{ height: '72px' }} />
     </>
