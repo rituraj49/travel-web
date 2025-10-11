@@ -132,3 +132,4 @@ import Activities from './pages/Activities';
 - Category matching: Based on name/description keywords
 - All coordinates use latitude/longitude format
 
+

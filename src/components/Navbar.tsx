@@ -27,7 +27,7 @@ const navItems = [
   { path: "/cars", label: "navbar.carRental" },
   { path: "/packages", label: "navbar.packages" },
   { path: "/activities", label: "navbar.activities" },
-  { path: "/manage-reservation", label: "navbar.fetchBooking" },
+  { path: "/check-booking", label: "navbar.fetchBooking" },
 ];
 
 const Navbar: React.FC = () => {
