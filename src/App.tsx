@@ -5,6 +5,7 @@ import Results from './pages/Results'
 import Booking from './pages/Booking'
 import Navbar from './components/Navbar'
 import Confirmation from './pages/Confirmation'
+import Activities from './pages/Activities'
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
         <Route path="/results" element={<Results />} />
         <Route path="/booking" element={<Booking />} />
         <Route path="/confirmation" element={<Confirmation />} />
+        <Route path="/activities" element={<Activities />} />
       </Routes>
     </>
   )

@@ -1,4 +1,4 @@
-import type { activityParams } from "../../types/activityTypes"
+import type { ActivitySearchParams } from "../../types/activityTypes"
 import type { FlightOrderParams, FlightPricingParams, FlightSearchApiParams } from "../../types/flightTypes"
 import axiosInstance from "./axios.config"
 
@@ -30,7 +30,7 @@ export const flights = {
 }
 
 export const activities = {
-    getActivities: (params: activityParams) => {
+    getActivities: (params: ActivitySearchParams) => {
         return axiosInstance.get("activities", { params });
     }
 }
