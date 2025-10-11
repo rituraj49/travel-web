@@ -19,6 +19,7 @@ import MenuIcon from "@mui/icons-material/Menu";
 import FlightTakeoffIcon from "@mui/icons-material/FlightTakeoff";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useKeycloak } from "@react-keycloak/web";
 
 const navItems = [
   { path: "/", label: "navbar.searchFlight" },
@@ -31,6 +32,7 @@ const navItems = [
 
 const Navbar: React.FC = () => {
   const { t } = useTranslation();
+  const { keycloak } = useKeycloak();
   const [selected, setSelected] = React.useState("Search Flight");
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const isMobile = useMediaQuery("(max-width:1000px)");
@@ -43,6 +45,18 @@ const Navbar: React.FC = () => {
     navigate(item.path);
     if (isMobile) setMobileOpen(false);
   };
+
+  const handleLoginLogout = () => {
+    if(keycloak?.authenticated) {
+      keycloak.logout();
+    } else {
+      keycloak?.login();
+    }
+  }
+
+  const handleSignup = () => {
+    keycloak.register();
+  }
 
   const MobileDrawer = () => (
     <Box sx={{ width: 280, height: '100%'}}>
@@ -94,10 +108,10 @@ const Navbar: React.FC = () => {
       
       <Box sx={{ p: 3, mt: 'auto' }}>
         <Stack spacing={2}>
-          <Button variant="text" fullWidth sx={{ py: 1.5, fontSize: '16px', fontWeight: 500, border: 'none' }}>
+          <Button onClick={handleLoginLogout} variant="text" fullWidth sx={{ py: 1.5, fontSize: '16px', fontWeight: 500, border: 'none' }}>
             Sign In
           </Button>
-          <Button variant="contained" fullWidth sx={{ py: 1.5, fontSize: '16px', fontWeight: 500, border: 'none' }}>
+          <Button onClick={handleSignup} variant="contained" fullWidth sx={{ py: 1.5, fontSize: '16px', fontWeight: 500, border: 'none' }}>
             Sign Up
           </Button>
         </Stack>
@@ -218,6 +232,7 @@ const Navbar: React.FC = () => {
             <Stack direction="row" spacing={1.5}>
               <Button 
                 variant="text" 
+                onClick={handleLoginLogout}
                 sx={{ 
                   fontWeight: 500,
                   px: 2.5,
@@ -230,7 +245,8 @@ const Navbar: React.FC = () => {
                 Sign In
               </Button>
               <Button 
-                variant="contained" 
+                variant="contained"
+                onClick={handleSignup} 
                 sx={{ 
                   fontWeight: 500,
                   px: 3,
