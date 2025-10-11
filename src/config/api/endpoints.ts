@@ -20,6 +20,12 @@ export const flights = {
     },
     fetchFlightOrder: (orderId: string) => {
         return axiosInstance.get(`flights/flight-order/${orderId}`)
+    },
+    createBooking: (bookingData: any) => {
+        return axiosInstance.post("flights/flight-order", bookingData);
+    },
+    getBooking: (orderId: string) => {
+        return axiosInstance.get(`flights/flight-order/${orderId}`);
     }
 }
 

@@ -9,7 +9,9 @@ const initialState: BookingState = {
     ],
     contact: { email: "", phone: "", countryCode: "1" },
     passengersCount: 1,
-    flightBooking: ""
+    flightBooking: "",
+    loading: false,
+    error: null,
 };
 
 export const bookFlight = createAsyncThunk(
@@ -17,7 +19,7 @@ export const bookFlight = createAsyncThunk(
   async (params: FlightOrderParams, { rejectWithValue }) => {
     try {
       const response = await flights.bookFlight(params);
-      console.log("booking response: ", response);
+    //   console.log("booking response: ", response);
       return response.data;
     } catch (err: any) {
       return rejectWithValue(err.response?.data || "Failed to search flights");
@@ -67,6 +69,19 @@ const bookingSlice = createSlice({
             state.passengersCount = 1;
         },
     },
+    extraReducers: (builder) => {
+        builder.addCase(bookFlight.pending, (state) => {
+            state.loading = true;
+            state.error = null;
+        })
+        .addCase(bookFlight.fulfilled, (state, action: PayloadAction<string>) => {
+            state.flightBooking = action.payload;
+        })
+        .addCase(bookFlight.rejected, (state, action) => {
+            state.loading = false;
+            state.error = action.payload as string || "Failed to book flight";
+        });
+    }
 });
 
 export const {

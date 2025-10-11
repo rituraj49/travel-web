@@ -52,6 +52,70 @@ export type FlightOrderParams = {
     travelers: TravelerDetails[]
 }
 
+// Booking API types based on old BookFlight structure
+export interface FlightOrderRequest {
+    data: {
+        type: "flight-order";
+        flightOffers: string[];
+        travelers: TravelerDetails[]; // Use 'travelers' as in the old working implementation
+        contacts: ContactInfo[];
+        formOfPayments?: FormOfPayment[];
+    };
+}
+
+export interface ContactInfo {
+    addresseeName: {
+        firstName: string;
+        lastName: string;
+    };
+    companyName?: string;
+    purpose: string;
+    phones: Phone[];
+    emailAddress: string;
+}
+
+export interface FormOfPayment {
+    creditCard?: {
+        brand: string;
+        holder: string;
+        number: string;
+        expiryDate: string;
+        securityCode: string;
+    };
+}
+
+export interface BookingResponse {
+    data: {
+        type: "flight-order";
+        id: string;
+        flightOffers: any[];
+        travelers: TravelerDetails[];
+        contacts: ContactInfo[];
+        associatedRecords: AssociatedRecord[];
+        ticketingAgreement: TicketingAgreement;
+        automatedProcess: any[];
+        flightOrderId?: string;
+    };
+    meta: {
+        count: number;
+        links: {
+            self: string;
+        };
+    };
+}
+
+export interface AssociatedRecord {
+    reference: string;
+    creationDateTime: string;
+    originSystemCode: string;
+    flightOfferId: string;
+}
+
+export interface TicketingAgreement {
+    option: string;
+    delay: string;
+}
+
 // Passenger form types
 export interface Passenger {
     title: string;
@@ -92,4 +156,6 @@ export interface BookingState {
     contact: Contact;
     passengersCount: number;
     flightBooking: any;
+    loading: boolean;
+    error: string | null;
 }
