@@ -1,16 +1,19 @@
 import React from "react";
 import { Box, Typography, Container, Paper, Button } from "@mui/material";
 import { useNavigate } from "react-router-dom";
-import { useAppSelector } from "../redux/store/hooks";
+import { useAppDispatch, useAppSelector } from "../redux/store/hooks";
 import PassengerForm from "../components/booking/PassengerForm";
 import CancellationPolicy from "../components/booking/CancellationPolicy";
 import ImportantNotice from "../components/booking/ImportantNotice";
 import BaggagePolicy from "../components/booking/BaggagePolicy";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import type { FlightOrderParams, Passenger, Phone, TravelerDetails, TravelerDocument } from "../types/flightTypes";
+import { bookFlight } from "../redux/slices/bookingSlice";
 
 const Booking: React.FC = () => {
     const navigate = useNavigate();
-    const { selectedFlight, passengersCount } = useAppSelector((state) => state.booking);
+    const dispatch = useAppDispatch();
+    const { selectedFlight, passengersCount, passengers, contact } = useAppSelector((state) => state.booking);
 
     const handleBack = () => {
         navigate("/results");
@@ -19,6 +22,45 @@ const Booking: React.FC = () => {
     const handleNext = () => {
         // For now, just show an alert. In a real app, this would navigate to payment
         alert("Passenger details saved! This would navigate to payment page.");
+        
+        const phones: Phone[] = [{
+            deviceType: "MOBILE",
+            number: contact.phone,
+            countryCallingCode: contact.countryCode
+        }];
+
+        
+        const travelers: TravelerDetails[] = passengers.map((pass: Passenger, index: number) => {
+            const documents: TravelerDocument[] = [{
+                number: pass.passport || "",
+                expiryDate: pass.expiryDate || "",
+                issuanceCountry: pass.nationality || "",
+                nationality: pass.nationality || "",
+                documentType: "PASSPORT",
+                holder: true,
+            }]
+            
+            return {
+                id: index + 1 + "",
+                dateOfBirth: pass.dob,
+                gender: pass.gender.toUpperCase(),
+                firstName: pass.firstName,
+                lastName: pass.lastName,
+                email: contact.email,
+                phones: phones,
+                documents: documents,
+            }
+        });
+
+        const flightOrderParams: FlightOrderParams = {
+            flightOffer: selectedFlight.pricingAdditionalInfo,
+            travelers: travelers
+        }
+        dispatch(bookFlight(flightOrderParams)).unwrap()
+        .then(() => {
+            console.log("navigaring to booking");
+            navigate("/confirmation");
+        })
     };
 
     if (!selectedFlight) {

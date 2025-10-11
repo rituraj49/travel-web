@@ -1,14 +1,29 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { BookingState, Passenger, Contact } from "../../types/flightTypes";
+import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import type { BookingState, Passenger, Contact, FlightOrderParams } from "../../types/flightTypes";
+import { flights } from "../../config/api/endpoints";
 
 const initialState: BookingState = {
     selectedFlight: null,
     passengers: [
-        { title: "Mr.", firstName: "", lastName: "", dob: "", gender: "", passport: "" }
+        { title: "Mr.", firstName: "", lastName: "", dob: "", gender: "", passport: "", nationality: "", expiryDate: "" }
     ],
-    contact: { email: "", phone: "", countryCode: "+1" },
+    contact: { email: "", phone: "", countryCode: "1" },
     passengersCount: 1,
+    flightBooking: ""
 };
+
+export const bookFlight = createAsyncThunk(
+  "flights/booking",
+  async (params: FlightOrderParams, { rejectWithValue }) => {
+    try {
+      const response = await flights.bookFlight(params);
+      console.log("booking response: ", response);
+      return response.data;
+    } catch (err: any) {
+      return rejectWithValue(err.response?.data || "Failed to search flights");
+    }
+  }
+);
 
 const bookingSlice = createSlice({
     name: "booking",
@@ -16,14 +31,19 @@ const bookingSlice = createSlice({
     reducers: {
         setSelectedFlight(state, action: PayloadAction<any>) {
             state.selectedFlight = action.payload;
+            const newPassengers = Array.from({ length: action.payload.totalTravelers }, (_, index) => 
+                state.passengers[index] || { title: "Mr.", firstName: "", lastName: "", dob: "", gender: "", passport: "" }
+            );
+            state.passengers = newPassengers;
+            state.passengersCount = action.payload.totalTravelers;
         },
         setPassengersCount(state, action: PayloadAction<number>) {
             state.passengersCount = action.payload;
             // Initialize passengers array based on count
-            const newPassengers = Array.from({ length: action.payload }, (_, index) => 
-                state.passengers[index] || { title: "Mr.", firstName: "", lastName: "", dob: "", gender: "", passport: "" }
-            );
-            state.passengers = newPassengers;
+            // const newPassengers = Array.from({ length: action.payload }, (_, index) => 
+            //     state.passengers[index] || { title: "Mr.", firstName: "", lastName: "", dob: "", gender: "", passport: "" }
+            // );
+            // state.passengers = action.payload;
         },
         updatePassenger(state, action: PayloadAction<{ index: number; passenger: Partial<Passenger> }>) {
             const { index, passenger } = action.payload;
@@ -43,7 +63,7 @@ const bookingSlice = createSlice({
         resetBooking(state) {
             state.selectedFlight = null;
             state.passengers = [{ title: "Mr.", firstName: "", lastName: "", dob: "", gender: "", passport: "" }];
-            state.contact = { email: "", phone: "", countryCode: "+1" };
+            state.contact = { email: "", phone: "", countryCode: "1" };
             state.passengersCount = 1;
         },
     },
@@ -51,7 +71,7 @@ const bookingSlice = createSlice({
 
 export const {
     setSelectedFlight,
-    setPassengersCount,
+    // setPassengersCount,
     updatePassenger,
     addPassenger,
     removePassenger,

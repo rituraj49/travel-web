@@ -4,7 +4,7 @@ type DocumentType = "VISA" | "PASSPORT" | "IDENTITY_CARD" | "KNOWN_TRAVELER" | "
 
 type DeviceType = "MOBILE" | "LANDLINE" | "FAX";
 
-type TravelerDocument = {
+export type TravelerDocument = {
     number: string;
     expiryDate: string;
     issuanceCountry: string;
@@ -13,13 +13,13 @@ type TravelerDocument = {
     holder: boolean;
 }
 
-type Phone = {
+export type Phone = {
   deviceType: DeviceType;
   countryCallingCode: string; // e.g., "91"
   number: string;
 };
 
-type TravelerDetails = {
+export type TravelerDetails = {
     id: string;
     dateOfBirth: string;
     gender: string;
@@ -48,8 +48,8 @@ export type FlightPricingParams = {
     fllightOffer: string
 }
 export type FlightOrderParams = {
-    flightOffer: [string],
-    travelers: [TravelerDetails]
+    flightOffer: string,
+    travelers: TravelerDetails[]
 }
 
 // Passenger form types
@@ -60,6 +60,8 @@ export interface Passenger {
     dob: string;
     gender: string;
     passport?: string;
+    nationality?: string;
+    expiryDate?: string;
 }
 
 export interface Contact {
@@ -74,6 +76,8 @@ export interface PassengerFormErrors {
         lastName: string;
         dob: string;
         gender: string;
+        nationality: string;
+        expiryDate: string;
     }>;
     contact: {
         email: string;
@@ -87,4 +91,5 @@ export interface BookingState {
     passengers: Passenger[];
     contact: Contact;
     passengersCount: number;
+    flightBooking: any;
 }

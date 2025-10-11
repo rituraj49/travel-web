@@ -35,7 +35,7 @@ import { useTranslation } from "react-i18next";
  * @returns 
  */
 function FlightSearchBar() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { params, flightClasses, loading, fromInput, fromSuggestions, fromLoading, toInput, toSuggestions, toLoading,

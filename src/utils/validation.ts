@@ -6,6 +6,8 @@ export const validatePassenger = (passenger: Passenger) => {
     lastName: !passenger.lastName.trim() ? "Last name is required" : "",
     dob: !passenger.dob ? "Date of birth is required" : "",
     gender: !passenger.gender ? "Gender is required" : "",
+    nationality: !passenger.nationality ? "nationality is required": "",
+    expiryDate: !passenger.expiryDate ? "expiryu date is required": ""
   };
   
   return {

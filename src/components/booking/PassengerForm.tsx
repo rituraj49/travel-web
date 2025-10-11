@@ -28,6 +28,8 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
             lastName: "",
             dob: "",
             gender: "",
+            nationality: "",
+            expiryDate: ""
         }));
         setErrors(prev => ({ ...prev, passengers: initialErrors }));
     }, [passengers.length]);
@@ -122,11 +124,11 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                             <Typography variant="h6" sx={{ fontWeight: 600 }}>
                                 Traveler {index + 1} {index === 0 && "(Primary Contact)"}
                             </Typography>
-                            {passengers.length > 1 && (
+                            {/* {passengers.length > 1 && (
                                 <IconButton onClick={() => handleRemovePassenger(index)} color="error" size="small">
                                     <DeleteIcon />
                                 </IconButton>
-                            )}
+                            )} */}
                         </Box>
 
                         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
@@ -218,11 +220,49 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                                     fullWidth
                                 />
                             </Box>
+
+                            <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
+                                <Box sx={{ flex: "1 1 200px", minWidth: 200 }}>
+                                     <FormControl fullWidth error={!!errors.passengers[index]?.gender}>
+                                        <InputLabel>Nationality</InputLabel>
+                                        <Select
+                                            value={passenger.nationality}
+                                            onChange={(e) => handlePassengerChange(index, "nationality", e.target.value)}
+                                            label="Nationality"
+                                        >
+                                            <MenuItem value="IN">India</MenuItem>
+                                            <MenuItem value="US">USA</MenuItem>
+                                            <MenuItem value="EN">England</MenuItem>
+                                        </Select>
+                                        {errors.passengers[index]?.nationality && (
+                                            <Typography variant="caption" color="error" sx={{ mt: 0.5, ml: 1.5 }}>
+                                                {errors.passengers[index]?.nationality}
+                                            </Typography>
+                                        )}
+                                    </FormControl>
+                                </Box>
+                                
+                                <Box sx={{ flex: "1 1 200px", minWidth: 200 }}>
+                                    <DatePicker
+                                        label="Expiry Date"
+                                        value={passenger.expiryDate ? new Date(passenger.expiryDate) : null}
+                                        onChange={(newValue) => handlePassengerChange(index, "expiryDate", newValue ? newValue.toISOString().split('T')[0] : "")}
+                                        slotProps={{
+                                            textField: {
+                                                fullWidth: true,
+                                                required: true,
+                                                error: !!errors.passengers[index]?.expiryDate,
+                                                helperText: errors.passengers[index]?.expiryDate,
+                                            },
+                                        }}
+                                    />
+                                </Box>
+                            </Box>
                         </Box>
                     </Paper>
                 ))}
 
-                {passengers.length < 9 && (
+                {/* {passengers.length < 9 && (
                     <Button
                         variant="outlined"
                         startIcon={<PersonAddIcon />}
@@ -231,7 +271,7 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                     >
                         Add Another Traveler
                     </Button>
-                )}
+                )} */}
             </Paper>
 
             {/* Contact Information Section */}
