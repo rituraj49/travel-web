@@ -12,6 +12,7 @@ function Home() {
       sx={{
         minHeight: "58vh",
         backgroundImage: "url('/flightsearch-1.png')",
+        // backgroundImage: `url('${imagepath')`,
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundAttachment: "fixed",
