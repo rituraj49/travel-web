@@ -10,11 +10,11 @@ function Home() {
   const { backgroundImage } = useClientConfig();
   return (
     <>
-    <Button onClick={()=>console.log(backgroundImage)}>bg</Button>
     <Box
       sx={{
         minHeight: "58vh",
         // backgroundImage: "url('/assets/skyhub/flightsearch-1.png')",
+        // backgroundImage: `url('${imagepath')`,
         backgroundImage: `url('${backgroundImage}')`,
         backgroundSize: "cover",
         backgroundPosition: "center",
