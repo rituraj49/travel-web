@@ -1,17 +1,21 @@
-import { Box, Typography } from "@mui/material"
+import { Box, Button, Typography } from "@mui/material"
 import FlightSearchBar from "../components/flights/FlightSearchBar"
 import PopularDestinations from "../components/PopularDestinations"
 import en from "../config/languages/en.json"
 import { useTranslation } from "react-i18next"
+import useClientConfig from "../config/clients/useClientConfig"
 
 function Home() {
   const {t, i18n } = useTranslation();
+  const { backgroundImage } = useClientConfig();
   return (
     <>
+    <Button onClick={()=>console.log(backgroundImage)}>bg</Button>
     <Box
       sx={{
         minHeight: "58vh",
-        backgroundImage: "url('/flightsearch-1.png')",
+        // backgroundImage: "url('/assets/skyhub/flightsearch-1.png')",
+        backgroundImage: `url('${backgroundImage}')`,
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundAttachment: "fixed",
