@@ -10,7 +10,7 @@ import { useState } from 'react';
 import type { Activity } from '../../types/activityTypes';
 
 interface ActivityMapProps {
-  activities: Activity[];
+  activities: any[];
   userLocation: { latitude: number; longitude: number } | null;
 }
 

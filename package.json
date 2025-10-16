@@ -26,6 +26,7 @@
     "i18next": "^25.5.3",
     "i18next-http-backend": "^3.0.2",
     "keycloak-js": "^26.2.0",
+    "ol": "^10.6.1",
     "lodash": "^4.17.21",
     "lodash.debounce": "^4.0.8",
     "react": "^19.1.1",
