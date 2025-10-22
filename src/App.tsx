@@ -7,6 +7,7 @@ import Navbar from './components/Navbar'
 import Confirmation from './pages/Confirmation'
 import Activities from './pages/Activities'
 import CheckBooking from './pages/CheckBooking'
+import ChatBot from './components/chatbot/Chatbot'
 
 function App() {
   return (
@@ -20,6 +21,8 @@ function App() {
         <Route path="/activities" element={<Activities />} />
         <Route path="/check-booking" element={<CheckBooking />} />
       </Routes>
+
+      <ChatBot />
     </>
   )
 }

@@ -1,5 +1,6 @@
 import axios from "axios";
 import { config } from "./api.config";
+import keycloak from "../keycloak.config";
 
 const axiosInstance = axios.create({
     baseURL: config.api_url
@@ -7,9 +8,9 @@ const axiosInstance = axios.create({
 });
 
 axiosInstance.interceptors.request.use(config => {
-    // if(keycloak.authenticated) {
-    //     config.headers.Authorization = `Bearer ${keycloak.token}`;
-    // }
+    if(keycloak.authenticated) {
+        config.headers.Authorization = `Bearer ${keycloak.token}`;
+    }
 
     return config;
 });
