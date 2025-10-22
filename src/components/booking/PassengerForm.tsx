@@ -7,12 +7,14 @@ import { updatePassenger, addPassenger, removePassenger, updateContact } from ".
 import { validatePassenger, validateContact, validateAllPassengers } from "../../utils/validation";
 import { countryCodes } from "../../utils/countryCodes";
 import type { Passenger, Contact, PassengerFormErrors } from "../../types/flightTypes";
+import { useTranslation } from "react-i18next";
 
 interface PassengerFormProps {
     onNext: () => void;
 }
 
 const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
+    const { t } = useTranslation();
     const dispatch = useAppDispatch();
     const { passengers, contact } = useAppSelector((state) => state.booking);
     
@@ -100,10 +102,10 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                 }}
             >
                 <Typography variant="h5" sx={{ fontWeight: 600, color: "#EF7722", mb: 1 }}>
-                    Traveler Information
+                    {t("booking.travelerInfo")}
                 </Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-                    Please provide details for all travelers as shown on their passports
+                    {t("booking.travelerInfoDesc")}
                 </Typography>
 
                 {passengers.map((passenger, index) => (
@@ -122,7 +124,7 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                     >
                         <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
                             <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                                Traveler {index + 1} {index === 0 && "(Primary Contact)"}
+                                {t("booking.traveler")} {index + 1} {index === 0 && `(${t("booking.primaryContact")})`}
                             </Typography>
                             {/* {passengers.length > 1 && (
                                 <IconButton onClick={() => handleRemovePassenger(index)} color="error" size="small">
@@ -135,11 +137,11 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                             <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
                                 <Box sx={{ minWidth: 120, flex: "0 0 120px" }}>
                                     <FormControl fullWidth>
-                                        <InputLabel>Title</InputLabel>
+                                        <InputLabel>{t("booking.title")}</InputLabel>
                                         <Select
                                             value={passenger.title}
                                             onChange={(e) => handlePassengerChange(index, "title", e.target.value)}
-                                            label="Title"
+                                            label={t("booking.title")}
                                         >
                                             <MenuItem value="Mr.">Mr.</MenuItem>
                                             <MenuItem value="Ms.">Ms.</MenuItem>
@@ -151,7 +153,7 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                                 
                                 <Box sx={{ flex: "1 1 200px", minWidth: 200 }}>
                                     <TextField
-                                        label="First Name"
+                                        label={t("booking.firstName")}
                                         value={passenger.firstName}
                                         onChange={(e) => handlePassengerChange(index, "firstName", e.target.value)}
                                         fullWidth
@@ -163,7 +165,7 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                                 
                                 <Box sx={{ flex: "1 1 200px", minWidth: 200 }}>
                                     <TextField
-                                        label="Last Name"
+                                        label={t("booking.lastName")}
                                         value={passenger.lastName}
                                         onChange={(e) => handlePassengerChange(index, "lastName", e.target.value)}
                                         fullWidth
@@ -177,15 +179,15 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                             <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
                                 <Box sx={{ flex: "1 1 200px", minWidth: 200 }}>
                                     <FormControl fullWidth error={!!errors.passengers[index]?.gender}>
-                                        <InputLabel>Gender</InputLabel>
+                                        <InputLabel>{t("booking.gender")}</InputLabel>
                                         <Select
                                             value={passenger.gender}
                                             onChange={(e) => handlePassengerChange(index, "gender", e.target.value)}
-                                            label="Gender"
+                                            label={t("booking.gender")}
                                         >
-                                            <MenuItem value="Male">Male</MenuItem>
-                                            <MenuItem value="Female">Female</MenuItem>
-                                            <MenuItem value="Other">Other</MenuItem>
+                                            <MenuItem value="Male">{t("booking.male")}</MenuItem>
+                                            <MenuItem value="Female">{t("booking.female")}</MenuItem>
+                                            <MenuItem value="Other">{t("booking.other")}</MenuItem>
                                         </Select>
                                         {errors.passengers[index]?.gender && (
                                             <Typography variant="caption" color="error" sx={{ mt: 0.5, ml: 1.5 }}>
@@ -197,7 +199,7 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                                 
                                 <Box sx={{ flex: "1 1 200px", minWidth: 200 }}>
                                     <DatePicker
-                                        label="Date of Birth"
+                                        label={t("booking.dateOfBirth")}
                                         value={passenger.dob ? new Date(passenger.dob) : null}
                                         onChange={(newValue) => handlePassengerChange(index, "dob", newValue ? newValue.toISOString().split('T')[0] : "")}
                                         slotProps={{
@@ -214,7 +216,7 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                             
                             <Box>
                                 <TextField
-                                    label="Passport Number (Optional)"
+                                    label={t("booking.passportNumber")}
                                     value={passenger.passport || ""}
                                     onChange={(e) => handlePassengerChange(index, "passport", e.target.value)}
                                     fullWidth
@@ -224,11 +226,11 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                             <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
                                 <Box sx={{ flex: "1 1 200px", minWidth: 200 }}>
                                      <FormControl fullWidth error={!!errors.passengers[index]?.gender}>
-                                        <InputLabel>Nationality</InputLabel>
+                                        <InputLabel>{t("booking.nationality")}</InputLabel>
                                         <Select
                                             value={passenger.nationality}
                                             onChange={(e) => handlePassengerChange(index, "nationality", e.target.value)}
-                                            label="Nationality"
+                                            label={t("booking.nationality")}
                                         >
                                             <MenuItem value="IN">India</MenuItem>
                                             <MenuItem value="US">USA</MenuItem>
@@ -244,7 +246,7 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                                 
                                 <Box sx={{ flex: "1 1 200px", minWidth: 200 }}>
                                     <DatePicker
-                                        label="Expiry Date"
+                                        label={t("booking.expiryDate")}
                                         value={passenger.expiryDate ? new Date(passenger.expiryDate) : null}
                                         onChange={(newValue) => handlePassengerChange(index, "expiryDate", newValue ? newValue.toISOString().split('T')[0] : "")}
                                         slotProps={{
@@ -287,13 +289,13 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                 }}
             >
                 <Typography variant="h5" sx={{ fontWeight: 600, color: "#EF7722", mb: 3 }}>
-                    Contact Information
+                    {t("booking.contactInfo")}
                 </Typography>
                 
                 <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
                     <Box>
                         <TextField
-                            label="Email Address"
+                            label={t("booking.emailAddress")}
                             type="email"
                             value={contact.email}
                             onChange={(e) => handleContactChange("email", e.target.value)}
@@ -317,7 +319,7 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                                 renderInput={(params) => (
                                     <TextField
                                         {...params}
-                                        label="Country Code"
+                                        label={t("booking.countryCode")}
                                         error={!!errors.contact.countryCode}
                                         helperText={errors.contact.countryCode}
                                     />
@@ -327,7 +329,7 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                         
                         <Box sx={{ flex: "1 1 200px", minWidth: 200 }}>
                             <TextField
-                                label="Phone Number"
+                                label={t("booking.phoneNumber")}
                                 value={contact.phone}
                                 onChange={(e) => handleContactChange("phone", e.target.value)}
                                 fullWidth
@@ -356,7 +358,7 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                         py: 1.5,
                     }}
                 >
-                    Review & Continue
+                    {t("booking.reviewContinue")}
                 </Button>
             </Box>
         </Box>

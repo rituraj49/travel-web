@@ -1,21 +1,16 @@
 import React, { useState } from "react";
-import { Box, Button, Typography, TextField, Select, MenuItem, FormControl, RadioGroup, FormControlLabel, Radio, Paper, CircularProgress, Popover } from "@mui/material";
-import FlightTakeoffIcon from "@mui/icons-material/FlightTakeoff";
+import { Box, Button, Typography, RadioGroup, FormControlLabel, Radio, Paper, CircularProgress } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import LocationAutocomplete from "../commons/LocationAutocomplete";
 import { useAppDispatch, useAppSelector } from "../../redux/store/hooks";
 import { 
   fetchLocationSuggestions, 
   searchFlights, 
-  setAdults, 
-  setChildren, 
   setDepartureDate, 
   setError, 
-  setFlightClass, 
   setFrom, 
   setFromInput, 
   setFromSuggestions, 
-  setInfants, 
   setLoading,
   setReturnDate, 
   setTo, 
@@ -25,8 +20,7 @@ import { useNavigate } from "react-router-dom";
 import type { FlightSearchApiParams } from "../../types/flightTypes";
 import { createDebouncedFetcher } from "../../utils";
 import DateRangePicker from "../commons/DateRangePicker";
-import { ChildCare,Person } from "@mui/icons-material";
-import PassengerControl from "./PassengerControl";
+import TravelerAndClassSelector from "./TravelerAndClassSelector";
 import { useTranslation } from "react-i18next";
 
 /**
@@ -38,11 +32,10 @@ function FlightSearchBar() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const { params, flightClasses, loading, fromInput, fromSuggestions, fromLoading, toInput, toSuggestions, toLoading,
-    maxAdults, minAdults, maxChildren, minChildren, maxInfants, minInfants } = useAppSelector((state) => state.flightSearch);
+  const { params, loading, fromInput, fromSuggestions, fromLoading, toInput, toSuggestions, toLoading } = 
+    useAppSelector((state) => state.flightSearch);
   
   const [tripType, setTripType] = useState("roundtrip");
-  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
   // Fast debounced API calls (100ms) to prevent too many requests
   const debouncedFromSearch = createDebouncedFetcher((keyword: string) => {
@@ -145,24 +138,47 @@ function FlightSearchBar() {
             boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
           }}
         >
-          {/* Trip Type Selection */}
-          <Box sx={{ mb: 2 }}>
+          {/* Trip Type Selection - Left aligned */}
+          <Box sx={{ mb: 3, display: "flex", justifyContent: "flex-start" }}>
             <RadioGroup
               row
               value={tripType}
               onChange={(e) => setTripType(e.target.value)}
-              sx={{ gap: 1 }}
+              sx={{ gap: 2 }}
             >
-              <FormControlLabel value="roundtrip" control={<Radio size="small" />} label={t("fsForm.roundTrip")} />
-              <FormControlLabel value="oneway" control={<Radio size="small" />} label={t("fsForm.oneWay")} />
-              <FormControlLabel value="multicity" control={<Radio size="small" />} label={t("fsForm.multiCity")} />
+              <FormControlLabel 
+                value="roundtrip" 
+                control={<Radio size="small" />} 
+                label={t("fsForm.roundTrip")} 
+                sx={{ mr: 2 }}
+              />
+              <FormControlLabel 
+                value="oneway" 
+                control={<Radio size="small" />} 
+                label={t("fsForm.oneWay")} 
+                sx={{ mr: 2 }}
+              />
+              <FormControlLabel 
+                value="multicity" 
+                control={<Radio size="small" />} 
+                label={t("fsForm.multiCity")} 
+              />
             </RadioGroup>
           </Box>
 
-          {/* Main Search Row */}
-          <Box sx={{ display: "flex", gap: 1.5, alignItems: "flex-end", flexWrap: "wrap" }}>
+          {/* Main Search Row - Evenly spaced */}
+          <Box sx={{ 
+            display: "flex", 
+            gap: 2, 
+            alignItems: "flex-end", 
+            flexWrap: "wrap",
+            "& > *": {
+              flex: "1 1 0",
+              minWidth: "140px",
+            }
+          }}>
             {/* From */}
-            <Box sx={{ flex: "1", minWidth: "120px" }}>
+            <Box>
               <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
                 {t('fsForm.origin')}
               </Typography>
@@ -180,7 +196,7 @@ function FlightSearchBar() {
             </Box>
 
             {/* To */}
-            <Box sx={{ flex: "1", minWidth: "120px" }}>
+            <Box>
               <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
                 {t("fsForm.destination")}
               </Typography>
@@ -196,120 +212,55 @@ function FlightSearchBar() {
                 size="small"
               />
             </Box>
-            <Box sx={{ flex: "1", minWidth: "120px" }}>
+
+            {/* Departure/Return Date */}
+            <Box>
               <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
                 {t("fsForm.departure")} - {t("fsForm.return")}
               </Typography>
-                <DateRangePicker 
-                  startDate={params.departureDate}
-                  setStartDate={(e) => dispatch(setDepartureDate(e))}
-                  endDate={params.returnDate}
-                  setEndDate={(e) => dispatch(setReturnDate(e))}
-                />
+              <DateRangePicker 
+                startDate={params.departureDate}
+                setStartDate={(e) => dispatch(setDepartureDate(e))}
+                endDate={params.returnDate}
+                setEndDate={(e) => dispatch(setReturnDate(e))}
+              />
             </Box>
 
-            {/* Passengers */}
-            <Box sx={{ flex: "1", minWidth: "120px" }}>
+            {/* Travelers and Cabin class */}
+            <Box>
               <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
-                {t("fsForm.passengers")}
+                Travelers, Cabin class
               </Typography>
-              <Box sx={{ display: "flex", gap: 2, flexDirection: { xs: "column", md: "row" } }}>
-                  <TextField
-                    onClick={(e) => setAnchorEl(e.currentTarget)} 
-                    value={t("fsForm.traveler", {count: params.adults + params.children + params.infants})}
-                  />
-                <Popover
-                  open={Boolean(anchorEl)}
-                  anchorEl={anchorEl}
-                  onClose={() => setAnchorEl(null)}
-                  anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-                  slotProps={{
-                      paper: { sx: { p: 2, borderRadius: "14px", minWidth: 250, boxShadow: 6 } }
-                  }}
-                >
-                <PassengerControl
-                    type="Adult"
-                    count={params.adults}
-                    increment={() => dispatch(setAdults(Math.min(maxAdults, params.adults + 1)))}
-                    decrement={() => dispatch(setAdults(Math.max(minAdults, params.adults - 1)))}
-                    min={minAdults}
-                    max={maxAdults}
-                    icon={Person}
-                    ageRange="12+"
-                />
-                <PassengerControl
-                    type="Child"
-                    count={params.children}
-                    increment={() => dispatch(setChildren(Math.min(maxChildren, params.children + 1)))}
-                    decrement={() => dispatch(setChildren(Math.max(minChildren, params.children - 1)))}
-                    min={minChildren}
-                    max={maxChildren}
-                    icon={ChildCare}
-                    ageRange="2-11"
-                />
-    
-                <PassengerControl
-                    type="Infants"
-                    count={params.infants}
-                    increment={() => dispatch(setInfants(Math.min(maxInfants, params.infants + 1)))}
-                    decrement={() => dispatch(setInfants(Math.max(minInfants, params.infants - 1)))}
-                    min={minInfants}
-                    max={maxInfants}
-                    icon={ChildCare}
-                    ageRange="0-2"
-                />
-                </Popover>
-              </Box>
+              <TravelerAndClassSelector />
             </Box>
 
-            {/* Travel Class */}
-            <Box sx={{ flex: "1", minWidth: "120px" }}>
-              <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
-                {t('fsForm.class')}
-              </Typography>
-              <FormControl fullWidth size="small">
-                <Select
-                  value={params.flightClass}
-                  onChange={(e) => dispatch(setFlightClass(e.target.value))}
-                  displayEmpty
-                  startAdornment={<FlightTakeoffIcon sx={{ mr: 0.5, color: "action.active", fontSize: 18 }} />}
-                  variant="standard"
-                >
-                  {flightClasses.map((flightClass: string) => (
-                    <MenuItem key={flightClass} value={flightClass}>
-                      {flightClass.replace('_', ' ')}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </Box>
-
-          {/* Search Button */}
-          <Button
-            variant="contained"
-            size="small"
-            onClick={handleSearch}
-            disabled={!params.from || !params.to || !params.departureDate || loading}
-            sx={{
-              minWidth: "140px",
-              height: "40px",
-              borderRadius: 2,
-              textTransform: "none",
-              fontSize: "0.875rem",
-              fontWeight: 600,
-            }}
-            startIcon={
-              loading ? (
-                <CircularProgress size={16} color="inherit" />
-              ) : (
-                <SearchIcon sx={{ fontSize: 18 }} />
-              )
-            }
-          >
-            {loading ? t("Searching...") : t("Search Flights")}
-          </Button>
-        </Box>
-      </Paper>
+            {/* Search Button */}
+            <Button
+              variant="contained"
+              size="small"
+              onClick={handleSearch}
+              disabled={!params.from || !params.to || !params.departureDate || loading}
+              sx={{
+                minWidth: "140px",
+                height: "40px",
+                borderRadius: 2,
+                textTransform: "none",
+                fontSize: "0.875rem",
+                fontWeight: 600,
+                flex: "0 0 auto",
+              }}
+              startIcon={
+                loading ? (
+                  <CircularProgress size={16} color="inherit" />
+                ) : (
+                  <SearchIcon sx={{ fontSize: 18 }} />
+                )
+              }
+            >
+              {loading ? t("Searching...") : t("Search Flights")}
+            </Button>
+          </Box>
+        </Paper>
     </>
   )
 }

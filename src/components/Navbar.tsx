@@ -20,6 +20,7 @@ import FlightTakeoffIcon from "@mui/icons-material/FlightTakeoff";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useKeycloak } from "@react-keycloak/web";
+import LanguageCurrencySelector from "./LanguageCurrencySelector";
 
 const navItems = [
   { path: "/", label: "navbar.searchFlight" },
@@ -108,11 +109,14 @@ const Navbar: React.FC = () => {
 
       <Box sx={{ p: 3, mt: 'auto' }}>
         <Stack spacing={2}>
+          <Box sx={{ display: 'flex', justifyContent: 'center', mb: 1 }}>
+            <LanguageCurrencySelector />
+          </Box>
           <Button onClick={handleLoginLogout} variant="text" fullWidth sx={{ py: 1.5, fontSize: '16px', fontWeight: 500, border: 'none' }}>
-            Sign In
+            {t("navbar.signIn")}
           </Button>
           <Button onClick={handleSignup} variant="contained" fullWidth sx={{ py: 1.5, fontSize: '16px', fontWeight: 500, border: 'none' }}>
-            Sign Up
+            {t("navbar.signUp")}
           </Button>
         </Stack>
       </Box>
@@ -230,7 +234,8 @@ const Navbar: React.FC = () => {
 <Button onClick={()=>console.log(keycloak.token)}>keycloak</Button> */}
           {/* Sign In / Sign Up desktop buttons */}
           {!isMobile && (
-            <Stack direction="row" spacing={1.5}>
+            <Stack direction="row" spacing={1.5} alignItems="center">
+              <LanguageCurrencySelector />
               {!keycloak?.authenticated ?
                 (<>
                   <Button
@@ -245,7 +250,7 @@ const Navbar: React.FC = () => {
                       }
                     }}
                   >
-                    Sign In
+                    {t("navbar.signIn")}
                   </Button>
                   <Button
                     variant="contained"
@@ -262,12 +267,12 @@ const Navbar: React.FC = () => {
                       }
                     }}
                   >
-                    Sign Up
+                    {t("navbar.signUp")}
                   </Button>
                 </>) : (
                   <>
                     <Typography variant="body2" sx={{ alignSelf: 'center', color: theme.palette.text.secondary }}>
-                      Welcome, {keycloak?.tokenParsed?.name || 'Guest'}
+                      {t("navbar.welcome")}, {keycloak?.tokenParsed?.name || t("navbar.guest")}
                     </Typography>
                     <Button
                       variant="contained"
@@ -284,7 +289,7 @@ const Navbar: React.FC = () => {
                         }
                       }}
                     >
-                      Sign Out
+                      {t("navbar.signOut")}
                     </Button>
                   </>
                 )

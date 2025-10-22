@@ -85,22 +85,47 @@ export interface FormOfPayment {
 }
 
 export interface BookingResponse {
-    data: {
-        type: "flight-order";
-        id: string;
-        flightOffers: any[];
-        travelers: TravelerDetails[];
-        contacts: ContactInfo[];
-        associatedRecords: AssociatedRecord[];
-        ticketingAgreement: TicketingAgreement;
-        automatedProcess: any[];
-        flightOrderId?: string;
-    };
-    meta: {
-        count: number;
-        links: {
-            self: string;
-        };
+    orderId: string;
+    travelers: TravelerDetails[];
+    flightOffer: {
+        oneWay: boolean;
+        seatsAvailable: number;
+        currencyCode: string;
+        basePrice: string;
+        totalPrice: string;
+        fees: Array<{
+            amount: string;
+            type: string;
+        }>;
+        totalTravelers: number;
+        trips: Array<{
+            tripNo: number;
+            tripType: string;
+            from: string;
+            to: string;
+            stops: number;
+            totalFlightDuration: string;
+            totalLayoverDuration: string;
+            legs: Array<{
+                legNo: string;
+                flightNumber: string;
+                carrierCode: string;
+                carrierName: string | null;
+                operatingCarrierCode: string | null;
+                operatingCarrierName: string | null;
+                aircraftCode: string;
+                aircraft: string | null;
+                departureAirport: string;
+                departureTerminal: string;
+                departureDateTime: string;
+                arrivalAirport: string;
+                arrivalTerminal: string;
+                arrivalDateTime: string;
+                duration: string;
+                layoverAfter: string | null;
+            }>;
+        }>;
+        pricingAdditionalInfo: any;
     };
 }
 
@@ -155,7 +180,7 @@ export interface BookingState {
     passengers: Passenger[];
     contact: Contact;
     passengersCount: number;
-    flightBooking: any;
+    flightBooking: BookingResponse | null;
     loading: boolean;
     error: string | null;
 }

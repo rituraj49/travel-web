@@ -25,6 +25,8 @@ import {
 } from "@mui/icons-material";
 import { useAppSelector } from "../../redux/store/hooks";
 import BookingService from "../../services/bookingService";
+import { formatDate } from "../../utils/dateFormatter";
+import { useTranslation } from "react-i18next";
 
 interface PaymentFormProps {
   onNext: () => void;
@@ -53,6 +55,7 @@ interface PaymentErrors {
 }
 
 const PaymentForm: React.FC<PaymentFormProps> = ({ onNext, onBack }: PaymentFormProps) => {
+  const { t } = useTranslation();
   const { selectedFlight, passengersCount, passengers, contact } = useAppSelector((state) => state.booking);
   
   const [paymentDetails, setPaymentDetails] = useState<PaymentDetails>({
@@ -107,34 +110,34 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onNext, onBack }: PaymentForm
   // Simple validation functions
   const validateCardNumber = (cardNumber: string): string => {
     const cleaned = cardNumber.replace(/\s/g, "");
-    if (!cleaned) return "Card number is required";
-    if (cleaned.length < 13 || cleaned.length > 19) return "Invalid card number";
+    if (!cleaned) return t("payment.errors.cardRequired");
+    if (cleaned.length < 13 || cleaned.length > 19) return t("payment.errors.cardInvalid");
     return "";
   };
 
   const validateExpiryDate = (expiryDate: string): string => {
-    if (!expiryDate) return "Expiry date is required";
+    if (!expiryDate) return t("payment.errors.expiryRequired");
     const [month, year] = expiryDate.split("/");
     const currentDate = new Date();
     const currentYear = currentDate.getFullYear() % 100;
     const currentMonth = currentDate.getMonth() + 1;
     
-    if (parseInt(month) < 1 || parseInt(month) > 12) return "Invalid month";
+    if (parseInt(month) < 1 || parseInt(month) > 12) return t("payment.errors.invalidMonth");
     if (parseInt(year) < currentYear || (parseInt(year) === currentYear && parseInt(month) < currentMonth)) {
-      return "Card has expired";
+      return t("payment.errors.cardExpired");
     }
     return "";
   };
 
   const validateCVV = (cvv: string): string => {
-    if (!cvv) return "CVV is required";
-    if (cvv.length < 3 || cvv.length > 4) return "Invalid CVV";
+    if (!cvv) return t("payment.errors.cvvRequired");
+    if (cvv.length < 3 || cvv.length > 4) return t("payment.errors.cvvInvalid");
     return "";
   };
 
   const validateName = (name: string): string => {
-    if (!name.trim()) return "Name is required";
-    if (name.trim().length < 2) return "Name must be at least 2 characters";
+    if (!name.trim()) return t("payment.errors.nameRequired");
+    if (name.trim().length < 2) return t("payment.errors.nameTooShort");
     return "";
   };
 
@@ -160,11 +163,11 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onNext, onBack }: PaymentForm
       newErrors.cvv = validateCVV(paymentDetails.cvv);
       newErrors.cardHolderName = validateName(paymentDetails.cardHolderName);
     } else if (paymentDetails.paymentMethod === "upi") {
-      if (!paymentDetails.upiId) newErrors.upiId = "UPI ID is required";
+      if (!paymentDetails.upiId) newErrors.upiId = t("payment.errors.upiRequired");
     } else if (paymentDetails.paymentMethod === "wallet") {
-      if (!paymentDetails.walletProvider) newErrors.walletProvider = "Wallet provider is required";
+      if (!paymentDetails.walletProvider) newErrors.walletProvider = t("payment.errors.walletRequired");
     } else if (paymentDetails.paymentMethod === "netbanking") {
-      if (!paymentDetails.netBankingBank) newErrors.netBankingBank = "Bank selection is required";
+      if (!paymentDetails.netBankingBank) newErrors.netBankingBank = t("payment.errors.bankRequired");
     }
 
     setErrors(newErrors);
@@ -255,7 +258,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onNext, onBack }: PaymentForm
         }}
       >
         <Typography variant="h5" sx={{ fontWeight: 600, color: "#EF7722", mb: 3 }}>
-          Payment Method
+          {t("payment.title")}
         </Typography>
 
         {bookingError && (
@@ -266,7 +269,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onNext, onBack }: PaymentForm
 
         <FormControl component="fieldset">
           <FormLabel component="legend" sx={{ mb: 2, fontWeight: 500 }}>
-            Choose your preferred payment method
+            {t("payment.subtitle")}
           </FormLabel>
           <RadioGroup
             value={paymentDetails.paymentMethod}
@@ -278,7 +281,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onNext, onBack }: PaymentForm
               label={
                 <Box sx={{ display: "flex", alignItems: "center", ml: 1 }}>
                   <CreditCardIcon sx={{ mr: 1 }} />
-                  <Typography>Credit/Debit Card</Typography>
+                  <Typography>{t("payment.creditCard")}</Typography>
                 </Box>
               }
             />
@@ -288,7 +291,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onNext, onBack }: PaymentForm
               label={
                 <Box sx={{ display: "flex", alignItems: "center", ml: 1 }}>
                   <PaymentIcon sx={{ mr: 1 }} />
-                  <Typography>UPI</Typography>
+                  <Typography>{t("payment.upi")}</Typography>
                 </Box>
               }
             />
@@ -298,7 +301,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onNext, onBack }: PaymentForm
               label={
                 <Box sx={{ display: "flex", alignItems: "center", ml: 1 }}>
                   <BankIcon sx={{ mr: 1 }} />
-                  <Typography>Net Banking</Typography>
+                  <Typography>{t("payment.netBanking")}</Typography>
                 </Box>
               }
             />
@@ -308,7 +311,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onNext, onBack }: PaymentForm
               label={
                 <Box sx={{ display: "flex", alignItems: "center", ml: 1 }}>
                   <PaymentIcon sx={{ mr: 1 }} />
-                  <Typography>Digital Wallet</Typography>
+                  <Typography>{t("payment.wallet")}</Typography>
                 </Box>
               }
             />
@@ -325,7 +328,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onNext, onBack }: PaymentForm
             </Typography>
             
             <TextField
-              label="Card Number"
+              label={t("payment.cardNumber")}
               value={paymentDetails.cardNumber}
               onChange={(e) => handleInputChange("cardNumber", formatCardNumber(e.target.value))}
               fullWidth
@@ -339,7 +342,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onNext, onBack }: PaymentForm
 
             <Box sx={{ display: "flex", gap: 2 }}>
               <TextField
-                label="Expiry Date"
+                label={t("payment.expiryDate")}
                 value={paymentDetails.expiryDate}
                 onChange={(e) => handleInputChange("expiryDate", formatExpiryDate(e.target.value))}
                 placeholder="MM/YY"
@@ -348,7 +351,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onNext, onBack }: PaymentForm
                 sx={{ flex: 1 }}
               />
               <TextField
-                label="CVV"
+                label={t("payment.cvv")}
                 value={paymentDetails.cvv}
                 onChange={(e) => handleInputChange("cvv", e.target.value.replace(/\D/g, "").slice(0, 4))}
                 placeholder="123"
@@ -360,7 +363,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onNext, onBack }: PaymentForm
             </Box>
 
             <TextField
-              label="Cardholder Name"
+              label={t("payment.cardholderName")}
               value={paymentDetails.cardHolderName}
               onChange={(e) => handleInputChange("cardHolderName", e.target.value)}
               fullWidth
@@ -378,7 +381,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onNext, onBack }: PaymentForm
             </Typography>
             
             <TextField
-              label="UPI ID"
+              label={t("payment.upiId")}
               value={paymentDetails.upiId}
               onChange={(e) => handleInputChange("upiId", e.target.value)}
               fullWidth
@@ -399,11 +402,11 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onNext, onBack }: PaymentForm
             </Typography>
             
             <FormControl fullWidth error={!!errors.netBankingBank}>
-              <InputLabel>Select Bank</InputLabel>
+              <InputLabel>{t("payment.selectBank")}</InputLabel>
               <Select
                 value={paymentDetails.netBankingBank}
                 onChange={(e) => handleInputChange("netBankingBank", e.target.value)}
-                label="Select Bank"
+                label={t("payment.selectBank")}
               >
                 <MenuItem value="sbi">State Bank of India</MenuItem>
                 <MenuItem value="hdfc">HDFC Bank</MenuItem>
@@ -428,11 +431,11 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onNext, onBack }: PaymentForm
             </Typography>
             
             <FormControl fullWidth error={!!errors.walletProvider}>
-              <InputLabel>Select Wallet</InputLabel>
+              <InputLabel>{t("payment.selectWallet")}</InputLabel>
               <Select
                 value={paymentDetails.walletProvider}
                 onChange={(e) => handleInputChange("walletProvider", e.target.value)}
-                label="Select Wallet"
+                label={t("payment.selectWallet")}
               >
                 <MenuItem value="paytm">Paytm</MenuItem>
                 <MenuItem value="phonepe">PhonePe</MenuItem>
@@ -466,10 +469,10 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onNext, onBack }: PaymentForm
           <SecurityIcon color="success" />
           <Box>
             <Typography variant="body2" fontWeight={500} color="text.primary">
-              Secure Payment
+              {t("payment.securePayment")}
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              Your payment information is encrypted and secure. We use industry-standard SSL encryption.
+              {t("payment.paymentProtected")}
             </Typography>
           </Box>
         </Stack>
@@ -488,7 +491,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onNext, onBack }: PaymentForm
         }}
       >
         <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
-          Booking Summary
+          {t("checkBooking.bookingSummary")}
         </Typography>
         
         <Stack spacing={2}>
@@ -497,7 +500,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onNext, onBack }: PaymentForm
               {firstLeg.departureAirport} → {lastLeg.arrivalAirport}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              {new Date(firstLeg.departureDateTime).toLocaleDateString()}
+              {formatDate(firstLeg.departureDateTime)}
             </Typography>
           </Box>
           
@@ -514,7 +517,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onNext, onBack }: PaymentForm
 
           <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <Typography variant="h6" fontWeight={600}>
-              Total Amount
+              {t("checkBooking.totalAmount")}
             </Typography>
             <Typography variant="h5" fontWeight={600} sx={{ color: "#EF7722" }}>
               {selectedFlight.currencyCode} {selectedFlight.totalPrice}
@@ -531,7 +534,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onNext, onBack }: PaymentForm
           disabled={isProcessing}
           sx={{ textTransform: "none", px: 4, py: 1.5 }}
         >
-          Back to Passenger Details
+          {t("bookingPage.back")}
         </Button>
         
         <Button

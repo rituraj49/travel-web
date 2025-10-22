@@ -9,7 +9,7 @@ const initialState: BookingState = {
     ],
     contact: { email: "", phone: "", countryCode: "1" },
     passengersCount: 1,
-    flightBooking: "",
+    flightBooking: null,
     loading: false,
     error: null,
 };
@@ -74,8 +74,10 @@ const bookingSlice = createSlice({
             state.loading = true;
             state.error = null;
         })
-        .addCase(bookFlight.fulfilled, (state, action: PayloadAction<string>) => {
+        .addCase(bookFlight.fulfilled, (state, action: PayloadAction<any>) => {
+            state.loading = false;
             state.flightBooking = action.payload;
+            state.error = null;
         })
         .addCase(bookFlight.rejected, (state, action) => {
             state.loading = false;

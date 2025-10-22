@@ -11,20 +11,23 @@ import CancellationPolicy from "../components/booking/CancellationPolicy";
 import ImportantNotice from "../components/booking/ImportantNotice";
 import BaggagePolicy from "../components/booking/BaggagePolicy";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-
-// Define the steps in the booking process
-const bookingSteps = [
-    "Passenger Details",
-    "Payment",
-    "Seat Selection", 
-    "Add-ons",
-    "Confirmation"
-];
+import { formatDate } from "../utils/dateFormatter";
+import { useTranslation } from "react-i18next";
 
 const Booking: React.FC = () => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const { selectedFlight, passengersCount } = useAppSelector((state) => state.booking);
     const [activeStep, setActiveStep] = useState(0);
+    
+    // Define the steps in the booking process (inside component to access t())
+    const bookingSteps = [
+        t("bookingPage.passengerDetails"),
+        t("bookingPage.payment"),
+        t("bookingPage.seatSelection"), 
+        t("bookingPage.addOns"),
+        t("bookingPage.confirmation")
+    ];
 
     const handleBack = () => {
         if (activeStep === 0) {
@@ -42,10 +45,10 @@ const Booking: React.FC = () => {
         return (
             <Container maxWidth="md" sx={{ py: 4, textAlign: "center" }}>
                 <Typography variant="h5" sx={{ mb: 2 }}>
-                    No flight selected
+                    {t("bookingPage.noFlightSelected")}
                 </Typography>
                 <Button variant="contained" onClick={() => navigate("/results")}>
-                    Go back to results
+                    {t("bookingPage.goBackToResults")}
                 </Button>
             </Container>
         );
@@ -83,10 +86,10 @@ const Booking: React.FC = () => {
                         onClick={handleBack}
                         sx={{ mb: 2, textTransform: "none" }}
                     >
-                        {activeStep === 0 ? "Back to Results" : "Back"}
+                        {activeStep === 0 ? t("bookingPage.backToResults") : t("bookingPage.back")}
                     </Button>
                     <Typography variant="h4" sx={{ fontWeight: 600, color: "#EF7722", mb: 3 }}>
-                        Complete Your Booking
+                        {t("bookingPage.completeBooking")}
                     </Typography>
                     
                     {/* Progress Stepper */}
@@ -157,7 +160,7 @@ const Booking: React.FC = () => {
                                 }}
                             >
                                 <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
-                                    Flight Summary
+                                    {t("bookingPage.flightSummary")}
                                 </Typography>
                                 
                                 <Box sx={{ mb: 2 }}>
@@ -165,17 +168,17 @@ const Booking: React.FC = () => {
                                         {firstLeg.departureAirport} → {lastLeg.arrivalAirport}
                                     </Typography>
                                     <Typography variant="body2" color="text.secondary">
-                                        {new Date(firstLeg.departureDateTime).toLocaleDateString()} • {trip.totalFlightDuration}
+                                        {formatDate(firstLeg.departureDateTime)} • {trip.totalFlightDuration}
                                     </Typography>
                                     <Typography variant="body2" color="text.secondary">
-                                        {trip.stops === 0 ? "Non-stop" : `${trip.stops} stop${trip.stops > 1 ? "s" : ""}`}
+                                        {trip.stops === 0 ? t("flightCard.nonStop") : `${trip.stops} ${trip.stops === 1 ? t("flightCard.stop") : t("flightCard.stops")}`}
                                     </Typography>
                                 </Box>
 
                                 <Box sx={{ borderTop: 1, borderColor: "divider", pt: 2 }}>
                                     <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
                                         <Typography variant="body2">
-                                            {passengersCount} Passenger{passengersCount > 1 ? "s" : ""}
+                                            {t("bookingPage.passenger", { count: passengersCount })}
                                         </Typography>
                                         <Typography variant="body2">
                                             {selectedFlight.currencyCode} {selectedFlight.totalPrice}
@@ -183,7 +186,7 @@ const Booking: React.FC = () => {
                                     </Box>
                                     
                                     <Box sx={{ display: "flex", justifyContent: "space-between", fontWeight: 600 }}>
-                                        <Typography variant="h6">Total</Typography>
+                                        <Typography variant="h6">{t("bookingPage.total")}</Typography>
                                         <Typography variant="h6" sx={{ color: "#EF7722" }}>
                                             {selectedFlight.currencyCode} {selectedFlight.totalPrice}
                                         </Typography>

@@ -1,5 +1,6 @@
 import { Box, Typography, Container, Card, CardContent, CardMedia } from "@mui/material";
 import LocationOnIcon from '@mui/icons-material/LocationOn';
+import { useTranslation } from 'react-i18next';
 
 interface Destination {
   id: number;
@@ -11,6 +12,8 @@ interface Destination {
 }
 
 function PopularDestinations() {
+  const { t } = useTranslation();
+  
   const destinations: Destination[] = [
     {
       id: 1,
@@ -74,10 +77,10 @@ function PopularDestinations() {
             fontFamily: '"Playfair Display", serif'
           }}
         >
-          Popular Destinations
+          {t('destinations.popularDestinations')}
         </Typography>
         <Typography variant="body1" color="text.secondary">
-          Discover amazing places around the world
+          {t('destinations.discoverPlaces')}
         </Typography>
       </Box>
 
@@ -125,20 +128,20 @@ function PopularDestinations() {
                     fontSize: '0.9rem'
                   }}
                 >
-                  {destination.name}
+                  {t(`destinations.${destination.name.toLowerCase().replace(' ', '')}.name`)}
                 </Typography>
               </Box>
               
               <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, display: 'block' }}>
-                {destination.country}
+                {t(`destinations.${destination.name.toLowerCase().replace(' ', '')}.country`)}
               </Typography>
               
               <Typography variant="caption" sx={{ mb: 1, color: '#666', display: 'block', fontSize: '0.7rem' }}>
-                {destination.description}
+                {t(`destinations.${destination.name.toLowerCase().replace(' ', '')}.description`)}
               </Typography>
               
               <Typography variant="subtitle2" sx={{ color: '#EF7722', fontWeight: 'bold', fontSize: '0.8rem' }}>
-                {destination.price}
+                {t('destinations.from')} {destination.price}
               </Typography>
             </CardContent>
           </Card>

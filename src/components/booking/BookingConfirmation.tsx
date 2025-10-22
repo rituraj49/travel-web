@@ -10,43 +10,27 @@ import {
   CardContent,
   Chip,
   Alert,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
   CircularProgress,
-  Grid,
 } from "@mui/material";
+import Grid from "@mui/material/Grid";
 import {
   CheckCircle as CheckCircleIcon,
-  Flight as FlightIcon,
-  Person as PersonIcon,
   Email as EmailIcon,
   Phone as PhoneIcon,
-  CreditCard as CreditCardIcon,
-  Chair as ChairIcon,
-  Restaurant as RestaurantIcon,
   Download as DownloadIcon,
   Print as PrintIcon,
-  Share as ShareIcon,
+  FlightTakeoff as FlightTakeoffIcon,
+  ContentCopy as ContentCopyIcon,
 } from "@mui/icons-material";
 import { useAppDispatch, useAppSelector } from "../../redux/store/hooks";
 import { useNavigate } from "react-router-dom";
 import BookingService from "../../services/bookingService";
-import type { FlightOrderParams, Passenger, Phone, TravelerDetails, TravelerDocument } from "../../types/flightTypes";
+import type { FlightOrderParams, Passenger, Phone, TravelerDetails, TravelerDocument, BookingResponse } from "../../types/flightTypes";
 import { bookFlight } from "../../redux/slices/bookingSlice";
+import { formatDate, formatTime12, formatDateWithWeekday } from "../../utils/dateFormatter";
 
 interface BookingConfirmationProps {
   onBack: () => void;
-}
-
-interface BookingDetails {
-  bookingReference: string;
-  ticketNumber: string;
-  bookingDate: string;
-  status: "confirmed" | "pending" | "failed";
-  totalAmount: number;
-  currencyCode: string;
 }
 
 const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: BookingConfirmationProps) => {
@@ -54,26 +38,11 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
   const dispatch = useAppDispatch();
   const { selectedFlight, passengers, contact, passengersCount } = useAppSelector((state) => state.booking);
   
-  const [bookingDetails, setBookingDetails] = useState<BookingDetails | null>(null);
+  const [bookingResponse, setBookingResponse] = useState<BookingResponse | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
-  const [showDownloadDialog, setShowDownloadDialog] = useState(false);
+  const [showSuccessPage, setShowSuccessPage] = useState(false);
   const [bookingError, setBookingError] = useState<string>("");
-
-  // Generate mock booking details
-  const generateBookingDetails = (): BookingDetails => {
-    const bookingRef = `SKY${Math.random().toString(36).substr(2, 6).toUpperCase()}`;
-    const ticketNumber = `${Math.floor(Math.random() * 900000) + 100000}`;
-    
-    return {
-      bookingReference: bookingRef,
-      ticketNumber: ticketNumber,
-      bookingDate: new Date().toISOString(),
-      status: "confirmed",
-      totalAmount: selectedFlight?.totalPrice || 0,
-      currencyCode: selectedFlight?.currencyCode || "USD",
-    };
-  };
+  const [copied, setCopied] = useState(false);
 
   // Handle booking confirmation
   const handleConfirmBooking = async () => {
@@ -94,20 +63,15 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
         return;
       }
 
-      // Create the actual booking using the API
-      // const bookingResponse = await BookingService.createBooking(
-      //   selectedFlight,
-      //   passengers.slice(0, passengersCount),
-      //   contact
-      // );
-     const phones: Phone[] = [{
+      // Prepare phone data
+      const phones: Phone[] = [{
         deviceType: "MOBILE",
         number: contact.phone,
         countryCallingCode: contact.countryCode
       }];
 
-      
-      const travelers: TravelerDetails[] = passengers.map((pass: Passenger, index: number) => {
+      // Prepare traveler data
+      const travelers: TravelerDetails[] = passengers.slice(0, passengersCount).map((pass: Passenger, index: number) => {
         const documents: TravelerDocument[] = [{
             number: pass.passport || "",
             expiryDate: pass.expiryDate || "",
@@ -134,22 +98,12 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
         travelers: travelers
       }
 
-      const bookingResponse = await dispatch(bookFlight(flightOrderParams)).unwrap();
-      console.log("booking response: ", bookingResponse);
+      // Make the booking API call
+      const response = await dispatch(bookFlight(flightOrderParams)).unwrap();
+      console.log("Booking response: ", response);
 
-      // Generate display details
-      const details: BookingDetails = {
-        bookingReference: BookingService.formatBookingReference(bookingResponse.orderId),
-        ticketNumber: bookingResponse?.data?.associatedRecords?.[0]?.reference || "N/A",
-        bookingDate: new Date().toISOString(),
-        status: "confirmed",
-        // totalAmount: selectedFlight?.totalPrice || 0,
-        totalAmount: bookingResponse.totalPrice || selectedFlight?.totalPrice || 0,
-        currencyCode: bookingResponse?.currencyCode || "USD",
-      };
-
-      setBookingDetails(details);
-      setShowSuccessDialog(true);
+      setBookingResponse(response);
+      setShowSuccessPage(true);
     } catch (error: any) {
       console.error("Booking confirmation failed:", error);
       setBookingError(error.message || "Booking failed. Please try again.");
@@ -158,25 +112,282 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
     }
   };
 
-  // Handle download options
-  const handleDownload = (format: "pdf" | "email") => {
-    if (format === "pdf") {
-      // Simulate PDF download
-      console.log("Downloading PDF...");
-      setShowDownloadDialog(false);
-    } else if (format === "email") {
-      // Simulate email sending
-      console.log("Sending email...");
-      setShowDownloadDialog(false);
-    }
-  };
-
   // Handle navigation to home
   const handleGoHome = () => {
-    setShowSuccessDialog(false);
     navigate("/");
   };
 
+  // Handle print
+  const handlePrint = () => {
+    window.print();
+  };
+
+  // Handle download
+  const handleDownloadTicket = () => {
+    console.log("Downloading ticket...");
+    // Implement download logic here
+  };
+
+  // Handle copy booking reference
+  const handleCopyReference = async () => {
+    if (bookingResponse?.orderId) {
+      try {
+        await navigator.clipboard.writeText(bookingResponse.orderId);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } catch (err) {
+        console.error("Failed to copy:", err);
+      }
+    }
+  };
+
+  // Show success page after booking
+  if (showSuccessPage && bookingResponse) {
+    return (
+      <Box sx={{ maxWidth: 900, mx: "auto", p: { xs: 2, md: 3 }, bgcolor: "#f5f5f5", minHeight: "100vh" }}>
+        {/* Success Header */}
+        <Paper 
+          sx={{ 
+            p: { xs: 3, md: 4 }, 
+            mb: 3, 
+            borderRadius: 1, 
+            textAlign: "center",
+            border: "1px solid #e0e0e0"
+          }}
+        >
+          <CheckCircleIcon sx={{ color: "#4caf50", fontSize: 56, mb: 2 }} />
+          <Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
+            Booking Confirmed
+          </Typography>
+          <Divider sx={{ my: 2 }} />
+          <Box sx={{ bgcolor: "#fff4ec", p: 2, borderRadius: 1, mb: 2, border: "1px solid #EF7722" }}>
+            <Typography variant="body2" color="text.secondary" gutterBottom>
+              Booking Reference
+            </Typography>
+            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1 }}>
+              <Typography variant="h6" sx={{ fontWeight: 600, letterSpacing: 1 }}>
+                {bookingResponse.orderId}
+              </Typography>
+              <Button
+                size="small"
+                onClick={handleCopyReference}
+                sx={{
+                  minWidth: "auto",
+                  p: 0.5,
+                  color: copied ? "#4caf50" : "#EF7722",
+                  "&:hover": { bgcolor: "rgba(239, 119, 34, 0.1)" }
+                }}
+              >
+                <ContentCopyIcon sx={{ fontSize: 18 }} />
+              </Button>
+            </Box>
+            {copied && (
+              <Typography variant="caption" sx={{ color: "#4caf50", mt: 0.5, display: "block" }}>
+                Copied!
+              </Typography>
+            )}
+          </Box>
+          <Typography variant="body2" color="text.secondary">
+            A confirmation email has been sent to {contact.email}
+          </Typography>
+        </Paper>
+
+        {/* Booking Summary */}
+        <Paper sx={{ p: 3, mb: 3, borderRadius: 1, border: "1px solid #e0e0e0" }}>
+          <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, mb: 2 }}>
+            Booking Summary
+          </Typography>
+          <Divider sx={{ mb: 2 }} />
+          
+          {/* Price Details */}
+          <Box sx={{ mb: 3 }}>
+            <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
+              <Typography variant="body2" color="text.secondary">Base Fare</Typography>
+              <Typography variant="body2">{bookingResponse.flightOffer.currencyCode} {bookingResponse.flightOffer.basePrice}</Typography>
+            </Box>
+            <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
+              <Typography variant="body2" color="text.secondary">Taxes & Fees</Typography>
+              <Typography variant="body2">
+                {bookingResponse.flightOffer.currencyCode} {(parseFloat(bookingResponse.flightOffer.totalPrice) - parseFloat(bookingResponse.flightOffer.basePrice)).toFixed(2)}
+              </Typography>
+            </Box>
+            <Divider sx={{ my: 1.5 }} />
+            <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+              <Typography variant="subtitle1" fontWeight={600}>Total Amount</Typography>
+              <Typography variant="subtitle1" fontWeight={600} sx={{ color: "#EF7722" }}>
+                {bookingResponse.flightOffer.currencyCode} {bookingResponse.flightOffer.totalPrice}
+              </Typography>
+            </Box>
+          </Box>
+
+          {/* Travelers */}
+          <Typography variant="subtitle2" fontWeight={600} gutterBottom sx={{ mt: 3, mb: 2 }}>
+            Passenger Information
+          </Typography>
+          {bookingResponse.travelers.map((traveler, index) => (
+            <Box key={traveler.id} sx={{ mb: 2, pb: 2, borderBottom: index < bookingResponse.travelers.length - 1 ? "1px solid #e0e0e0" : "none" }}>
+              <Typography variant="body2" fontWeight={600} gutterBottom>
+                Passenger {index + 1}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {traveler.firstName} {traveler.lastName} • {traveler.gender}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Date of Birth: {formatDate(traveler.dateOfBirth)}
+              </Typography>
+              {traveler.documents && traveler.documents.length > 0 && (
+                <Typography variant="body2" color="text.secondary">
+                  Passport: {traveler.documents[0].number}
+                </Typography>
+              )}
+            </Box>
+          ))}
+        </Paper>
+
+        {/* Flight Itinerary */}
+        <Paper sx={{ p: 3, mb: 3, borderRadius: 1, border: "1px solid #e0e0e0" }}>
+          <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, mb: 2 }}>
+            Flight Itinerary
+          </Typography>
+          <Divider sx={{ mb: 2 }} />
+
+          {bookingResponse.flightOffer.trips.map((trip) => (
+            <Box key={trip.tripNo} sx={{ mb: 3 }}>
+              {/* Trip Header */}
+              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2, p: 2, bgcolor: "#f9f9f9", borderRadius: 1 }}>
+                <Box>
+                  <Typography variant="subtitle1" fontWeight={600}>
+                    {trip.from} → {trip.to}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {trip.stops === 0 ? "Non-stop" : `${trip.stops} stop${trip.stops > 1 ? "s" : ""}`} • {trip.totalFlightDuration}
+                  </Typography>
+                </Box>
+                <Chip label={trip.tripType} size="small" sx={{ bgcolor: "#fff4ec", color: "#EF7722", border: "1px solid #EF7722" }} />
+              </Box>
+
+              {/* Flight Legs */}
+              {trip.legs.map((leg, legIndex) => (
+                <Box key={leg.legNo}>
+                  <Box sx={{ display: "flex", gap: 2, mb: 2, pl: 2 }}>
+                    <FlightTakeoffIcon sx={{ color: "text.secondary", mt: 0.5 }} />
+                    <Box sx={{ flex: 1 }}>
+                      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 1 }}>
+                        <Box>
+                          <Typography variant="body2" fontWeight={600}>
+                            {leg.carrierCode} {leg.flightNumber}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {leg.aircraftCode}
+                          </Typography>
+                        </Box>
+                      </Box>
+                      
+                      <Box sx={{ display: "flex", gap: 4, mb: 1 }}>
+                        <Box>
+                          <Typography variant="body2" fontWeight={600}>
+                            {formatTime12(leg.departureDateTime)}
+                          </Typography>
+                          <Typography variant="body2">{leg.departureAirport}</Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            Terminal {leg.departureTerminal}
+                          </Typography>
+                        </Box>
+                        
+                        <Box sx={{ textAlign: "center", pt: 1 }}>
+                          <Typography variant="caption" color="text.secondary">
+                            {leg.duration}
+                          </Typography>
+                          <Divider sx={{ my: 0.5 }} />
+                        </Box>
+                        
+                        <Box>
+                          <Typography variant="body2" fontWeight={600}>
+                            {formatTime12(leg.arrivalDateTime)}
+                          </Typography>
+                          <Typography variant="body2">{leg.arrivalAirport}</Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            Terminal {leg.arrivalTerminal}
+                          </Typography>
+                        </Box>
+                      </Box>
+                      
+                      <Typography variant="caption" color="text.secondary">
+                        {formatDateWithWeekday(leg.departureDateTime)}
+                      </Typography>
+                    </Box>
+                  </Box>
+
+                  {/* Layover */}
+                  {leg.layoverAfter && legIndex < trip.legs.length - 1 && (
+                    <Box sx={{ pl: 2, py: 1.5, mb: 2, borderLeft: "2px dashed #e0e0e0", ml: 2 }}>
+                      <Typography variant="body2" color="text.secondary">
+                        Layover: {leg.layoverAfter} at {leg.arrivalAirport}
+                      </Typography>
+                    </Box>
+                  )}
+                </Box>
+              ))}
+            </Box>
+          ))}
+        </Paper>
+
+        {/* Action Buttons */}
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mb: 3 }}>
+          <Button
+            variant="contained"
+            fullWidth
+            onClick={handleGoHome}
+            sx={{
+              bgcolor: "#EF7722",
+              "&:hover": { bgcolor: "#D65A0A" },
+              textTransform: "none",
+              py: 1.5,
+            }}
+          >
+            Back to Home
+          </Button>
+          <Button
+            variant="outlined"
+            fullWidth
+            startIcon={<DownloadIcon />}
+            onClick={handleDownloadTicket}
+            sx={{ 
+              textTransform: "none", 
+              py: 1.5,
+              color: "#EF7722",
+              borderColor: "#EF7722",
+              "&:hover": { borderColor: "#D65A0A", bgcolor: "rgba(239, 119, 34, 0.04)" }
+            }}
+          >
+            Download Booking
+          </Button>
+          <Button
+            variant="outlined"
+            fullWidth
+            startIcon={<PrintIcon />}
+            onClick={handlePrint}
+            sx={{ 
+              textTransform: "none", 
+              py: 1.5,
+              color: "#EF7722",
+              borderColor: "#EF7722",
+              "&:hover": { borderColor: "#D65A0A", bgcolor: "rgba(239, 119, 34, 0.04)" }
+            }}
+          >
+            Print
+          </Button>
+        </Stack>
+
+        {/* Important Notice */}
+        <Alert severity="info" sx={{ borderRadius: 1 }}>
+          Please arrive at the airport at least 2-3 hours before departure for international flights.
+        </Alert>
+      </Box>
+    );
+  }
+
+  // Check if flight is selected
   if (!selectedFlight) {
     return (
       <Paper sx={{ p: 3, textAlign: "center" }}>
@@ -195,20 +406,17 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
   const lastLeg = trip.legs[trip.legs.length - 1];
 
   return (
-    <Box sx={{ maxWidth: 1200, mx: "auto", p: 3 }}>
+    <Box sx={{ maxWidth: 900, mx: "auto", p: 3 }}>
       {/* Header */}
       <Paper 
-        elevation={8}
         sx={{ 
           p: 3, 
           mb: 3, 
-          borderRadius: 2, 
-          bgcolor: "background",
-          boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
-          width: "100%"
+          borderRadius: 1, 
+          border: "1px solid #e0e0e0"
         }}
       >
-        <Typography variant="h5" sx={{ fontWeight: 600, color: "#EF7722", mb: 1 }}>
+        <Typography variant="h6" sx={{ fontWeight: 600, mb: 1 }}>
           Review & Confirm Booking
         </Typography>
         <Typography variant="body2" color="text.secondary">
@@ -216,7 +424,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
         </Typography>
         
         {bookingError && (
-          <Alert severity="error" sx={{ mt: 2 }}>
+          <Alert severity="error" sx={{ mt: 2, borderRadius: 1 }}>
             {bookingError}
           </Alert>
         )}
@@ -224,22 +432,17 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
 
       {/* Flight Details */}
       <Paper 
-        elevation={8}
         sx={{ 
           p: 3, 
           mb: 3, 
-          borderRadius: 2, 
-          bgcolor: "background",
-          boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
-          width: "100%"
+          borderRadius: 1, 
+          border: "1px solid #e0e0e0"
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center", mb: 3 }}>
-          <FlightIcon sx={{ color: "#EF7722", mr: 1 }} />
-          <Typography variant="h6" sx={{ fontWeight: 600 }}>
-            Flight Details
-          </Typography>
-        </Box>
+        <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
+          Flight Details
+        </Typography>
+        <Divider sx={{ mb: 3 }} />
 
         <Grid container spacing={3}>
           <Grid item xs={12} md={6}>
@@ -261,19 +464,19 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
                   
                   <Box sx={{ display: "flex", justifyContent: "space-between" }}>
                     <Typography variant="body2" color="text.secondary">
-                      {new Date(firstLeg.departureDateTime).toLocaleDateString()}
+                      {formatDate(firstLeg.departureDateTime)}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
-                      {new Date(lastLeg.arrivalDateTime).toLocaleDateString()}
+                      {formatDate(lastLeg.arrivalDateTime)}
                     </Typography>
                   </Box>
                   
                   <Box sx={{ display: "flex", justifyContent: "space-between" }}>
                     <Typography variant="body2" fontWeight={500}>
-                      {new Date(firstLeg.departureDateTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {formatTime12(firstLeg.departureDateTime)}
                     </Typography>
                     <Typography variant="body2" fontWeight={500}>
-                      {new Date(lastLeg.arrivalDateTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {formatTime12(lastLeg.arrivalDateTime)}
                     </Typography>
                   </Box>
                   
@@ -355,22 +558,17 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
 
       {/* Passenger Details */}
       <Paper 
-        elevation={8}
         sx={{ 
           p: 3, 
           mb: 3, 
-          borderRadius: 2, 
-          bgcolor: "background",
-          boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
-          width: "100%"
+          borderRadius: 1, 
+          border: "1px solid #e0e0e0"
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center", mb: 3 }}>
-          <PersonIcon sx={{ color: "#EF7722", mr: 1 }} />
-          <Typography variant="h6" sx={{ fontWeight: 600 }}>
-            Passenger Details
-          </Typography>
-        </Box>
+        <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
+          Passenger Details
+        </Typography>
+        <Divider sx={{ mb: 3 }} />
 
         <Grid container spacing={2}>
           {passengers.slice(0, passengersCount).map((passenger, index) => (
@@ -386,7 +584,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
                       {passenger.title} {passenger.firstName} {passenger.lastName}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
-                      {passenger.gender} • DOB: {new Date(passenger.dob).toLocaleDateString()}
+                      {passenger.gender} • DOB: {formatDate(passenger.dob)}
                     </Typography>
                     {passenger.passport && (
                       <Typography variant="caption" color="text.secondary">
@@ -403,22 +601,17 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
 
       {/* Contact Information */}
       <Paper 
-        elevation={8}
         sx={{ 
           p: 3, 
           mb: 3, 
-          borderRadius: 2, 
-          bgcolor: "background",
-          boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
-          width: "100%"
+          borderRadius: 1, 
+          border: "1px solid #e0e0e0"
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center", mb: 3 }}>
-          <EmailIcon sx={{ color: "#EF7722", mr: 1 }} />
-          <Typography variant="h6" sx={{ fontWeight: 600 }}>
-            Contact Information
-          </Typography>
-        </Box>
+        <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
+          Contact Information
+        </Typography>
+        <Divider sx={{ mb: 3 }} />
 
         <Grid container spacing={3}>
           <Grid item xs={12} sm={6}>
@@ -451,45 +644,27 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
         </Grid>
       </Paper>
 
-      {/* Terms and Conditions */}
-      <Paper 
-        elevation={8}
-        sx={{ 
-          p: 3, 
-          mb: 3, 
-          borderRadius: 2, 
-          bgcolor: "background",
-          boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
-          width: "100%"
-        }}
-      >
-        <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
-          Terms & Conditions
+      {/* Important Information */}
+      <Alert severity="info" sx={{ mb: 3, borderRadius: 1 }}>
+        <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
+          Important Information
         </Typography>
-        
-        <Alert severity="info" sx={{ mb: 2 }}>
-          By confirming this booking, you agree to our terms and conditions, cancellation policy, and baggage allowance rules.
-        </Alert>
-        
-        <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
-          • All bookings are subject to airline terms and conditions<br/>
-          • Cancellation and refund policies vary by fare type<br/>
-          • Please arrive at the airport at least 2 hours before departure for international flights<br/>
-          • Valid photo ID is required for check-in<br/>
-          • Baggage allowance is as per airline policy<br/>
-          • Any changes to booking may incur additional charges
+        <Typography variant="body2" component="div" sx={{ lineHeight: 1.8 }}>
+          • Please arrive at least 2-3 hours before departure<br/>
+          • Valid photo ID and passport required for check-in<br/>
+          • By confirming, you agree to the airline's terms and conditions
         </Typography>
-      </Paper>
+      </Alert>
 
       {/* Action Buttons */}
-      <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ justifyContent: "space-between" }}>
         <Button
           variant="outlined"
           onClick={onBack}
           disabled={isProcessing}
-          sx={{ textTransform: "none", px: 4, py: 1.5 }}
+          sx={{ textTransform: "none", px: 3, py: 1.5 }}
         >
-          Back to Add-ons
+          Back
         </Button>
         
         <Button
@@ -505,116 +680,9 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
             py: 1.5,
           }}
         >
-          {isProcessing ? "Confirming Booking..." : "Confirm Booking"}
+          {isProcessing ? "Processing..." : "Confirm Booking"}
         </Button>
-      </Box>
-
-      {/* Success Dialog */}
-      <Dialog
-        open={showSuccessDialog}
-        onClose={() => setShowSuccessDialog(false)}
-        maxWidth="md"
-        fullWidth
-      >
-        <DialogTitle sx={{ textAlign: "center", pb: 1 }}>
-          <CheckCircleIcon sx={{ color: "success.main", fontSize: 48, mb: 2 }} />
-          <Typography variant="h5" sx={{ fontWeight: 600, color: "success.main" }}>
-            Booking Confirmed!
-          </Typography>
-        </DialogTitle>
-        
-        <DialogContent sx={{ textAlign: "center" }}>
-          {bookingDetails && (
-            <Stack spacing={2}>
-              <Typography variant="h6" fontWeight={500}>
-                Booking Reference: {bookingDetails.bookingReference}
-              </Typography>
-              
-              <Typography variant="body2" color="text.secondary">
-                Your booking has been confirmed and tickets have been issued. 
-                A confirmation email has been sent to {contact.email}
-              </Typography>
-              
-              <Box sx={{ display: "flex", justifyContent: "center", gap: 2, mt: 3 }}>
-                <Button
-                  variant="outlined"
-                  startIcon={<DownloadIcon />}
-                  onClick={() => setShowDownloadDialog(true)}
-                  sx={{ textTransform: "none" }}
-                >
-                  Download
-                </Button>
-                <Button
-                  variant="outlined"
-                  startIcon={<PrintIcon />}
-                  onClick={() => window.print()}
-                  sx={{ textTransform: "none" }}
-                >
-                  Print
-                </Button>
-                <Button
-                  variant="outlined"
-                  startIcon={<ShareIcon />}
-                  onClick={() => setShowDownloadDialog(true)}
-                  sx={{ textTransform: "none" }}
-                >
-                  Share
-                </Button>
-              </Box>
-            </Stack>
-          )}
-        </DialogContent>
-        
-        <DialogActions sx={{ justifyContent: "center", pb: 3 }}>
-          <Button
-            variant="contained"
-            onClick={handleGoHome}
-            sx={{
-              bgcolor: "#EF7722",
-              "&:hover": { bgcolor: "#D65A0A" },
-              textTransform: "none",
-              px: 4,
-            }}
-          >
-            Go to Home
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Download Options Dialog */}
-      <Dialog
-        open={showDownloadDialog}
-        onClose={() => setShowDownloadDialog(false)}
-        maxWidth="sm"
-        fullWidth
-      >
-        <DialogTitle>Download Options</DialogTitle>
-        <DialogContent>
-          <Stack spacing={2}>
-            <Button
-              variant="outlined"
-              fullWidth
-              onClick={() => handleDownload("pdf")}
-              sx={{ textTransform: "none", py: 1.5 }}
-            >
-              Download as PDF
-            </Button>
-            <Button
-              variant="outlined"
-              fullWidth
-              onClick={() => handleDownload("email")}
-              sx={{ textTransform: "none", py: 1.5 }}
-            >
-              Email Booking Details
-            </Button>
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setShowDownloadDialog(false)}>
-            Cancel
-          </Button>
-        </DialogActions>
-      </Dialog>
+      </Stack>
     </Box>
   );
 };

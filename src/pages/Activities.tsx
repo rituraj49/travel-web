@@ -20,6 +20,7 @@ import ActivitySearch from '../components/activities/ActivitySearch';
 import CategoryFilter from '../components/activities/CategoryFilter';
 import ActivityList from '../components/activities/ActivityList';
 import ActivityMap from '../components/activities/ActivityMap';
+import { useTranslation } from 'react-i18next';
 
 // Default location (Barcelona)
 const DEFAULT_LOCATION = {
@@ -28,19 +29,20 @@ const DEFAULT_LOCATION = {
   name: 'Barcelona, Spain',
 };
 
-// Category definitions
-const CATEGORIES: ActivityCategory[] = [
-  { id: 'all', name: 'All Activities', icon: '🎯' },
-  { id: 'adventure', name: 'Adventure', icon: '🧗' },
-  { id: 'culture', name: 'Culture', icon: '🏛️' },
-  { id: 'food', name: 'Food & Drink', icon: '🍴' },
-  { id: 'nature', name: 'Nature', icon: '🌳' },
-  { id: 'sports', name: 'Sports', icon: '⚽' },
-];
-
 type ViewMode = 'list' | 'map';
 
 function Activities() {
+  const { t } = useTranslation();
+  
+  // Category definitions (inside component to access t())
+  const CATEGORIES: ActivityCategory[] = [
+    { id: 'all', name: t('activities.allActivities'), icon: '🎯' },
+    { id: 'adventure', name: t('activities.adventure'), icon: '🧗' },
+    { id: 'culture', name: t('activities.culture'), icon: '🏛️' },
+    { id: 'food', name: t('activities.foodDrink'), icon: '🍴' },
+    { id: 'nature', name: t('activities.nature'), icon: '🌳' },
+    { id: 'sports', name: t('activities.sports'), icon: '⚽' },
+  ];
   const [activities, setActivities] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -61,7 +63,7 @@ function Activities() {
       });
       setActivities(data);
     } catch (err) {
-      setError('Failed to fetch activities. Please try again.');
+      setError(t('activities.error'));
       console.error('Error fetching activities:', err);
     } finally {
       setLoading(false);
@@ -73,8 +75,8 @@ function Activities() {
     try {
       setLoading(true);
       const currentLocation = await activityService.getCurrentLocation();
-      setLocation({ ...currentLocation, name: 'Your current location' });
-      setLocationName('Your current location');
+      setLocation({ ...currentLocation, name: t('activities.useMyLocation') });
+      setLocationName(t('activities.useMyLocation'));
       await fetchActivities(currentLocation);
     } catch (err) {
       console.error('Error getting current location:', err);

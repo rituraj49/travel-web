@@ -1,38 +1,24 @@
-import React, { useState } from "react";
-import { Box, Button, Select, MenuItem, FormControl, InputLabel, IconButton, Popover } from "@mui/material";
+import React from "react";
+import { Box, Button, IconButton } from "@mui/material";
 import { useAppDispatch, useAppSelector } from "../redux/store/hooks";
-import { fetchLocationSuggestions, setAdults, setChildren, setDepartureDate, setFlightClass, setFrom, setFromInput, setFromSuggestions, setInfants, setReturnDate, setTo, setToInput, setToSuggestions } from "../redux/slices/flightSearchSlice";
+import { fetchLocationSuggestions, setDepartureDate, setFrom, setFromInput, setFromSuggestions, setReturnDate, setTo, setToInput, setToSuggestions } from "../redux/slices/flightSearchSlice";
 import { DatePicker } from "@mui/x-date-pickers";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import LocationAutocomplete from "./commons/LocationAutocomplete";
 import { createDebouncedFetcher } from "../utils";
-import { Person, ChildCare, ExpandMore } from "@mui/icons-material";
-import PassengerControl from "./flights/PassengerControl";
+import TravelerAndClassSelector from "./flights/TravelerAndClassSelector";
 
 function SearchEdit() {
     const dispatch = useAppDispatch();
     const { 
-        params, 
-        flightClasses,
+        params,
         fromInput, 
         fromSuggestions, 
         fromLoading, 
         toInput, 
         toSuggestions, 
         toLoading,
-        minAdults,
-        maxAdults,
-        minChildren,
-        maxChildren,
-        minInfants,
-        maxInfants,
     } = useAppSelector((state) => state.flightSearch);
-
-    // const [from, setFrom] = useState("");
-    // const [to, setTo] = useState("");
-    // const [departureDate, setDepartureDate] = useState<Date | null>(null);
-    // const [returnDate, setReturnDate] = useState<Date | null>(null);
-    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
      const debouncedFromSearch = createDebouncedFetcher((keyword: string) => {
         dispatch(fetchLocationSuggestions({ keyword, type: "from" }));
@@ -162,88 +148,8 @@ function SearchEdit() {
         
         
         <Box sx={{ display: "flex", gap: 2, flexDirection: { xs: "column", md: "row" } }}>
-            <Button
-                variant="outlined"
-                onClick={(e) => setAnchorEl(e.currentTarget)}
-                endIcon={<ExpandMore />}
-                sx={{
-                    height: 56,
-                    borderRadius: "14px",
-                    width: "100%",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    background: "#fafcff",
-                    border: "1px solid #e0e0e0",
-                    color: "#333",
-                    fontWeight: 500,
-                    textTransform: "none",
-                }}
-            >
-            { `${params.adults + params.children + params.infants} Traveler${params.adults + params.children + params.infants > 1 ? "s" : ""}` }
-            </Button>
-            
-            <Popover
-              open={Boolean(anchorEl)}
-              anchorEl={anchorEl}
-              onClose={() => setAnchorEl(null)}
-              anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-              slotProps={{
-                  paper: { sx: { p: 2, borderRadius: "14px", minWidth: 250, boxShadow: 6 } }
-              }}
-            >
-
-            <PassengerControl
-                type="Adult"
-                count={params.adults}
-                // setCount={((c: number) => dispatch(setAdults(c)))}
-                increment={() => dispatch(setAdults(params.adults + 1))}
-                decrement={() => dispatch(setAdults(Math.max(0, params.adults - 1)))}
-                min={minAdults}
-                max={maxAdults}
-                icon={Person}
-                ageRange="12+"
-            />
-            <PassengerControl
-                type="Child"
-                count={params.children}
-                // setCount={((c: number) => dispatch(setChildren(c)))}
-                increment={() => dispatch(setChildren(params.children + 1))}
-                decrement={() => dispatch(setChildren(Math.max(0, params.children - 1)))}
-                min={minChildren}
-                max={maxChildren}
-                icon={ChildCare}
-                ageRange="2-11"
-            />
-            <PassengerControl
-                type="Infants"
-                count={params.infants}
-                // setCount={((c: number) => dispatch(setInfants(c)))}
-                increment={() => dispatch(setInfants(params.infants + 1))}
-                decrement={() => dispatch(setInfants(Math.max(0, params.infants - 1)))}
-                min={minInfants}
-                max={maxInfants}
-                icon={ChildCare}
-                ageRange="0-2"
-            />
-            </Popover>
+            <TravelerAndClassSelector />
         </Box>
-
-         <Box sx={{ flex: 1 }}>
-            <FormControl fullWidth>
-                <InputLabel>Travel Class</InputLabel>
-                <Select
-                value={params.flightClass}
-                onChange={(e) => dispatch(setFlightClass(e.target.value))}
-                label="Travel Class"
-                >
-                {flightClasses.map((flightClass: string) => (
-                    <MenuItem key={flightClass} value={flightClass}>
-                    {flightClass.replace('_', ' ')}
-                    </MenuItem>
-                ))}
-                </Select>
-            </FormControl>
-            </Box>
 
         {/* Search */}
         <Button variant="contained" size="large">

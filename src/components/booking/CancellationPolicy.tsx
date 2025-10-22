@@ -20,6 +20,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import FlightIcon from "@mui/icons-material/Flight";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
+import { formatDateTime } from "../../utils/dateFormatter";
 
 interface CancellationPolicyProps {
   flight: any;
@@ -41,19 +42,6 @@ const CancellationPolicy: React.FC<CancellationPolicyProps> = ({
 
   const lowPenalty = 1015;
   const highPenalty = 23624;
-
-  const formatDate = (date: Date) =>
-    date.toLocaleDateString("en-GB", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    }) +
-    " " +
-    date.toLocaleTimeString("en-GB", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    });
 
   return (
     <>
@@ -124,7 +112,7 @@ const CancellationPolicy: React.FC<CancellationPolicyProps> = ({
             }}
           >
             <Typography variant="body2" fontWeight={500} color="text.primary">
-              {formatDate(cutOffDate)}
+              {formatDateTime(cutOffDate)}
             </Typography>
             <Box
               sx={{

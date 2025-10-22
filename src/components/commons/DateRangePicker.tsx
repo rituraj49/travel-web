@@ -1,7 +1,8 @@
 import * as React from "react";
 import { Box, Popover, TextField } from "@mui/material";
 import { DateCalendar, PickersDay } from "@mui/x-date-pickers";
-import { format, isAfter, isBefore, isSameDay } from "date-fns";
+import { isAfter, isBefore, isSameDay } from "date-fns";
+import { formatDateRangeShort } from "../../utils/dateFormatter";
 
 interface DateRangePickerProps {
     startDate: Date | null;
@@ -68,9 +69,9 @@ export default function DateRangePicker(
 
      const formatRange = () => {
         if (!startDate && !endDate) return "Select dates";
-        if (startDate && !endDate) return format(startDate, "MMM d");
+        if (startDate && !endDate) return formatDateRangeShort(startDate);
         if (startDate && endDate)
-        return `${format(startDate, "MMM d")} – ${format(endDate, "MMM d")}`;
+        return `${formatDateRangeShort(startDate)} – ${formatDateRangeShort(endDate)}`;
         return "Select dates";
     };
     

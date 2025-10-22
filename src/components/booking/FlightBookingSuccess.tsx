@@ -21,6 +21,7 @@ import FlightTakeoffIcon from "@mui/icons-material/FlightTakeoff";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { useAppSelector } from "../../redux/store/hooks";
 import type { TravelerDetails } from "../../types/flightTypes";
+import { formatDateTime } from "../../utils/dateFormatter";
 
 
 const flightBooking = {
@@ -128,7 +129,6 @@ const flightBooking = {
 
 function FlightBookingSuccess() {
     // const { flightBooking } = useAppSelector((state) => state.booking);
-    const formatDateTime = (dateTime: string) => new Date(dateTime).toLocaleString();
     return (
         <Card
             sx={{

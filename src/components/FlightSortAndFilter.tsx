@@ -1,5 +1,6 @@
 import { useMemo, useCallback } from 'react';
 import SortAndFilter, { type SortOption, type FilterOption } from './SortAndFilter';
+import { useTranslation } from 'react-i18next';
 
 // Flight data type based on the structure observed in FlightCard
 interface FlightData {
@@ -25,6 +26,7 @@ interface FlightSortAndFilterProps {
 }
 
 function FlightSortAndFilter({ flights, onFilteredFlightsChange }: FlightSortAndFilterProps) {
+  const { t } = useTranslation();
 
   // Get unique carriers from flights
   const uniqueCarriers = useMemo(() => {
@@ -55,17 +57,17 @@ function FlightSortAndFilter({ flights, onFilteredFlightsChange }: FlightSortAnd
   const sortOptions: SortOption<FlightData>[] = [
     {
       key: 'totalPrice',
-      label: 'Price (Low to High)',
+      label: t('sortFilter.priceLowHigh'),
       direction: 'asc'
     },
     {
       key: 'totalPrice',
-      label: 'Price (High to Low)',
+      label: t('sortFilter.priceHighLow'),
       direction: 'desc'
     },
     {
       key: 'seatsAvailable',
-      label: 'Seats Available',
+      label: t('sortFilter.seatsAvailable'),
       direction: 'desc'
     }
   ];
@@ -74,7 +76,7 @@ function FlightSortAndFilter({ flights, onFilteredFlightsChange }: FlightSortAnd
   const filterOptions: FilterOption[] = [
     {
       key: 'totalPrice',
-      label: 'Price Range',
+      label: t('sortFilter.priceRange'),
       type: 'slider',
       min: priceRange.min,
       max: priceRange.max,
@@ -82,29 +84,29 @@ function FlightSortAndFilter({ flights, onFilteredFlightsChange }: FlightSortAnd
     },
     {
       key: 'carrierName',
-      label: 'Airlines',
+      label: t('sortFilter.airlines'),
       type: 'select',
       options: uniqueCarriers
     },
     {
       key: 'departureTime',
-      label: 'Departure Time',
+      label: t('sortFilter.departureTime'),
       type: 'select',
       options: [
-        { value: 'morning', label: 'Morning (6AM - 12PM)' },
-        { value: 'afternoon', label: 'Afternoon (12PM - 6PM)' },
-        { value: 'evening', label: 'Evening (6PM - 12AM)' },
-        { value: 'night', label: 'Night (12AM - 6AM)' }
+        { value: 'morning', label: t('sortFilter.morning') },
+        { value: 'afternoon', label: t('sortFilter.afternoon') },
+        { value: 'evening', label: t('sortFilter.evening') },
+        { value: 'night', label: t('sortFilter.night') }
       ]
     },
     {
       key: 'seatsAvailable',
-      label: 'Seats Available',
+      label: t('sortFilter.seatsAvailable'),
       type: 'select',
       options: [
-        { value: 1, label: '1+ seats' },
-        { value: 5, label: '5+ seats' },
-        { value: 10, label: '10+ seats' }
+        { value: 1, label: t('sortFilter.seatsPlus1') },
+        { value: 5, label: t('sortFilter.seatsPlus5') },
+        { value: 10, label: t('sortFilter.seatsPlus10') }
       ]
     }
   ];
@@ -162,10 +164,10 @@ function FlightSortAndFilter({ flights, onFilteredFlightsChange }: FlightSortAnd
       onFilteredDataChange={onFilteredFlightsChange}
       sortOptions={sortOptions}
       filterOptions={filterOptions}
-      title="Sort & Filter"
+      title={t('sortFilter.title')}
       defaultSort={{
         key: 'totalPrice',
-        label: 'Price (Low to High)',
+        label: t('sortFilter.priceLowHigh'),
         direction: 'asc'
       }}
       customFilterLogic={customFilterLogic}
