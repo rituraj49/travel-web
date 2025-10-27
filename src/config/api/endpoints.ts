@@ -10,7 +10,7 @@ export const locations = {
 
 export const flights = {
     search: (params: FlightSearchApiParams) => {
-        return axiosInstance.get("flights/search", { params });
+        return axiosInstance.get("tbo/flights/search", { params });
     },
     confirmPrice: (params: FlightPricingParams) => {
         return axiosInstance.get("flights/price", { params });

@@ -1,4 +1,4 @@
-export type FlightClassTypes = "Economy" | "Premium_Economy" | "Business" | "First"
+export type FlightClassTypes = "ECONOMY" | "PREMIUM_ECONOMY" | "BUSINESS" | "FIRST"
 
 type DocumentType = "VISA" | "PASSPORT" | "IDENTITY_CARD" | "KNOWN_TRAVELER" | "REDRESS"
 
@@ -183,4 +183,88 @@ export interface BookingState {
     flightBooking: BookingResponse | null;
     loading: boolean;
     error: string | null;
+}
+
+// TBO API Response Types
+export interface TBOTaxBreakup {
+    key: string;
+    value: string;
+}
+
+export interface TBOChargesBreakup {
+    key: string;
+    value: string;
+}
+
+export interface TBOTravelerDetails {
+    travelerType: string;
+    travelersCount: number;
+    baseFare: string;
+    tax: string;
+    taxBreakup: TBOTaxBreakup[] | null;
+    yqTax: string;
+    pgCharge: string;
+}
+
+export interface TBOFlightLeg {
+    legNo: number;
+    tripType: string;
+    seatsAvailable: number;
+    baggage: string;
+    cabinBaggage: string;
+    cabinClass: string;
+    carrierCode: string;
+    carrierName: string;
+    operatingCarrier: string;
+    flightNumber: string;
+    aircraftCode: string;
+    departureAirport: string;
+    departureAirportName: string;
+    departureTerminal: string;
+    departureCityName: string;
+    departureCountryName: string;
+    departureDateTime: string;
+    arrivalAirport: string;
+    arrivalAirportName: string;
+    arrivalTerminal: string;
+    arrivalCityName: string;
+    arrivalCountryName: string;
+    arrivalDateTime: string;
+    duration: string;
+    layoverDuration: string | null;
+    fareBasisCode: string;
+    flightStatus: string;
+    airlinePnr: string | null;
+}
+
+export interface TBOFlight {
+    resultIndex: string;
+    refundable: boolean;
+    passportRequired: boolean;
+    currency: string;
+    lastTicketDate: string | null;
+    totalBaseFareAmount: string;
+    totalTaxAmount: string;
+    taxBreakup: TBOTaxBreakup[];
+    yqTax: string;
+    pgCharge: string;
+    otherCharges: string;
+    chargesBreakup: TBOChargesBreakup[];
+    publishedFare: string;
+    serviceFee: string;
+    travelerDetails: TBOTravelerDetails[];
+    flightLegs: TBOFlightLeg[];
+    totalLayover: string;
+    lcc: boolean;
+}
+
+export interface TBOFlightsAvailable {
+    outboundFlights: TBOFlight[];
+}
+
+export interface TBOSearchResponse {
+    traceId: string;
+    from: string;
+    to: string;
+    flightsAvailable: TBOFlightsAvailable;
 }
