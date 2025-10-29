@@ -1,5 +1,6 @@
 import React from 'react';
 import { Paper, Box, Typography, Button } from '@mui/material';
+import type { TBOFlight } from '../../types/flightTypes';
 
 interface FlightLeg {
   operatingCarrierCode: string;
@@ -19,14 +20,6 @@ interface FlightTrip {
   totalFlightDuration?: string;
 }
 
-interface Flight {
-  totalPrice: string;
-  basePrice?: string;
-  currencyCode?: string;
-  seatsAvailable?: number;
-  trips: FlightTrip[];
-}
-
 interface FlightParams {
   origin: string;
   destination: string;
@@ -37,10 +30,10 @@ interface FlightParams {
 }
 
 interface FlightCardProps {
-  flight: Flight;
+  flight: TBOFlight;
   flightParams: FlightParams;
   index: number;
-  onBookFlight: (flight: Flight, flightParams: FlightParams) => void;
+  onBookFlight: (flight: TBOFlight, flightParams: FlightParams) => void;
 }
 
 const airlinesData: { [key: string]: { name: string; icon: string } } = {
@@ -78,28 +71,28 @@ const mapStopsToLabel = (stops: number | undefined) => {
   return `${stops} stops`;
 };
 
-const calculateFlightDuration = (flight: Flight): number => {
-  if (!flight.trips?.[0]?.legs) return 0;
-  const legs = flight.trips[0].legs;
-  const first = legs[0],
-    last = legs[legs.length - 1];
+const calculateFlightDuration = (flight: TBOFlight): number => {
+  if (!flight.flightLegs || flight.flightLegs.length === 0) return 0;
+  const legs = flight.flightLegs;
+  const first = legs[0];
+  const last = legs[legs.length - 1];
   if (!first?.departureDateTime || !last?.arrivalDateTime) return 0;
   return Math.floor((new Date(last.arrivalDateTime).getTime() - new Date(first.departureDateTime).getTime()) / 60000);
 };
 
 const FlightCardChatBot: React.FC<FlightCardProps> = ({ flight, flightParams, index, onBookFlight }) => {
-  if (!flight.trips?.[0]?.legs?.[0]) {
+  if (!flight.flightLegs || flight.flightLegs.length === 0) {
     console.warn("Invalid flight data:", flight);
     return null;
   }
 
-  const trip = flight.trips[0];
-  const firstLeg = trip.legs[0];
-  const lastLeg = trip.legs[trip.legs.length - 1];
-  const airlineCode = firstLeg.operatingCarrierCode;
+  const firstLeg = flight.flightLegs[0];
+  const lastLeg = flight.flightLegs[flight.flightLegs.length - 1];
+  const airlineCode = firstLeg.carrierCode;
   const duration = calculateFlightDuration(flight);
   const hours = Math.floor(duration / 60);
   const minutes = duration % 60;
+  const stops = flight.flightLegs.length - 1;
 
   return (
     <Paper
@@ -111,7 +104,7 @@ const FlightCardChatBot: React.FC<FlightCardProps> = ({ flight, flightParams, in
         borderColor: "divider",
         boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
       }}
-      aria-label={`Flight from ${trip.from} to ${trip.to} with ${getAirlineName(airlineCode)}`}
+      aria-label={`Flight from ${firstLeg.departureAirport} to ${lastLeg.arrivalAirport} with ${getAirlineName(airlineCode)}`}
     >
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
@@ -125,13 +118,13 @@ const FlightCardChatBot: React.FC<FlightCardProps> = ({ flight, flightParams, in
               {getAirlineName(airlineCode)}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              {mapStopsToLabel(trip.stops)}
+              {mapStopsToLabel(stops)}
             </Typography>
           </Box>
         </Box>
         <Box sx={{ textAlign: "right" }}>
           <Typography variant="h6" fontWeight={700}>
-            {formatPrice(flight.totalPrice)}
+            {formatPrice(flight.publishedFare)}
           </Typography>
           <Typography variant="body2" color="text.secondary">
             {hours}h {minutes}m
@@ -144,7 +137,7 @@ const FlightCardChatBot: React.FC<FlightCardProps> = ({ flight, flightParams, in
           {new Date(lastLeg.arrivalDateTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          {trip.from} → {trip.to}
+          {firstLeg.departureAirport} → {lastLeg.arrivalAirport}
         </Typography>
       </Box>
       <Button
@@ -152,7 +145,7 @@ const FlightCardChatBot: React.FC<FlightCardProps> = ({ flight, flightParams, in
         color="primary"
         onClick={() => onBookFlight(flight, flightParams)}
         sx={{ mt: 1, width: "100%" }}
-        aria-label={`Book flight from ${trip.from} to ${trip.to} with ${getAirlineName(airlineCode)}`}
+        aria-label={`Book flight from ${firstLeg.departureAirport} to ${lastLeg.arrivalAirport} with ${getAirlineName(airlineCode)}`}
       >
         Book
       </Button>

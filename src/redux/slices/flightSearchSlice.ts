@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { flights, locations } from "../../config/api/endpoints";
-import type { FlightSearchApiParams } from "../../types/flightTypes";
+import type { FlightSearchApiParams, TBOSearchResponse, TBOFlight } from "../../types/flightTypes";
 
 interface FlightSearchParams {
     from: string;
@@ -29,7 +29,11 @@ interface FlightSearchState {
     toInput: string;
     toSuggestions: any[];
     toLoading: boolean;
-    onwardFlights: any[];
+    onwardFlights: TBOFlight[];
+    returnFlights: TBOFlight[];
+    selectedOutboundFlight: TBOFlight | null;
+    selectedReturnFlight: TBOFlight | null;
+    currentStep: 'outbound' | 'return' | 'summary';
     loading: boolean;
     error: string | null;
 }
@@ -60,6 +64,10 @@ const initialState: FlightSearchState = {
     toSuggestions: [],
     toLoading: false,
     onwardFlights: [],
+    returnFlights: [],
+    selectedOutboundFlight: null,
+    selectedReturnFlight: null,
+    currentStep: 'outbound',
     loading: false,
     error: null,
 }
@@ -120,6 +128,7 @@ export const searchFlights = createAsyncThunk(
   }
 );
 
+
 const flightSearchSlice = createSlice({
     name: "flightSearch",
     initialState,
@@ -175,6 +184,18 @@ const flightSearchSlice = createSlice({
         setOnwardFlights(state, action: PayloadAction<any[]>) {
             state.onwardFlights = action.payload;
         },
+        setReturnFlights(state, action: PayloadAction<TBOFlight[]>) {
+            state.returnFlights = action.payload;
+        },
+        setSelectedOutboundFlight(state, action: PayloadAction<TBOFlight | null>) {
+            state.selectedOutboundFlight = action.payload;
+        },
+        setSelectedReturnFlight(state, action: PayloadAction<TBOFlight | null>) {
+            state.selectedReturnFlight = action.payload;
+        },
+        setCurrentStep(state, action: PayloadAction<'outbound' | 'return' | 'summary'>) {
+            state.currentStep = action.payload;
+        },
         setLoading(state, action: PayloadAction<boolean>) {
             state.loading = action.payload;
         },
@@ -184,6 +205,10 @@ const flightSearchSlice = createSlice({
         resetSearch(state) {
             state.params = initialState.params;
             state.onwardFlights = [];
+            state.returnFlights = [];
+            state.selectedOutboundFlight = null;
+            state.selectedReturnFlight = null;
+            state.currentStep = 'outbound';
             state.loading = false;
             state.error = null;
         }
@@ -195,9 +220,21 @@ const flightSearchSlice = createSlice({
             state.error = null;
         })
         .addCase(searchFlights.fulfilled, (state, action) => {
-            localStorage.setItem("flights", JSON.stringify(action.payload));
+            const response: TBOSearchResponse = action.payload;
+            localStorage.setItem("flights", JSON.stringify(response));
             state.loading = false;
-            state.onwardFlights = action.payload;
+            
+            // Separate outbound and return flights based on tripType in flightLegs
+            const allFlights = response.flightsAvailable.outboundFlights;
+            const outboundFlights = allFlights.filter(flight => 
+                flight.flightLegs.some(leg => leg.tripType === 'OUTBOUND')
+            );
+            const returnFlights = allFlights.filter(flight => 
+                flight.flightLegs.some(leg => leg.tripType === 'RETURN')
+            );
+            
+            state.onwardFlights = outboundFlights;
+            state.returnFlights = returnFlights;
         })
         .addCase(searchFlights.rejected, (state, action) => {
             state.loading = false;
@@ -224,6 +261,10 @@ export const {
     setToSuggestions,
     setToLoading,
     setOnwardFlights,
+    setReturnFlights,
+    setSelectedOutboundFlight,
+    setSelectedReturnFlight,
+    setCurrentStep,
     setLoading,
     setError,
     resetSearch,
