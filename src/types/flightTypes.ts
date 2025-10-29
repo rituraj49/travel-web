@@ -13,6 +13,7 @@ export type TravelerDocument = {
     holder: boolean;
 }
 
+
 export type Phone = {
   deviceType: DeviceType;
   countryCallingCode: string; // e.g., "91"
@@ -20,15 +21,29 @@ export type Phone = {
 };
 
 export type TravelerDetails = {
-    id: string;
-    dateOfBirth: string;
-    gender: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    phones: Phone[];
-    documents: TravelerDocument[];
-}
+  title: string; // e.g., "Mr", "Mrs"
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
+  gender: string;
+  email: string;
+  travelerType: string; // e.g., "ADULT"
+  lead: boolean; // Indicates if the traveler is the lead traveler
+  phoneCountryCode: string; // e.g., "+91"
+  phone: string; // e.g., "9876543210"
+  passportDetails: {
+    number: string;
+    expiryDate: string;
+    nationality: string;
+  };
+  address: {
+    line1: string;
+    line2?: string;
+    city: string;
+    country: string;
+    countryCode: string;
+  };
+};
 
 export type FlightSearchApiParams = {
     originLocationCode: string,
@@ -58,20 +73,26 @@ export interface FlightOrderRequest {
         type: "flight-order";
         flightOffers: string[];
         travelers: TravelerDetails[]; // Use 'travelers' as in the old working implementation
-        contacts: ContactInfo[];
-        formOfPayments?: FormOfPayment[];
     };
 }
 
 export interface ContactInfo {
-    addresseeName: {
-        firstName: string;
-        lastName: string;
-    };
-    companyName?: string;
-    purpose: string;
-    phones: Phone[];
-    emailAddress: string;
+  addresseeName: {
+    firstName: string;
+    lastName: string;
+  };
+  companyName?: string;
+  purpose: string;
+  phones: Phone[];
+  emailAddress: string;
+  address?: {
+    addressLine1: string;
+    addressLine2?: string;
+    city: string;
+    state?: string;
+    postalCode: string;
+    country: string;
+  };
 }
 
 export interface FormOfPayment {
@@ -142,37 +163,57 @@ export interface TicketingAgreement {
 }
 
 // Passenger form types
+// types/flightTypes.ts
 export interface Passenger {
-    title: string;
+  title: string;
+  firstName: string;
+  lastName: string;
+  dob: string;
+  gender: string;
+  passport?: string;
+  nationality?: string;
+  expiryDate?: string;
+  addressLine1?: string; // Add address fields
+  addressLine2?: string;
+  city?: string;
+  country?: string;
+  countryCode?: string;
+}
+
+export interface Contact {
+  email: string;
+  phone: string;
+  countryCode: string;
+  addressLine1?: string; // Optional address line 1
+  addressLine2?: string; // Optional address line 2
+  city?: string; // Optional city
+  state?: string; // Optional state
+  postalCode?: string; // Optional postal code
+  country?: string; // Optional country
+}
+
+export interface PassengerFormErrors {
+  passengers: Array<{
     firstName: string;
     lastName: string;
     dob: string;
     gender: string;
-    passport?: string;
-    nationality?: string;
-    expiryDate?: string;
-}
-
-export interface Contact {
+    nationality: string;
+    expiryDate: string;
+    addressLine1: string;
+    city: string;
+    country: string;
+    countryCode: string;
+  }>;
+  contact: {
     email: string;
     phone: string;
     countryCode: string;
-}
-
-export interface PassengerFormErrors {
-    passengers: Array<{
-        firstName: string;
-        lastName: string;
-        dob: string;
-        gender: string;
-        nationality: string;
-        expiryDate: string;
-    }>;
-    contact: {
-        email: string;
-        phone: string;
-        countryCode: string;
-    };
+    addressLine1: string;
+    city: string;
+    postalCode: string;
+    country: string;
+  };
 }
 
 export interface BookingState {
