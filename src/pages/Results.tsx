@@ -77,13 +77,12 @@ function Results() {
                 bgcolor: 'background.paper',
                 borderRight: '1px solid',
                 borderColor: 'divider',
-                overflowY: 'auto',
-                maxHeight: '100vh',
                 position: 'sticky',
                 top: 0,
                 mt: 2,
                 borderRadius: '20px',
                 ml: 2,
+                alignSelf: 'flex-start'
               }}
             >
               <FlightSortAndFilter

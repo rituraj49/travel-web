@@ -71,13 +71,17 @@
         "priceRange": "Price Range",
         "airlines": "Airlines",
         "departureTime": "Departure Time",
+        "returnTime": "Return Time",
         "morning": "Morning (6AM - 12PM)",
         "afternoon": "Afternoon (12PM - 6PM)",
         "evening": "Evening (6PM - 12AM)",
         "night": "Night (12AM - 6AM)",
         "seatsPlus1": "1+ seats",
         "seatsPlus5": "5+ seats",
-        "seatsPlus10": "10+ seats"
+        "seatsPlus10": "10+ seats",
+        "timeRange": "Time Range",
+        "departureTimeRange": "Departure Time Range",
+        "returnTimeRange": "Return Time Range"
     },
     "destinations": {
         "popularDestinations": "Popular Destinations",
