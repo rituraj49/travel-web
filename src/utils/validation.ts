@@ -1,45 +1,84 @@
-import type { Passenger, Contact } from "../types/flightTypes";
+import type { Passenger, Contact, PassengerFormErrors } from "../types/flightTypes";
 
-export const validatePassenger = (passenger: Passenger) => {
-  const errors = {
-    firstName: !passenger.firstName.trim() ? "First name is required" : "",
-    lastName: !passenger.lastName.trim() ? "Last name is required" : "",
-    dob: !passenger.dob ? "Date of birth is required" : "",
-    gender: !passenger.gender ? "Gender is required" : "",
-    nationality: !passenger.nationality ? "nationality is required": "",
-    expiryDate: !passenger.expiryDate ? "expiryu date is required": ""
-  };
-  
-  return {
-    errors,
-    isValid: !Object.values(errors).some(error => error !== ""),
-  };
-};
-
-export const validateContact = (contact: Contact) => {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  const phoneRegex = /^\d{10,15}$/;
-  
-  const errors = {
-    email: !contact.email.trim() 
-      ? "Email is required" 
-      : !emailRegex.test(contact.email) 
-        ? "Please enter a valid email" 
-        : "",
-    phone: !contact.phone.trim() 
-      ? "Phone number is required" 
-      : !phoneRegex.test(contact.phone.replace(/\D/g, "")) 
-        ? "Please enter a valid phone number" 
-        : "",
+export const validatePassenger = (passenger: Passenger): { isValid: boolean; errors: PassengerFormErrors["passengers"][0] } => {
+  const errors: PassengerFormErrors["passengers"][0] = {
+    firstName: "",
+    lastName: "",
+    dob: "",
+    gender: "",
+    nationality: "",
+    expiryDate: "",
+    addressLine1: "",
+    city: "",
+    country: "",
     countryCode: "",
   };
-  
-  return {
-    errors,
-    isValid: !Object.values(errors).some(error => error !== ""),
-  };
+
+  if (!passenger.firstName.trim()) errors.firstName = "First name is required";
+  if (!passenger.lastName.trim()) errors.lastName = "Last name is required";
+  if (!passenger.dob) errors.dob = "Date of birth is required";
+  if (!passenger.gender) errors.gender = "Gender is required";
+  if (!passenger.addressLine1) errors.addressLine1 = "Address Line 1 is required";
+  if (!passenger.city) errors.city = "City is required";
+  if (!passenger.country) errors.country = "Country is required";
+  if (!passenger.countryCode) errors.countryCode = "Country code is required";
+  // Nationality and expiryDate are optional
+  if (passenger.passport && !passenger.nationality) errors.nationality = "Nationality is required for passport";
+  if (passenger.passport && !passenger.expiryDate) errors.expiryDate = "Expiry date is required for passport";
+
+  const isValid = Object.values(errors).every((error) => error === "");
+  return { isValid, errors };
 };
 
-export const validateAllPassengers = (passengers: Passenger[]) => {
-  return passengers.every(passenger => validatePassenger(passenger).isValid);
+export const validateContact = (contact: Contact): { isValid: boolean; errors: PassengerFormErrors["contact"] } => {
+  const errors: PassengerFormErrors["contact"] = {
+    email: "",
+    phone: "",
+    countryCode: "",
+    addressLine1: "",
+    city: "",
+    postalCode: "",
+    country: "",
+  };
+
+  if (!contact.email) {
+    errors.email = "Email is required";
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email)) {
+    errors.email = "Invalid email format";
+  }
+
+  if (!contact.phone) {
+    errors.phone = "Phone number is required";
+  } else if (!/^\d{10}$/.test(contact.phone)) {
+    errors.phone = "Phone number must be 10 digits";
+  }
+
+  if (!contact.countryCode) {
+    errors.countryCode = "Country code is required";
+  }
+
+  if (!contact.addressLine1) {
+    errors.addressLine1 = "Address Line 1 is required";
+  }
+
+  if (!contact.city) {
+    errors.city = "City is required";
+  }
+
+  if (!contact.postalCode) {
+    errors.postalCode = "Postal code is required";
+  } else if (!/^\d{5,6}$/.test(contact.postalCode)) {
+    errors.postalCode = "Invalid postal code format";
+  }
+
+  if (!contact.country) {
+    errors.country = "Country is required";
+  }
+
+  const isValid = Object.values(errors).every((error) => error === "");
+  return { isValid, errors };
+};
+
+export const validateAllPassengers = (passengers: Passenger[]): boolean => {
+  return passengers.every((passenger) => validatePassenger(passenger).isValid);
 };

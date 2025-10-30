@@ -25,7 +25,7 @@ import {
 import { useAppDispatch, useAppSelector } from "../../redux/store/hooks";
 import { useNavigate } from "react-router-dom";
 import BookingService from "../../services/bookingService";
-import type { FlightOrderParams, Passenger, Phone, TravelerDetails, TravelerDocument, BookingResponse } from "../../types/flightTypes";
+import type { FlightOrderParams, Passenger, Phone, TravelerDetails, TravelerDocument, BookingResponse, ContactInfo, FlightOrderRequest } from "../../types/flightTypes";
 import { bookFlight } from "../../redux/slices/bookingSlice";
 import { formatDate, formatTime12, formatDateWithWeekday } from "../../utils/dateFormatter";
 
@@ -37,7 +37,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { selectedFlight, passengers, contact, passengersCount } = useAppSelector((state) => state.booking);
-  
+
   const [bookingResponse, setBookingResponse] = useState<BookingResponse | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [showSuccessPage, setShowSuccessPage] = useState(false);
@@ -48,7 +48,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
   const handleConfirmBooking = async () => {
     setIsProcessing(true);
     setBookingError("");
-    
+
     try {
       // Validate booking data
       const validation = BookingService.validateBookingData(
@@ -63,41 +63,41 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
         return;
       }
 
-      // Prepare phone data
-      const phones: Phone[] = [{
-        deviceType: "MOBILE",
-        number: contact.phone,
-        countryCallingCode: contact.countryCode
-      }];
-
       // Prepare traveler data
-      const travelers: TravelerDetails[] = passengers.slice(0, passengersCount).map((pass: Passenger, index: number) => {
-        const documents: TravelerDocument[] = [{
-            number: pass.passport || "",
-            expiryDate: pass.expiryDate || "",
-            issuanceCountry: pass.nationality || "",
-            nationality: pass.nationality || "",
-            documentType: "PASSPORT",
-            holder: true,
-        }]
-        
-        return {
-            id: index + 1 + "",
-            dateOfBirth: pass.dob,
-            gender: pass.gender.toUpperCase(),
-            firstName: pass.firstName,
-            lastName: pass.lastName,
-            email: contact.email,
-            phones: phones,
-            documents: documents,
-        }
-      });
+      const travelers: TravelerDetails[] = passengers.slice(0, passengersCount).map((pass: Passenger, index: number) => ({
+        title: pass.title,
+        firstName: pass.firstName,
+        lastName: pass.lastName,
+        dateOfBirth: pass.dob,
+        gender: pass.gender.toUpperCase(),
+        email: contact.email, // Use contact email for all travelers
+        travelerType: "ADULT", // Hardcoded as ADULT; adjust if needed for children/infants
+        lead: index === 0, // First traveler is the lead
+        phoneCountryCode: contact.countryCode, // Use contact countryCode
+        phone: contact.phone, // Use contact phone
+        passportDetails: {
+          number: pass.passport || "",
+          expiryDate: pass.expiryDate || "",
+          nationality: pass.nationality || "",
+        },
+        address: {
+          line1: pass.addressLine1 || "",
+          line2: pass.addressLine2 || "",
+          city: pass.city || "",
+          country: pass.country || "",
+          countryCode: pass.countryCode || "",
+        },
+      }));
 
-      const flightOrderParams: FlightOrderParams = {
-        flightOffer: selectedFlight.pricingAdditionalInfo,
-        travelers: travelers
-      }
+      const flightOrderParams: FlightOrderRequest = {
+        data: {
+          type: "flight-order",
+          flightOffers: [selectedFlight.pricingAdditionalInfo],
+          travelers,
+        },
+      };
 
+      console.log("flightOrderParams: ", JSON.stringify(flightOrderParams, null, 2));
       // Make the booking API call
       const response = await dispatch(bookFlight(flightOrderParams)).unwrap();
       console.log("Booking response: ", response);
@@ -111,6 +111,9 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
       setIsProcessing(false);
     }
   };
+
+
+
 
   // Handle navigation to home
   const handleGoHome = () => {
@@ -146,11 +149,11 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
     return (
       <Box sx={{ maxWidth: 900, mx: "auto", p: { xs: 2, md: 3 }, bgcolor: "#f5f5f5", minHeight: "100vh" }}>
         {/* Success Header */}
-        <Paper 
-          sx={{ 
-            p: { xs: 3, md: 4 }, 
-            mb: 3, 
-            borderRadius: 1, 
+        <Paper
+          sx={{
+            p: { xs: 3, md: 4 },
+            mb: 3,
+            borderRadius: 1,
             textAlign: "center",
             border: "1px solid #e0e0e0"
           }}
@@ -198,7 +201,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
             Booking Summary
           </Typography>
           <Divider sx={{ mb: 2 }} />
-          
+
           {/* Price Details */}
           <Box sx={{ mb: 3 }}>
             <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
@@ -225,7 +228,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
             Passenger Information
           </Typography>
           {bookingResponse.travelers.map((traveler, index) => (
-            <Box key={traveler.id} sx={{ mb: 2, pb: 2, borderBottom: index < bookingResponse.travelers.length - 1 ? "1px solid #e0e0e0" : "none" }}>
+            <Box key={traveler.dateOfBirth} sx={{ mb: 2, pb: 2, borderBottom: index < bookingResponse.travelers.length - 1 ? "1px solid #e0e0e0" : "none" }}>
               <Typography variant="body2" fontWeight={600} gutterBottom>
                 Passenger {index + 1}
               </Typography>
@@ -235,9 +238,9 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
               <Typography variant="body2" color="text.secondary">
                 Date of Birth: {formatDate(traveler.dateOfBirth)}
               </Typography>
-              {traveler.documents && traveler.documents.length > 0 && (
+              {traveler.passportDetails?.number && (
                 <Typography variant="body2" color="text.secondary">
-                  Passport: {traveler.documents[0].number}
+                  Passport: {traveler.passportDetails.number}
                 </Typography>
               )}
             </Box>
@@ -282,7 +285,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
                           </Typography>
                         </Box>
                       </Box>
-                      
+
                       <Box sx={{ display: "flex", gap: 4, mb: 1 }}>
                         <Box>
                           <Typography variant="body2" fontWeight={600}>
@@ -293,14 +296,14 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
                             Terminal {leg.departureTerminal}
                           </Typography>
                         </Box>
-                        
+
                         <Box sx={{ textAlign: "center", pt: 1 }}>
                           <Typography variant="caption" color="text.secondary">
                             {leg.duration}
                           </Typography>
                           <Divider sx={{ my: 0.5 }} />
                         </Box>
-                        
+
                         <Box>
                           <Typography variant="body2" fontWeight={600}>
                             {formatTime12(leg.arrivalDateTime)}
@@ -311,7 +314,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
                           </Typography>
                         </Box>
                       </Box>
-                      
+
                       <Typography variant="caption" color="text.secondary">
                         {formatDateWithWeekday(leg.departureDateTime)}
                       </Typography>
@@ -352,8 +355,8 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
             fullWidth
             startIcon={<DownloadIcon />}
             onClick={handleDownloadTicket}
-            sx={{ 
-              textTransform: "none", 
+            sx={{
+              textTransform: "none",
               py: 1.5,
               color: "#EF7722",
               borderColor: "#EF7722",
@@ -367,8 +370,8 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
             fullWidth
             startIcon={<PrintIcon />}
             onClick={handlePrint}
-            sx={{ 
-              textTransform: "none", 
+            sx={{
+              textTransform: "none",
               py: 1.5,
               color: "#EF7722",
               borderColor: "#EF7722",
@@ -408,11 +411,11 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
   return (
     <Box sx={{ maxWidth: 900, mx: "auto", p: 3 }}>
       {/* Header */}
-      <Paper 
-        sx={{ 
-          p: 3, 
-          mb: 3, 
-          borderRadius: 1, 
+      <Paper
+        sx={{
+          p: 3,
+          mb: 3,
+          borderRadius: 1,
           border: "1px solid #e0e0e0"
         }}
       >
@@ -422,7 +425,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
         <Typography variant="body2" color="text.secondary">
           Please review all details before confirming your booking
         </Typography>
-        
+
         {bookingError && (
           <Alert severity="error" sx={{ mt: 2, borderRadius: 1 }}>
             {bookingError}
@@ -431,11 +434,11 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
       </Paper>
 
       {/* Flight Details */}
-      <Paper 
-        sx={{ 
-          p: 3, 
-          mb: 3, 
-          borderRadius: 1, 
+      <Paper
+        sx={{
+          p: 3,
+          mb: 3,
+          borderRadius: 1,
           border: "1px solid #e0e0e0"
         }}
       >
@@ -451,7 +454,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
                 <Typography variant="subtitle1" fontWeight={500} sx={{ mb: 2 }}>
                   Outbound Flight
                 </Typography>
-                
+
                 <Stack spacing={2}>
                   <Box sx={{ display: "flex", justifyContent: "space-between" }}>
                     <Typography variant="h6" fontWeight={600}>
@@ -461,7 +464,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
                       {lastLeg.arrivalAirport}
                     </Typography>
                   </Box>
-                  
+
                   <Box sx={{ display: "flex", justifyContent: "space-between" }}>
                     <Typography variant="body2" color="text.secondary">
                       {formatDate(firstLeg.departureDateTime)}
@@ -470,7 +473,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
                       {formatDate(lastLeg.arrivalDateTime)}
                     </Typography>
                   </Box>
-                  
+
                   <Box sx={{ display: "flex", justifyContent: "space-between" }}>
                     <Typography variant="body2" fontWeight={500}>
                       {formatTime12(firstLeg.departureDateTime)}
@@ -479,9 +482,9 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
                       {formatTime12(lastLeg.arrivalDateTime)}
                     </Typography>
                   </Box>
-                  
+
                   <Divider />
-                  
+
                   <Box sx={{ display: "flex", justifyContent: "space-between" }}>
                     <Typography variant="body2" color="text.secondary">
                       Duration
@@ -490,7 +493,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
                       {trip.totalFlightDuration}
                     </Typography>
                   </Box>
-                  
+
                   <Box sx={{ display: "flex", justifyContent: "space-between" }}>
                     <Typography variant="body2" color="text.secondary">
                       Stops
@@ -499,7 +502,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
                       {trip.stops === 0 ? "Non-stop" : `${trip.stops} stop${trip.stops > 1 ? "s" : ""}`}
                     </Typography>
                   </Box>
-                  
+
                   <Box sx={{ display: "flex", justifyContent: "space-between" }}>
                     <Typography variant="body2" color="text.secondary">
                       Airline
@@ -512,14 +515,14 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
               </CardContent>
             </Card>
           </Grid>
-          
+
           <Grid item xs={12} md={6}>
             <Card variant="outlined">
               <CardContent>
                 <Typography variant="subtitle1" fontWeight={500} sx={{ mb: 2 }}>
                   Pricing Details
                 </Typography>
-                
+
                 <Stack spacing={2}>
                   <Box sx={{ display: "flex", justifyContent: "space-between" }}>
                     <Typography variant="body2" color="text.secondary">
@@ -529,7 +532,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
                       {selectedFlight.currencyCode} {selectedFlight.totalPrice}
                     </Typography>
                   </Box>
-                  
+
                   <Box sx={{ display: "flex", justifyContent: "space-between" }}>
                     <Typography variant="body2" color="text.secondary">
                       Taxes & Fees
@@ -538,9 +541,9 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
                       {selectedFlight.currencyCode} 0
                     </Typography>
                   </Box>
-                  
+
                   <Divider />
-                  
+
                   <Box sx={{ display: "flex", justifyContent: "space-between" }}>
                     <Typography variant="h6" fontWeight={600}>
                       Total Amount
@@ -557,11 +560,11 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
       </Paper>
 
       {/* Passenger Details */}
-      <Paper 
-        sx={{ 
-          p: 3, 
-          mb: 3, 
-          borderRadius: 1, 
+      <Paper
+        sx={{
+          p: 3,
+          mb: 3,
+          borderRadius: 1,
           border: "1px solid #e0e0e0"
         }}
       >
@@ -578,7 +581,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
                   <Typography variant="subtitle2" fontWeight={500} sx={{ mb: 1 }}>
                     Passenger {index + 1} {index === 0 && "(Primary Contact)"}
                   </Typography>
-                  
+
                   <Stack spacing={1}>
                     <Typography variant="body2">
                       {passenger.title} {passenger.firstName} {passenger.lastName}
@@ -600,11 +603,11 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
       </Paper>
 
       {/* Contact Information */}
-      <Paper 
-        sx={{ 
-          p: 3, 
-          mb: 3, 
-          borderRadius: 1, 
+      <Paper
+        sx={{
+          p: 3,
+          mb: 3,
+          borderRadius: 1,
           border: "1px solid #e0e0e0"
         }}
       >
@@ -627,7 +630,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
               </Box>
             </Stack>
           </Grid>
-          
+
           <Grid item xs={12} sm={6}>
             <Stack direction="row" spacing={2} alignItems="center">
               <PhoneIcon color="action" />
@@ -650,8 +653,8 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
           Important Information
         </Typography>
         <Typography variant="body2" component="div" sx={{ lineHeight: 1.8 }}>
-          • Please arrive at least 2-3 hours before departure<br/>
-          • Valid photo ID and passport required for check-in<br/>
+          • Please arrive at least 2-3 hours before departure<br />
+          • Valid photo ID and passport required for check-in<br />
           • By confirming, you agree to the airline's terms and conditions
         </Typography>
       </Alert>
@@ -666,7 +669,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
         >
           Back
         </Button>
-        
+
         <Button
           variant="contained"
           onClick={handleConfirmBooking}
