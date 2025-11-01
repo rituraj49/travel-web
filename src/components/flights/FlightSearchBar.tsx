@@ -15,7 +15,10 @@ import {
   setReturnDate, 
   setTo, 
   setToInput, 
-  setToSuggestions } from "../../redux/slices/flightSearchSlice";
+  setToSuggestions,
+  setSelectedOutboundFlight,
+  setSelectedReturnFlight,
+  setCurrentStep } from "../../redux/slices/flightSearchSlice";
 import { useNavigate } from "react-router-dom";
 import type { FlightSearchApiParams } from "../../types/flightTypes";
 import { createDebouncedFetcher } from "../../utils";
@@ -100,6 +103,10 @@ function FlightSearchBar() {
 
       dispatch(setLoading(true));
       dispatch(setError(null));
+      // Reset flight selection and step when starting a new search
+      dispatch(setSelectedOutboundFlight(null));
+      dispatch(setSelectedReturnFlight(null));
+      dispatch(setCurrentStep('outbound'));
 
       // Build API search parameters
       const searchParams: FlightSearchApiParams = {
