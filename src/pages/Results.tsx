@@ -10,6 +10,7 @@ import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoff';
 import FlightLandIcon from '@mui/icons-material/FlightLand';
 import SummarizeIcon from '@mui/icons-material/Summarize';
 import { useTranslation } from "react-i18next";
+import type { TBOFlight } from "../types/flightTypes";
 
 function Results() {
   const { t } = useTranslation();
@@ -33,12 +34,32 @@ function Results() {
       } else {
         // International flights: all flights in outboundFlights, differentiated by tripType
         const allFlights = flightsAvailable?.outboundFlights || [];
-        const outboundFlights = allFlights.filter(flight => 
-          flight.flightLegs.some(leg => leg.tripType === 'OUTBOUND')
-        );
-        const returnFlights = allFlights.filter(flight => 
-          flight.flightLegs.some(leg => leg.tripType === 'RETURN')
-        );
+        
+        // Split each flight into separate outbound and return flights based on tripType
+        const outboundFlights: TBOFlight[] = [];
+        const returnFlights: TBOFlight[] = [];
+        
+        allFlights.forEach((flight) => {
+          // Split legs by tripType
+          const outboundLegs = flight.flightLegs.filter(leg => leg.tripType === 'OUTBOUND');
+          const returnLegs = flight.flightLegs.filter(leg => leg.tripType === 'RETURN');
+          
+          // Create separate flight object for outbound if it has OUTBOUND legs
+          if (outboundLegs.length > 0) {
+            outboundFlights.push({
+              ...flight,
+              flightLegs: outboundLegs
+            });
+          }
+          
+          // Create separate flight object for return if it has RETURN legs
+          if (returnLegs.length > 0) {
+            returnFlights.push({
+              ...flight,
+              flightLegs: returnLegs
+            });
+          }
+        });
         
         dispatch(setOnwardFlights(outboundFlights));
         dispatch(setReturnFlights(returnFlights));

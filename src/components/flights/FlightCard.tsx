@@ -21,7 +21,7 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { params, selectedOutboundFlight, selectedReturnFlight, traceId } = useAppSelector((state) => state.flightSearch);
+  const { params, selectedOutboundFlight, traceId } = useAppSelector((state) => state.flightSearch);
 
   const handleSelectFlight = () => {
     if (flightType === 'outbound') {
@@ -173,7 +173,7 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
           {/* Departure */}
           <Box sx={{ textAlign: 'center', flex: 1 }}>
             <Typography variant="h6" sx={{ fontWeight: 600, fontSize: '1rem', mb: 0.15 }}>
-              {firstLeg.departureAirport}
+              {firstLeg.departureCityName ? `${firstLeg.departureCityName} (${firstLeg.departureAirport})` : firstLeg.departureAirport}
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
               {formatTime24(firstLeg.departureDateTime)}
@@ -205,7 +205,7 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
           {/* Arrival */}
           <Box sx={{ textAlign: 'center', flex: 1 }}>
             <Typography variant="h6" sx={{ fontWeight: 600, fontSize: '1rem', mb: 0.15 }}>
-              {lastLeg.arrivalAirport}
+              {lastLeg.arrivalCityName ? `${lastLeg.arrivalCityName} (${lastLeg.arrivalAirport})` : lastLeg.arrivalAirport}
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
               {formatTime24(lastLeg.arrivalDateTime)}
@@ -213,50 +213,38 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
           </Box>
         </Box>
 
-        {/* Flight Details */}
-        {/* <Box sx={{ mb: 1 }}>
-          {trip.legs.map((leg: any, index: number) => {
-            // const legCarrierCode = extractCarrierCode(leg.carrierCode || leg.carrierName || '');
-            // const legCarrierLogo = getAirlineLogo(legCarrierCode);
-            
-            return (
-              <Box key={index} sx={{ mb: 0.3, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.75 }}>
-                <Avatar
-                  src={legCarrierLogo}
-                  alt={leg.carrierName}
-                  sx={{ 
-                    width: 20, 
-                    height: 20,
-                    bgcolor: 'white',
-                    border: '1px solid #e0e0e0',
-                    '& img': {
-                      objectFit: 'contain',
-                      padding: '1px'
-                    }
-                  }}
-                  imgProps={{
-                    onError: (e: any) => {
-                      e.target.style.display = 'none';
-                    }
-                  }}
-                >
-                  <AirplanemodeActiveIcon sx={{ fontSize: 10, color: '#1976d2' }} />
-                </Avatar>
-                <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.8rem', flex: 1 }}>
-                  <strong>{leg.carrierName} {leg.flightNumber}</strong> • {leg.aircraft}
-                </Typography>
-                {leg.layoverAfter && (
-                  <Chip 
-                    label={`Layover: ${leg.layoverAfter}`} 
-                    size="small" 
-                    variant="outlined"
-                    sx={{ ml: 1, fontSize: '0.65rem', height: '18px' }}
-                  />
-                )}
-              </Box>
-            );
-          })}
-        </Box> */}
+        {/* Layover Information */}
+        {flightLegs.length > 1 && flightLegs.some((leg: any) => leg.layoverDuration) && (
+          <Box sx={{ mb: 1, mt: 1 }}>
+            {flightLegs.map((leg: any, index: number) => {
+              // Show layover information after each leg except the last one
+              if (leg.layoverDuration && index < flightLegs.length - 1) {
+                return (
+                  <Box 
+                    key={index}
+                    sx={{ 
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      justifyContent: 'center',
+                      gap: 1,
+                      py: 0.75,
+                      px: 1,
+                      mb: 0.5,
+                      bgcolor: '#f8f9fa',
+                      borderRadius: 1,
+                      border: '1px solid #e0e0e0'
+                    }}
+                  >
+                    <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.75rem' }}>
+                      <strong>{t('checkBooking.layover')}:</strong> {leg.layoverDuration} {t('checkBooking.at')} {leg.arrivalCityName ? `${leg.arrivalCityName} (${leg.arrivalAirport})` : leg.arrivalAirport}
+                    </Typography>
+                  </Box>
+                );
+              }
+              return null;
+            })}
+          </Box>
+        )}
 
         <Divider sx={{ mb: 1 }} />
 
@@ -264,19 +252,6 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           {/* Flight Info */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-              {flightLegs.map((leg: any, index: number) => (
-                leg.layoverDuration && (
-                  <Chip 
-                    key={index}
-                    label={`${t('checkBooking.layover')}: ${leg.layoverDuration}`} 
-                    size="small" 
-                    variant="outlined"
-                    sx={{ ml: 0.5, fontSize: '0.65rem', height: '18px' }}
-                  />
-                )
-              ))}
-            </Box>
             
             <Chip 
               label={stops === 0 ? t('flightCard.nonStop') : `${stops} ${stops === 1 ? t('flightCard.stop') : t('flightCard.stops')}`}

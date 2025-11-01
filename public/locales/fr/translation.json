@@ -157,6 +157,7 @@
         "dateOfBirth": "Date de Naissance",
         "phone": "Téléphone",
         "layover": "Escale",
+        "at": "à",
         "terminal": "Terminal",
         "enterOrderId": "Veuillez entrer un ID de commande",
         "fetchError": "Échec de la récupération de la réservation. Vérifiez l'ID de commande."
