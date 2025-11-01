@@ -36,7 +36,7 @@ interface BookingConfirmationProps {
 const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: BookingConfirmationProps) => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { selectedFlight, passengers, contact, passengersCount } = useAppSelector((state) => state.booking);
+  const { selectedFlight, passengers, contact, passengersCount, fareQuote } = useAppSelector((state) => state.booking);
 
   const [bookingResponse, setBookingResponse] = useState<BookingResponse | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -89,15 +89,24 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
         },
       }));
 
-      const flightOrderParams: FlightOrderRequest = {
-        data: {
-          type: "flight-order",
-          flightOffers: [selectedFlight.pricingAdditionalInfo],
-          travelers,
-        },
-      };
+      // const flightOrderParams: FlightOrderRequest = {
+      //   data: {
+      //     type: "flight-order",
+      //     flightOffers: [selectedFlight.pricingAdditionalInfo],
+      //     travelers,
+      //   },
+      // };
 
-      console.log("flightOrderParams: ", JSON.stringify(flightOrderParams, null, 2));
+      const flightOrderParams = {
+        traceId: fareQuote?.[0]?.outboundFareQuote?.traceId || "",
+        resultIndexOutbound: fareQuote?.[0]?.outboundFareQuote?.flightsAvailable?.flight?.[0]?.resultIndex || "",
+        resultIndexInbound: fareQuote?.[0]?.inboundFareQuote?.flightsAvailable?.flight?.[0]?.resultIndex || "",
+        travelers: [
+          ...travelers
+        ]
+      }
+
+      console.log("flightOrderParams: ", flightOrderParams);
       // Make the booking API call
       const response = await dispatch(bookFlight(flightOrderParams)).unwrap();
       console.log("Booking response: ", response);

@@ -143,7 +143,11 @@ function FlightSearchBar() {
             <RadioGroup
               row
               value={tripType}
-              onChange={(e) => setTripType(e.target.value)}
+              onChange={(e) => {
+                if(e.target.value === "oneway") dispatch(setReturnDate(null));
+                setTripType(e.target.value)
+              }
+            }
               sx={{ gap: 2 }}
             >
               <FormControlLabel 
@@ -222,7 +226,10 @@ function FlightSearchBar() {
                 startDate={params.departureDate}
                 setStartDate={(e) => dispatch(setDepartureDate(e))}
                 endDate={params.returnDate}
-                setEndDate={(e) => dispatch(setReturnDate(e))}
+                setEndDate={(e) => {
+                  setTripType("roundtrip");
+                  return dispatch(setReturnDate(e));
+                }}
               />
             </Box>
 

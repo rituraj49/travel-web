@@ -90,7 +90,8 @@ const Booking: React.FC = () => {
             case 0:
                 return <PassengerForm onNext={handleNext} />;
             case 1:
-                return <PaymentForm onNext={handleNext} onBack={handleBack} />;
+                return <BookingConfirmation onBack={handleBack} />;  
+            // return <PaymentForm onNext={handleNext} onBack={handleBack} />;
             case 2:
                 return <SeatSelection onNext={handleNext} onBack={handleBack} />;
             case 3:
