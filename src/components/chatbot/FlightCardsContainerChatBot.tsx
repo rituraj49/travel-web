@@ -86,14 +86,25 @@ const FlightCardsContainerChatBot: React.FC<FlightCardsContainerProps> = ({
   onBookFlight,
   onSeeMore
 }) => {
+  // Sort flights by price (lowest first) and take only first 3
+  const sortedAndLimitedFlights = React.useMemo(() => {
+    return flights
+      .sort((a, b) => {
+        const priceA = parseFloat(a.publishedFare) || 0;
+        const priceB = parseFloat(b.publishedFare) || 0;
+        return priceA - priceB;
+      })
+      .slice(0, 3);
+  }, [flights]);
+
   return (
     <Box sx={{ width: "100%" }}>
       <Typography variant="body1" sx={{ mb: 1 }}>
-        Here are the available flights:
+        Here are the top 3 flights sorted by price:
       </Typography>
-      {flights.length > 0 ? (
+      {sortedAndLimitedFlights.length > 0 ? (
         <>
-          {flights.map((flight, flightIdx) => (
+          {sortedAndLimitedFlights.map((flight, flightIdx) => (
             <FlightCardChatBot
               key={flightIdx}
               flight={flight}
@@ -117,7 +128,7 @@ const FlightCardsContainerChatBot: React.FC<FlightCardsContainerProps> = ({
               onSeeMore(flightParams);
             }}
           >
-            See More
+            See More Flights
           </Typography>
         </>
       ) : (
