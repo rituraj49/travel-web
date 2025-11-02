@@ -1,24 +1,66 @@
 import React from 'react';
 import { Paper, Box, Typography, Button } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import type { TBOFlight } from '../../types/flightTypes';
 
+// Define TBOFlight interface here if not imported
 interface FlightLeg {
-  operatingCarrierCode: string;
+  legNo: number;
+  tripType: string;
+  seatsAvailable: number;
+  baggage: string;
+  cabinBaggage: string;
+  cabinClass: string;
+  carrierCode: string;
+  carrierName: string;
+  operatingCarrier: string;
+  flightNumber: string;
+  aircraftCode: string;
+  departureAirport: string;
+  departureAirportName: string;
+  departureTerminal: string;
+  departureCityName: string;
+  departureCountryName: string;
   departureDateTime: string;
+  arrivalAirport: string;
+  arrivalAirportName: string;
+  arrivalTerminal: string;
+  arrivalCityName: string;
+  arrivalCountryName: string;
   arrivalDateTime: string;
-  flightNumber?: string;
-  departureAirport?: string;
-  arrivalAirport?: string;
-  duration?: string;
+  duration: string;
+  layoverDuration: string | null;
+  fareBasisCode: string;
+  flightStatus: string;
+  airlinePnr: string | null;
 }
 
-interface FlightTrip {
-  from: string;
-  to: string;
-  legs: FlightLeg[];
-  stops: number;
-  totalFlightDuration?: string;
+interface TBOFlight {
+  resultIndex: string;
+  refundable: boolean;
+  passportRequired: boolean;
+  currency: string;
+  lastTicketDate: string | null;
+  totalBaseFareAmount: string;
+  totalTaxAmount: string;
+  taxBreakup: Array<{ key: string; value: string }>;
+  yqTax: string;
+  pgCharge: string;
+  otherCharges: string;
+  chargesBreakup: Array<{ key: string; value: string }>;
+  publishedFare: string;
+  serviceFee: string;
+  travelerDetails: Array<{
+    travelerType: string;
+    travelersCount: number;
+    baseFare: string;
+    tax: string;
+    taxBreakup: Array<{ key: string; value: string }>;
+    yqTax: string;
+    pgCharge: string;
+  }>;
+  flightLegs: FlightLeg[];
+  totalLayover: string;
+  lcc: boolean;
 }
 
 interface FlightParams {
