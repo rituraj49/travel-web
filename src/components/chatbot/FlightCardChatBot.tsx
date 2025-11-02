@@ -1,24 +1,66 @@
 import React from 'react';
 import { Paper, Box, Typography, Button } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import type { TBOFlight } from '../../types/flightTypes';
 
+// Define TBOFlight interface here if not imported
 interface FlightLeg {
-  operatingCarrierCode: string;
+  legNo: number;
+  tripType: string;
+  seatsAvailable: number;
+  baggage: string;
+  cabinBaggage: string;
+  cabinClass: string;
+  carrierCode: string;
+  carrierName: string;
+  operatingCarrier: string;
+  flightNumber: string;
+  aircraftCode: string;
+  departureAirport: string;
+  departureAirportName: string;
+  departureTerminal: string;
+  departureCityName: string;
+  departureCountryName: string;
   departureDateTime: string;
+  arrivalAirport: string;
+  arrivalAirportName: string;
+  arrivalTerminal: string;
+  arrivalCityName: string;
+  arrivalCountryName: string;
   arrivalDateTime: string;
-  flightNumber?: string;
-  departureAirport?: string;
-  arrivalAirport?: string;
-  duration?: string;
+  duration: string;
+  layoverDuration: string | null;
+  fareBasisCode: string;
+  flightStatus: string;
+  airlinePnr: string | null;
 }
 
-interface FlightTrip {
-  from: string;
-  to: string;
-  legs: FlightLeg[];
-  stops: number;
-  totalFlightDuration?: string;
+interface TBOFlight {
+  resultIndex: string;
+  refundable: boolean;
+  passportRequired: boolean;
+  currency: string;
+  lastTicketDate: string | null;
+  totalBaseFareAmount: string;
+  totalTaxAmount: string;
+  taxBreakup: Array<{ key: string; value: string }>;
+  yqTax: string;
+  pgCharge: string;
+  otherCharges: string;
+  chargesBreakup: Array<{ key: string; value: string }>;
+  publishedFare: string;
+  serviceFee: string;
+  travelerDetails: Array<{
+    travelerType: string;
+    travelersCount: number;
+    baseFare: string;
+    tax: string;
+    taxBreakup: Array<{ key: string; value: string }>;
+    yqTax: string;
+    pgCharge: string;
+  }>;
+  flightLegs: FlightLeg[];
+  totalLayover: string;
+  lcc: boolean;
 }
 
 interface FlightParams {
@@ -81,6 +123,16 @@ const calculateFlightDuration = (flight: TBOFlight): number => {
   return Math.floor((new Date(last.arrivalDateTime).getTime() - new Date(first.departureDateTime).getTime()) / 60000);
 };
 
+const formatDate = (dateString: string) => {
+  const date = new Date(dateString);
+  return date.toLocaleDateString('en-US', { 
+    weekday: 'short', 
+    month: 'short', 
+    day: 'numeric',
+    year: 'numeric'
+  });
+};
+
 const FlightCardChatBot: React.FC<FlightCardProps> = ({ flight, flightParams, index, onBookFlight }) => {
   const { t } = useTranslation();
   
@@ -134,6 +186,24 @@ const FlightCardChatBot: React.FC<FlightCardProps> = ({ flight, flightParams, in
           </Typography>
         </Box>
       </Box>
+      
+      {/* Date Display */}
+      <Box sx={{ mt: 1.5, mb: 1 }}>
+        <Typography 
+          variant="body1" 
+          fontWeight={600}
+          sx={{ 
+            color: 'primary.main',
+            textAlign: 'center',
+            bgcolor: 'primary.50',
+            py: 0.5,
+            borderRadius: 1
+          }}
+        >
+          {formatDate(firstLeg.departureDateTime)}
+        </Typography>
+      </Box>
+      
       <Box sx={{ mt: 1, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <Typography variant="body2">
           {new Date(firstLeg.departureDateTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} -{" "}
@@ -143,6 +213,7 @@ const FlightCardChatBot: React.FC<FlightCardProps> = ({ flight, flightParams, in
           {firstLeg.departureAirport} → {lastLeg.arrivalAirport}
         </Typography>
       </Box>
+      
       {/* Layover Information */}
       {flight.flightLegs.length > 1 && flight.flightLegs.some((leg: any) => leg.layoverDuration) && (
         <Box sx={{ mt: 1.5 }}>
