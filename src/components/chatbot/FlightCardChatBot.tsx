@@ -123,6 +123,16 @@ const calculateFlightDuration = (flight: TBOFlight): number => {
   return Math.floor((new Date(last.arrivalDateTime).getTime() - new Date(first.departureDateTime).getTime()) / 60000);
 };
 
+const formatDate = (dateString: string) => {
+  const date = new Date(dateString);
+  return date.toLocaleDateString('en-US', { 
+    weekday: 'short', 
+    month: 'short', 
+    day: 'numeric',
+    year: 'numeric'
+  });
+};
+
 const FlightCardChatBot: React.FC<FlightCardProps> = ({ flight, flightParams, index, onBookFlight }) => {
   const { t } = useTranslation();
   
@@ -176,6 +186,24 @@ const FlightCardChatBot: React.FC<FlightCardProps> = ({ flight, flightParams, in
           </Typography>
         </Box>
       </Box>
+      
+      {/* Date Display */}
+      <Box sx={{ mt: 1.5, mb: 1 }}>
+        <Typography 
+          variant="body1" 
+          fontWeight={600}
+          sx={{ 
+            color: 'primary.main',
+            textAlign: 'center',
+            bgcolor: 'primary.50',
+            py: 0.5,
+            borderRadius: 1
+          }}
+        >
+          {formatDate(firstLeg.departureDateTime)}
+        </Typography>
+      </Box>
+      
       <Box sx={{ mt: 1, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <Typography variant="body2">
           {new Date(firstLeg.departureDateTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} -{" "}
@@ -185,6 +213,7 @@ const FlightCardChatBot: React.FC<FlightCardProps> = ({ flight, flightParams, in
           {firstLeg.departureAirport} → {lastLeg.arrivalAirport}
         </Typography>
       </Box>
+      
       {/* Layover Information */}
       {flight.flightLegs.length > 1 && flight.flightLegs.some((leg: any) => leg.layoverDuration) && (
         <Box sx={{ mt: 1.5 }}>
