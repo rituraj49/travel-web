@@ -9,9 +9,10 @@ interface DateRangePickerProps {
     setStartDate: (x: any) => {};
     endDate: Date | null;
     setEndDate: (x: any) => {};
+    fontSize?: string;
 }
 export default function DateRangePicker(
-    {startDate, setStartDate, endDate, setEndDate}: DateRangePickerProps
+    {startDate, setStartDate, endDate, setEndDate, fontSize}: DateRangePickerProps
 ) {
     const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
     const [hoverDate, setHoverDate] = React.useState<Date | null>(null);
@@ -87,6 +88,11 @@ export default function DateRangePicker(
             <TextField 
                 onClick={handleClick}
                 value={formatRange()}
+                sx={fontSize ? {
+                    '& .MuiInputBase-input': {
+                        fontSize: fontSize,
+                    }
+                } : undefined}
             />
             <Popover
                 open={open}

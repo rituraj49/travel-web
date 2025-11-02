@@ -16,7 +16,6 @@ import {
   useTheme,
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
-import FlightTakeoffIcon from "@mui/icons-material/FlightTakeoff";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useKeycloak } from "@react-keycloak/web";
@@ -63,10 +62,8 @@ const Navbar: React.FC = () => {
 
   const MobileDrawer = () => (
     <Box sx={{ width: 280, height: '100%' }}>
-      <Box sx={{ p: 3, borderBottom: `1px solid ${theme.palette.divider}` }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, color: theme.palette.primary.main, textAlign: 'center' }}>
-          BookFlight
-        </Typography>
+      <Box sx={{ p: 3, borderBottom: `1px solid ${theme.palette.divider}`, display: 'flex', justifyContent: 'center' }}>
+        <Logo onClick={() => { navigate("/"); setMobileOpen(false); }} />
       </Box>
 
       <List sx={{ py: 2 }}>
