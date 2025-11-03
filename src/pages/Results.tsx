@@ -15,7 +15,8 @@ import type { TBOFlight } from "../types/flightTypes";
 function Results() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-  const { onwardFlights, returnFlights, currentStep, selectedOutboundFlight, selectedReturnFlight } = useAppSelector((state) => state.flightSearch);
+  const { params, onwardFlights, returnFlights, currentStep, selectedOutboundFlight, selectedReturnFlight } = useAppSelector((state) => state.flightSearch);
+  const isOneWay = !params.returnDate;
   const [filteredFlights, setFilteredFlights] = useState<any[]>([]);
 
   if(!onwardFlights || onwardFlights.length === 0) {
@@ -80,8 +81,8 @@ function Results() {
   }, []);
 
   const handleStepChange = (newStep: 'outbound' | 'return' | 'summary') => {
-    // Only allow return step if return flights are available
-    if (newStep === 'return' && (!returnFlights || returnFlights.length === 0)) {
+    // Prevent return step for one-way trips
+    if (newStep === 'return' && (isOneWay || !returnFlights || returnFlights.length === 0)) {
       return;
     }
     dispatch(setCurrentStep(newStep));
@@ -168,25 +169,29 @@ function Results() {
                     }
                   }}
                 />
-                <NavigateNextIcon sx={{ color: 'text.secondary', fontSize: 20 }} />
-                <Chip
-                  icon={<FlightLandIcon />}
-                  label={t("results.return")}
-                  onClick={() => handleStepChange("return")}
-                  color={currentStep === 'return' ? 'primary' : 'default'}
-                  variant={currentStep === 'return' ? 'filled' : 'outlined'}
-                  disabled={!selectedOutboundFlight || !returnFlights || returnFlights.length === 0}
-                  sx={{
-                    cursor: (selectedOutboundFlight && returnFlights && returnFlights.length > 0) ? 'pointer' : 'not-allowed',
-                    fontWeight: currentStep === 'return' ? 600 : 400,
-                    px: 1,
-                    transition: 'all 0.2s ease-in-out',
-                    '&:hover': {
-                      transform: (selectedOutboundFlight && returnFlights && returnFlights.length > 0) ? 'translateY(-2px)' : 'none',
-                      boxShadow: currentStep === 'return' ? 3 : 1
-                    }
-                  }}
-                />
+                {!isOneWay && (
+                  <>
+                    <NavigateNextIcon sx={{ color: 'text.secondary', fontSize: 20 }} />
+                    <Chip
+                      icon={<FlightLandIcon />}
+                      label={t("results.return")}
+                      onClick={() => handleStepChange("return")}
+                      color={currentStep === 'return' ? 'primary' : 'default'}
+                      variant={currentStep === 'return' ? 'filled' : 'outlined'}
+                      disabled={!selectedOutboundFlight || !returnFlights || returnFlights.length === 0}
+                      sx={{
+                        cursor: (selectedOutboundFlight && returnFlights && returnFlights.length > 0) ? 'pointer' : 'not-allowed',
+                        fontWeight: currentStep === 'return' ? 600 : 400,
+                        px: 1,
+                        transition: 'all 0.2s ease-in-out',
+                        '&:hover': {
+                          transform: (selectedOutboundFlight && returnFlights && returnFlights.length > 0) ? 'translateY(-2px)' : 'none',
+                          boxShadow: currentStep === 'return' ? 3 : 1
+                        }
+                      }}
+                    />
+                  </>
+                )}
                 <NavigateNextIcon sx={{ color: 'text.secondary', fontSize: 20 }} />
                 <Chip
                   icon={<SummarizeIcon />}
@@ -194,14 +199,14 @@ function Results() {
                   onClick={() => handleStepChange("summary")}
                   color={currentStep === 'summary' ? 'primary' : 'default'}
                   variant={currentStep === 'summary' ? 'filled' : 'outlined'}
-                  disabled={!selectedOutboundFlight || !selectedReturnFlight}
+                  disabled={!selectedOutboundFlight || (!isOneWay && !selectedReturnFlight)}
                   sx={{
-                    cursor: (selectedOutboundFlight && selectedReturnFlight) ? 'pointer' : 'not-allowed',
+                    cursor: (selectedOutboundFlight && (isOneWay || selectedReturnFlight)) ? 'pointer' : 'not-allowed',
                     fontWeight: currentStep === 'summary' ? 600 : 400,
                     px: 1,
                     transition: 'all 0.2s ease-in-out',
                     '&:hover': {
-                      transform: (selectedOutboundFlight && selectedReturnFlight) ? 'translateY(-2px)' : 'none',
+                      transform: (selectedOutboundFlight && (isOneWay || selectedReturnFlight)) ? 'translateY(-2px)' : 'none',
                       boxShadow: currentStep === 'summary' ? 3 : 1
                     }
                   }}

@@ -26,8 +26,14 @@
         "traveler_one": "{{count}} Voyageur",
         "traveler_other": "{{count}} Voyageurs",
         "class": "Classe",
+        "travelersAndClass": "Voyageurs, Classe",
         "searchButton": "Rechercher des Vols",
-        "searching": "Recherche..."
+        "searching": "Recherche...",
+        "trip": "Voyage",
+        "fromPlaceholder": "De",
+        "toPlaceholder": "Vers",
+        "selectDate": "Sélectionner la date",
+        "addAnotherTrip": "Ajouter Un Autre Voyage"
     },
     "results": {
         "header": "Résultats des Vols",

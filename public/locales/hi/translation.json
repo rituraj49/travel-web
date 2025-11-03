@@ -26,8 +26,14 @@
         "traveler_one": "{{count}} यात्री",
         "traveler_other": "{{count}} यात्री",
         "class": "क्लास",
+        "travelersAndClass": "यात्री, केबिन क्लास",
         "searchButton": "उड़ानें खोजें",
-        "searching": "खोज रहे हैं..."
+        "searching": "खोज रहे हैं...",
+        "trip": "यात्रा",
+        "fromPlaceholder": "से",
+        "toPlaceholder": "तक",
+        "selectDate": "तारीख चुनें",
+        "addAnotherTrip": "एक और यात्रा जोड़ें"
     },
     "results": {
         "header": "उड़ान परिणाम",
