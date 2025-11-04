@@ -4,6 +4,8 @@ import { Box, Typography, Paper, Button, CircularProgress } from "@mui/material"
 import FlightCardsContainerChatBot from "./FlightCardsContainerChatBot";
 import ActivityCardChatBot from "./ActivityCardChatBot";
 import ActivityMap from "../activities/ActivityMap";
+import { useAppDispatch } from "../../redux/store/hooks";
+import { setAdults, setChildren, setCurrentStep, setDepartureDate, setFrom, setInfants, setOnwardFlights, setReturnDate, setReturnFlights, setTo } from "../../redux/slices/flightSearchSlice";
 
 // Types
 interface FlightParams {
@@ -197,6 +199,7 @@ const ChatBot: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -230,7 +233,7 @@ const ChatBot: React.FC = () => {
       console.log("Flight API URL:", url);
 
       const response = await fetch(url);
-      
+
       if (!response.ok) {
         throw new Error(`Flight API failed with status: ${response.status}`);
       }
@@ -246,7 +249,7 @@ const ChatBot: React.FC = () => {
     } catch (error) {
       console.error("Flight API failed:", error);
       console.warn("Using mock flight data as fallback");
-      
+
       // Return mock data as fallback that matches TBOFlight structure
       return [
         {
@@ -454,16 +457,72 @@ const ChatBot: React.FC = () => {
       return;
     }
 
-    const navigationState = {
-      from: flightParams.origin.toUpperCase(),
-      to: flightParams.destination.toUpperCase(),
-      departDate: flightParams.date,
-      returnDate: flightParams.returnDate || undefined,
+    // Clear any existing flight data first
+    localStorage.removeItem('flights');
+
+    // Format dates properly for Redux store and API
+    const formatDateForRedux = (dateString: string): Date => {
+      // If date is already in yyyy-MM-dd format, create date object directly
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
+        return new Date(dateString);
+      }
+      // If date includes time, parse it properly
+      return new Date(dateString);
+    };
+
+    const formatDateForAPI = (dateString: string): string => {
+      // Ensure date is in yyyy-MM-dd format for API
+      const date = new Date(dateString);
+      return date.toISOString().split('T')[0];
+    };
+
+    // Get properly formatted dates
+    const departureDateForRedux = formatDateForRedux(flightParams.date);
+    const departureDateForAPI = formatDateForAPI(flightParams.date);
+
+    let returnDateForRedux: Date | null = null;
+    let returnDateForAPI: string | undefined = undefined;
+
+    if (flightParams.returnDate) {
+      returnDateForRedux = formatDateForRedux(flightParams.returnDate);
+      returnDateForAPI = formatDateForAPI(flightParams.returnDate);
+    }
+
+    // Update Redux store with the flight parameters from chatbot
+    dispatch(setFrom(flightParams.origin.toUpperCase()));
+    dispatch(setTo(flightParams.destination.toUpperCase()));
+    dispatch(setDepartureDate(departureDateForRedux));
+
+    if (returnDateForRedux) {
+      dispatch(setReturnDate(returnDateForRedux));
+    }
+
+    dispatch(setAdults(flightParams.adults || 1));
+    dispatch(setChildren(flightParams.children || 0));
+    dispatch(setInfants(flightParams.infants || 0));
+    dispatch(setCurrentStep('outbound'));
+
+    // Store flight params in localStorage for the results page to use
+    const searchParams = {
+      origin: flightParams.origin.toUpperCase(),
+      destination: flightParams.destination.toUpperCase(),
+      departureDate: departureDateForAPI, // Use formatted date for API
+      returnDate: returnDateForAPI,
       adults: flightParams.adults || 1,
       children: flightParams.children || 0,
-      tripType: flightParams.returnDate ? "roundtrip" : "oneway",
+      infants: flightParams.infants || 0
     };
-    navigate("/results", { state: navigationState });
+
+    localStorage.setItem('chatbotFlightSearch', JSON.stringify(searchParams));
+
+    // Force clear any existing flights in Redux store
+    dispatch(setOnwardFlights([]));
+    dispatch(setReturnFlights([]));
+
+    console.log('Navigating to results with params:', searchParams);
+
+    // Navigate to results page
+    navigate("/results");
   };
 
   const handleBookFlight = (flight: TBOFlight, flightParams: FlightParams) => {
@@ -571,9 +630,9 @@ const ChatBot: React.FC = () => {
               flexDirection: "column",
             }}
           >
-            <Button 
+            <Button
               onClick={() => handleSend("show me activities near me")}
-              variant="outlined" 
+              variant="outlined"
               size="small"
               sx={{ mb: 1, alignSelf: 'flex-start' }}
             >
