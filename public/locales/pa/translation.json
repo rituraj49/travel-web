@@ -26,8 +26,14 @@
         "traveler_one": "{{count}} ਯਾਤਰੀ",
         "traveler_other": "{{count}} ਯਾਤਰੀ",
         "class": "ਕਲਾਸ",
+        "travelersAndClass": "ਯਾਤਰੀ, ਕੈਬਿਨ ਕਲਾਸ",
         "searchButton": "ਉਡਾਣਾਂ ਖੋਜੋ",
-        "searching": "ਖੋਜ ਰਹੇ ਹਾਂ..."
+        "searching": "ਖੋਜ ਰਹੇ ਹਾਂ...",
+        "trip": "ਯਾਤਰਾ",
+        "fromPlaceholder": "ਤੋਂ",
+        "toPlaceholder": "ਤੱਕ",
+        "selectDate": "ਤਾਰੀਖ ਚੁਣੋ",
+        "addAnotherTrip": "ਇੱਕ ਹੋਰ ਯਾਤਰਾ ਸ਼ਾਮਲ ਕਰੋ"
     },
     "results": {
         "header": "ਉਡਾਣ ਦੇ ਨਤੀਜੇ",

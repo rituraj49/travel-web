@@ -1,11 +1,11 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Box, Typography, Paper, Button, CircularProgress } from "@mui/material";
+import Lottie from "lottie-react";
 import FlightCardsContainerChatBot from "./FlightCardsContainerChatBot";
 import ActivityCardChatBot from "./ActivityCardChatBot";
 import ActivityMap from "../activities/ActivityMap";
-import { useAppDispatch } from "../../redux/store/hooks";
-import { setAdults, setChildren, setCurrentStep, setDepartureDate, setFrom, setInfants, setOnwardFlights, setReturnDate, setReturnFlights, setTo } from "../../redux/slices/flightSearchSlice";
+import robotAnimation from "../../../public/assets/skyhub/RobotBotAnimation.json";
 
 // Types
 interface FlightParams {
@@ -561,19 +561,25 @@ const ChatBot: React.FC = () => {
             position: "fixed",
             bottom: "20px",
             right: "20px",
-            width: "60px",
-            height: "60px",
+            width: "80px",
+            height: "80px",
             borderRadius: "50%",
-            background: "#3b73df",
-            color: "white",
+            background: "#EF7722",
             border: "none",
             boxShadow: "0 4px 10px rgba(0,0,0,0.2)",
             cursor: "pointer",
-            fontSize: "24px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "10px",
             zIndex: 1000,
           }}
         >
-          💬
+          <Lottie 
+            animationData={robotAnimation} 
+            loop={true}
+            style={{ width: "100%", height: "100%" }}
+          />
         </button>
       )}
 
