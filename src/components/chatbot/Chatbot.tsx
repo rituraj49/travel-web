@@ -6,6 +6,8 @@ import FlightCardsContainerChatBot from "./FlightCardsContainerChatBot";
 import ActivityCardChatBot from "./ActivityCardChatBot";
 import ActivityMap from "../activities/ActivityMap";
 import robotAnimation from "../../../public/assets/skyhub/RobotBotAnimation.json";
+import { setFrom, setTo, setDepartureDate, setReturnDate, setAdults, setChildren, setInfants, setCurrentStep, setOnwardFlights, setReturnFlights } from "../../redux/slices/flightSearchSlice";
+import { useAppDispatch } from "../../redux/store/hooks";
 
 // Types
 interface FlightParams {
@@ -462,18 +464,33 @@ const ChatBot: React.FC = () => {
 
     // Format dates properly for Redux store and API
     const formatDateForRedux = (dateString: string): Date => {
-      // If date is already in yyyy-MM-dd format, create date object directly
+      // Handle various date formats
+      let date: Date;
+
       if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
-        return new Date(dateString);
+        // Already in yyyy-MM-dd format
+        date = new Date(dateString + 'T00:00:00');
+      } else if (dateString.includes('T')) {
+        // Contains time component
+        date = new Date(dateString);
+      } else {
+        // Try to parse as ISO or create new date
+        date = new Date(dateString);
       }
-      // If date includes time, parse it properly
-      return new Date(dateString);
+
+      // Validate the date
+      if (isNaN(date.getTime())) {
+        console.warn('Invalid date detected, using current date as fallback:', dateString);
+        return new Date();
+      }
+
+      return date;
     };
 
     const formatDateForAPI = (dateString: string): string => {
-      // Ensure date is in yyyy-MM-dd format for API
-      const date = new Date(dateString);
-      return date.toISOString().split('T')[0];
+      // Ensure date is in yyyy-MM-dd format for API (NOT yyyy-MM-ddTHH:mm:ss)
+      const date = formatDateForRedux(dateString);
+      return date.toISOString().split('T')[0]; // This returns yyyy-MM-dd
     };
 
     // Get properly formatted dates
@@ -503,15 +520,18 @@ const ChatBot: React.FC = () => {
     dispatch(setCurrentStep('outbound'));
 
     // Store flight params in localStorage for the results page to use
-    const searchParams = {
+    const searchParams: any = {
       origin: flightParams.origin.toUpperCase(),
       destination: flightParams.destination.toUpperCase(),
       departureDate: departureDateForAPI, // Use formatted date for API
-      returnDate: returnDateForAPI,
       adults: flightParams.adults || 1,
       children: flightParams.children || 0,
       infants: flightParams.infants || 0
     };
+
+    if (returnDateForAPI && returnDateForAPI.trim() !== '') {
+      searchParams.returnDate = returnDateForAPI;
+    }
 
     localStorage.setItem('chatbotFlightSearch', JSON.stringify(searchParams));
 
@@ -520,6 +540,8 @@ const ChatBot: React.FC = () => {
     dispatch(setReturnFlights([]));
 
     console.log('Navigating to results with params:', searchParams);
+
+    setChatOpen(false);
 
     // Navigate to results page
     navigate("/results");
@@ -575,8 +597,8 @@ const ChatBot: React.FC = () => {
             zIndex: 1000,
           }}
         >
-          <Lottie 
-            animationData={robotAnimation} 
+          <Lottie
+            animationData={robotAnimation}
             loop={true}
             style={{ width: "100%", height: "100%" }}
           />
