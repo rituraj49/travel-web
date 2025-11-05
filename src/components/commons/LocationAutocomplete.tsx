@@ -14,6 +14,7 @@ interface LocationAutocompleteProps {
     inputLabel: string;
     placeholder?: string;
     size?: "small" | "medium";
+    fontSize?: string;
 }
 
 function LocationAutocomplete({
@@ -26,6 +27,7 @@ function LocationAutocomplete({
     inputLabel,
     placeholder,
     size = "medium",
+    fontSize,
 }: LocationAutocompleteProps) {
     const [isOpen, setIsOpen] = useState(false);
     
@@ -150,6 +152,9 @@ function LocationAutocomplete({
                             minWidth: 'auto',
                             // transform: isOpen ? 'scale(1.02)' : 'scale(1)',
                             // backgroundColor: 'white',
+                            '& .MuiInputBase-input': {
+                                fontSize: fontSize || undefined,
+                            }
                         }
                     }}
                     slotProps={{

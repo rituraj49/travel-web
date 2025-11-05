@@ -1,12 +1,15 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Box, Typography, Paper, Button, CircularProgress } from "@mui/material";
-// import { AirplanemodeActive as AirplaneIcon } from "@mui/icons-material";
+import Lottie from "lottie-react";
 import FlightCardsContainerChatBot from "./FlightCardsContainerChatBot";
 import ActivityCardChatBot from "./ActivityCardChatBot";
-// import ActivitiesMap from "./ActivitiesMap";
 import ActivityMap from "../activities/ActivityMap";
+import robotAnimation from "../../../public/assets/skyhub/RobotBotAnimation.json";
+import { setFrom, setTo, setDepartureDate, setReturnDate, setAdults, setChildren, setInfants, setCurrentStep, setOnwardFlights, setReturnFlights } from "../../redux/slices/flightSearchSlice";
+import { useAppDispatch } from "../../redux/store/hooks";
 
+// Types
 interface FlightParams {
   origin: string;
   destination: string;
@@ -14,28 +17,76 @@ interface FlightParams {
   adults: number;
   returnDate?: string;
   children?: number;
+  infants?: number;
 }
 
-interface Flight {
-  totalPrice: string;
-  basePrice?: string;
-  currencyCode?: string;
-  seatsAvailable?: number;
-  trips: {
-    from: string;
-    to: string;
-    legs: {
-      operatingCarrierCode: string;
-      departureDateTime: string;
-      arrivalDateTime: string;
-      flightNumber?: string;
-      departureAirport?: string;
-      arrivalAirport?: string;
-      duration?: string;
-    }[];
-    stops: number;
-    totalFlightDuration?: string;
-  }[];
+interface FlightLeg {
+  legNo: number;
+  tripType: string;
+  seatsAvailable: number;
+  baggage: string;
+  cabinBaggage: string;
+  cabinClass: string;
+  carrierCode: string;
+  carrierName: string;
+  operatingCarrier: string;
+  flightNumber: string;
+  aircraftCode: string;
+  departureAirport: string;
+  departureAirportName: string;
+  departureTerminal: string;
+  departureCityName: string;
+  departureCountryName: string;
+  departureDateTime: string;
+  arrivalAirport: string;
+  arrivalAirportName: string;
+  arrivalTerminal: string;
+  arrivalCityName: string;
+  arrivalCountryName: string;
+  arrivalDateTime: string;
+  duration: string;
+  layoverDuration: string | null;
+  fareBasisCode: string;
+  flightStatus: string;
+  airlinePnr: string | null;
+}
+
+interface TBOFlight {
+  resultIndex: string;
+  refundable: boolean;
+  passportRequired: boolean;
+  currency: string;
+  lastTicketDate: string | null;
+  totalBaseFareAmount: string;
+  totalTaxAmount: string;
+  taxBreakup: Array<{ key: string; value: string }>;
+  yqTax: string;
+  pgCharge: string;
+  otherCharges: string;
+  chargesBreakup: Array<{ key: string; value: string }>;
+  publishedFare: string;
+  serviceFee: string;
+  travelerDetails: Array<{
+    travelerType: string;
+    travelersCount: number;
+    baseFare: string;
+    tax: string;
+    taxBreakup: Array<{ key: string; value: string }>;
+    yqTax: string;
+    pgCharge: string;
+  }>;
+  flightLegs: FlightLeg[];
+  totalLayover: string;
+  lcc: boolean;
+}
+
+interface FlightAPIResponse {
+  traceId: string;
+  from: string;
+  to: string;
+  flightsAvailable: {
+    outboundFlights: TBOFlight[];
+  };
 }
 
 interface ActivityParams {
@@ -57,18 +108,14 @@ interface Message {
   role: "user" | "assistant";
   text: string;
   flightParams?: FlightParams;
-  flights?: Flight[];
+  flights?: TBOFlight[];
   activityParams?: { coords: { latitude: number; longitude: number } };
   activities?: Activity[];
 }
 
-const parseBoldText = (text: unknown): string => {
-  if (typeof text !== "string") {
-    console.warn("parseBoldText received non-string input:", text);
-    return String(text ?? "⚠️ Invalid message content");
-  }
-  return text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-};
+// Constants
+const DEFAULT_COORDS = { latitude: 51.5074, longitude: -0.1278 }; // London
+const FLIGHT_API_BASE_URL = "http://localhost:8080/tbo/flights/search";
 
 // Hardcoded activities for testing
 const activitiesMap = [
@@ -106,6 +153,45 @@ const activitiesMap = [
   },
 ];
 
+// Utility functions
+const parseBoldText = (text: unknown): string => {
+  if (typeof text !== "string") {
+    console.warn("parseBoldText received non-string input:", text);
+    return String(text ?? "⚠️ Invalid message content");
+  }
+  return text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+};
+
+const getCurrentLocation = (): Promise<{ latitude: number; longitude: number }> => {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error("Geolocation is not supported"));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
+      (error) => reject(error)
+    );
+  });
+};
+
+const geocodeLocation = async (location: string): Promise<{ latitude: number; longitude: number }> => {
+  try {
+    const geoRes = await fetch(
+      `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(location)}&format=json&limit=1`
+    );
+    const geoData = await geoRes.json();
+    if (geoData[0]) {
+      return { latitude: parseFloat(geoData[0].lat), longitude: parseFloat(geoData[0].lon) };
+    }
+    return DEFAULT_COORDS;
+  } catch (error) {
+    console.warn("Geocoding failed, using default coords");
+    return DEFAULT_COORDS;
+  }
+};
+
+// Main component
 const ChatBot: React.FC = () => {
   const [chatOpen, setChatOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
@@ -115,152 +201,136 @@ const ChatBot: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Fetch flights from API
-  const fetchFlights = async (flightParams: FlightParams): Promise<Flight[]> => {
+  // Fetch flights from API using direct fetch
+  const fetchFlights = async (flightParams: FlightParams): Promise<TBOFlight[]> => {
     try {
-      const url = `http://127.0.0.1:8080/flights/search?originLocationCode=${flightParams.origin}&destinationLocationCode=${flightParams.destination}&departureDate=${flightParams.date}&adults=${flightParams.adults || 1}&infants=0&travelClass=ECONOMY&currencyCode=INR&max=3`;
-      const flightRes = await fetch(url);
+      console.log("Fetching flights with params:", flightParams);
 
+      // Build query parameters
+      const queryParams = new URLSearchParams({
+        originLocationCode: flightParams.origin,
+        destinationLocationCode: flightParams.destination,
+        departureDate: flightParams.date,
+        adults: flightParams.adults?.toString() || "1",
+        children: flightParams.children?.toString() || "0",
+        infants: flightParams.infants?.toString() || "0",
+        travelClass: "ECONOMY",
+        currencyCode: "INR",
+        max: "5",
+        nonStop: "false"
+      });
 
-      if (!flightRes.ok) {
-        throw new Error("Flight API failed");
+      // Add returnDate if provided
+      if (flightParams.returnDate) {
+        queryParams.append("returnDate", flightParams.returnDate);
       }
 
-      const flightData = await flightRes.json();
-      console.log(flightData);
+      const url = `${FLIGHT_API_BASE_URL}?${queryParams.toString()}`;
+      console.log("Flight API URL:", url);
 
-      return flightData.map((flight: any) => ({
-        totalPrice: String(flight.totalPrice || flight.basePrice || "0"),
-        currencyCode: flight.currencyCode || "INR",
-        seatsAvailable: flight.seatsAvailable || 0,
-        trips: flight.trips.map((trip: any) => ({
-          from: trip.from || flightParams.origin,
-          to: trip.to || flightParams.destination,
-          legs: trip.legs.map((leg: any) => ({
-            operatingCarrierCode: leg.operatingCarrierCode || "Unknown",
-            departureDateTime: leg.departureDateTime || "",
-            arrivalDateTime: leg.arrivalDateTime || "",
-            flightNumber: leg.flightNumber || "N/A",
-            departureAirport: leg.departureAirport || flightParams.origin,
-            arrivalAirport: leg.arrivalAirport || flightParams.destination,
-            duration: leg.duration || "",
-          })),
-          stops: trip.stops || 0,
-          totalFlightDuration: trip.totalFlightDuration || "",
-        })),
-      }));
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error(`Flight API failed with status: ${response.status}`);
+      }
+
+      const apiResponse: FlightAPIResponse = await response.json();
+      console.log("Flight API response:", apiResponse);
+
+      if (!apiResponse.flightsAvailable?.outboundFlights || !Array.isArray(apiResponse.flightsAvailable.outboundFlights)) {
+        throw new Error("Invalid flight data format received");
+      }
+
+      return apiResponse.flightsAvailable.outboundFlights;
     } catch (error) {
-      console.warn("Flight API failed, using mock data");
-      // Return mock data as fallback
+      console.error("Flight API failed:", error);
+      console.warn("Using mock flight data as fallback");
+
+      // Return mock data as fallback that matches TBOFlight structure
       return [
         {
-          totalPrice: "80000",
-          currencyCode: "INR",
-          seatsAvailable: 10,
-          trips: [
+          resultIndex: "MOCK1",
+          refundable: true,
+          passportRequired: false,
+          currency: "INR",
+          lastTicketDate: null,
+          totalBaseFareAmount: "45000",
+          totalTaxAmount: "5000",
+          taxBreakup: [],
+          yqTax: "0",
+          pgCharge: "0",
+          otherCharges: "0",
+          chargesBreakup: [],
+          publishedFare: "50000",
+          serviceFee: "0",
+          travelerDetails: [
             {
-              from: flightParams.origin,
-              to: flightParams.destination,
-              legs: [
-                {
-                  operatingCarrierCode: "AI",
-                  departureDateTime: `${flightParams.date}T08:00:00`,
-                  arrivalDateTime: `${flightParams.date}T18:00:00`,
-                  flightNumber: "AI101",
-                  departureAirport: flightParams.origin,
-                  arrivalAirport: flightParams.destination,
-                  duration: "10h 00m",
-                },
-              ],
-              stops: 1,
-              totalFlightDuration: "10h 00m",
-            },
+              travelerType: "ADULT",
+              travelersCount: 1,
+              baseFare: "45000",
+              tax: "5000",
+              taxBreakup: [],
+              yqTax: "0",
+              pgCharge: "0"
+            }
           ],
-        },
-        {
-          totalPrice: "70000",
-          currencyCode: "INR",
-          seatsAvailable: 2,
-          trips: [
+          flightLegs: [
             {
-              from: flightParams.origin,
-              to: flightParams.destination,
-              legs: [
-                {
-                  operatingCarrierCode: "6E",
-                  departureDateTime: `${flightParams.date}T10:00:00`,
-                  arrivalDateTime: `${flightParams.date}T20:00:00`,
-                  flightNumber: "6E202",
-                  departureAirport: flightParams.origin,
-                  arrivalAirport: flightParams.destination,
-                  duration: "10h 00m",
-                },
-              ],
-              stops: 0,
-              totalFlightDuration: "10h 00m",
-            },
+              legNo: 1,
+              tripType: "OUTBOUND",
+              seatsAvailable: 7,
+              baggage: "15 KG",
+              cabinBaggage: "7 Kgs",
+              cabinClass: "ECONOMY",
+              carrierCode: "AI",
+              carrierName: "Air India",
+              operatingCarrier: "AI",
+              flightNumber: "202",
+              aircraftCode: "320",
+              departureAirport: flightParams.origin,
+              departureAirportName: "Departure Airport",
+              departureTerminal: "1",
+              departureCityName: "City",
+              departureCountryName: "Country",
+              departureDateTime: `${flightParams.date}T10:00:00`,
+              arrivalAirport: flightParams.destination,
+              arrivalAirportName: "Arrival Airport",
+              arrivalTerminal: "1",
+              arrivalCityName: "City",
+              arrivalCountryName: "Country",
+              arrivalDateTime: `${flightParams.date}T13:00:00`,
+              duration: "3h 00m",
+              layoverDuration: null,
+              fareBasisCode: "ABC123",
+              flightStatus: "Confirmed",
+              airlinePnr: null
+            }
           ],
-        },
-        {
-          totalPrice: "75000",
-          currencyCode: "INR",
-          seatsAvailable: 5,
-          trips: [
-            {
-              from: flightParams.origin,
-              to: flightParams.destination,
-              legs: [
-                {
-                  operatingCarrierCode: "UK",
-                  departureDateTime: `${flightParams.date}T12:00:00`,
-                  arrivalDateTime: `${flightParams.date}T22:00:00`,
-                  flightNumber: "UK303",
-                  departureAirport: flightParams.origin,
-                  arrivalAirport: flightParams.destination,
-                  duration: "10h 00m",
-                },
-              ],
-              stops: 1,
-              totalFlightDuration: "10h 00m",
-            },
-          ],
-        },
+          totalLayover: "0h 0m",
+          lcc: false
+        }
       ];
     }
   };
 
   // Fetch activities data
   const fetchActivities = async (activityParams: ActivityParams): Promise<{ activities: Activity[], coords: { latitude: number; longitude: number } }> => {
-    let coords = { latitude: 51.5074, longitude: -0.1278 }; // Default: London
+    let coords = DEFAULT_COORDS;
 
-    if (activityParams.location === "current location") {
-      try {
-        coords = await new Promise((resolve, reject) => {
-          navigator.geolocation.getCurrentPosition(
-            (pos) => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
-            reject
-          );
-        });
-      } catch (error) {
-        console.warn("Geolocation failed, using default coords");
+    try {
+      if (activityParams.location === "current location") {
+        coords = await getCurrentLocation();
+      } else if (activityParams.location) {
+        coords = await geocodeLocation(activityParams.location);
       }
-    } else if (activityParams.location) {
-      try {
-        const geoRes = await fetch(
-          `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(activityParams.location)}&format=json&limit=1`
-        );
-        const geoData = await geoRes.json();
-        if (geoData[0]) {
-          coords = { latitude: parseFloat(geoData[0].lat), longitude: parseFloat(geoData[0].lon) };
-        }
-      } catch (error) {
-        console.warn("Geocoding failed, using default coords");
-      }
+    } catch (error) {
+      console.warn("Location detection failed, using default coords");
     }
 
     // Map hardcoded activities to Activity interface
@@ -279,7 +349,8 @@ const ChatBot: React.FC = () => {
   };
 
   const handleSend = async (userInput?: string) => {
-    if (!userInput && input.trim() === "") {
+    const finalInput = userInput || input.trim();
+    if (!finalInput) {
       setMessages((prev) => [
         ...prev,
         { role: "assistant", text: "Please enter a message to continue." },
@@ -287,7 +358,7 @@ const ChatBot: React.FC = () => {
       return;
     }
 
-    const userMessage: Message = { role: "user", text: userInput || input };
+    const userMessage: Message = { role: "user", text: finalInput };
     setMessages((prev) => [...prev, userMessage]);
     setInput("");
     setLoading(true);
@@ -323,45 +394,44 @@ const ChatBot: React.FC = () => {
       const missingFields = botMessageData?.missing_fields || [];
       const activityParams = botMessageData?.activity_params;
 
-      // 🧩 Handle missing flight fields - don't proceed with API calls
-      // In your handleSend function, after receiving the response:
+      // Handle missing flight fields
       if (missingFields && missingFields.length > 0) {
         setMessages((prev) => [
           ...prev,
           {
             role: "assistant",
             text: botText,
-            flightParams: flightParams, // This now contains accumulated params
+            flightParams: flightParams,
           },
         ]);
         setLoading(false);
         return;
       }
 
-      let flights: Flight[] = [];
-      let activities: Activity[] = [];
+      let flightsData: TBOFlight[] = [];
+      let activitiesData: Activity[] = [];
       let resolvedCoords: { latitude: number; longitude: number } | undefined;
 
-      // 🛫 Only fetch flights if we have complete parameters
+      // Fetch flights if we have complete parameters
       if (flightParams && flightParams.origin && flightParams.destination && flightParams.date) {
-        flights = await fetchFlights(flightParams);
+        flightsData = await fetchFlights(flightParams);
       }
 
-      // 🎯 Handle activities
+      // Handle activities
       else if (activityParams) {
         const activityResult = await fetchActivities(activityParams);
-        activities = activityResult.activities;
+        activitiesData = activityResult.activities;
         resolvedCoords = activityResult.coords;
       }
 
-      // 🗣️ Build and show bot response
+      // Build and show bot response
       const botMessage: Message = {
         role: "assistant",
         text: botText,
-        flightParams: flights.length > 0 ? flightParams : undefined,
-        flights: flights.length > 0 ? flights : undefined,
+        flightParams: flightsData.length > 0 ? flightParams : undefined,
+        flights: flightsData.length > 0 ? flightsData : undefined,
         activityParams: resolvedCoords ? { coords: resolvedCoords } : undefined,
-        activities: activities.length > 0 ? activities : undefined,
+        activities: activitiesData.length > 0 ? activitiesData : undefined,
       };
 
       setMessages((prev) => [...prev, botMessage]);
@@ -377,22 +447,8 @@ const ChatBot: React.FC = () => {
     }
   };
 
-
-
   const handleSeeMore = (flightParams?: FlightParams) => {
-    if (!flightParams) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          text: "⚠️ No flight details available. Please provide a flight query (e.g., 'flights from JFK to LAX on 2025-10-01').",
-        },
-      ]);
-      return;
-    }
-
-    const { origin, destination, date, adults, returnDate, children } = flightParams;
-    if (!origin || !destination || !date) {
+    if (!flightParams?.origin || !flightParams?.destination || !flightParams?.date) {
       setMessages((prev) => [
         ...prev,
         {
@@ -403,19 +459,95 @@ const ChatBot: React.FC = () => {
       return;
     }
 
-    const navigationState = {
-      from: origin.toUpperCase(),
-      to: destination.toUpperCase(),
-      departDate: date,
-      returnDate: returnDate || undefined,
-      adults: adults || 1,
-      children: children || 0,
-      tripType: returnDate ? "roundtrip" : "oneway",
+    // Clear any existing flight data first
+    localStorage.removeItem('flights');
+
+    // Format dates properly for Redux store and API
+    const formatDateForRedux = (dateString: string): Date => {
+      // Handle various date formats
+      let date: Date;
+
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
+        // Already in yyyy-MM-dd format
+        date = new Date(dateString + 'T00:00:00');
+      } else if (dateString.includes('T')) {
+        // Contains time component
+        date = new Date(dateString);
+      } else {
+        // Try to parse as ISO or create new date
+        date = new Date(dateString);
+      }
+
+      // Validate the date
+      if (isNaN(date.getTime())) {
+        console.warn('Invalid date detected, using current date as fallback:', dateString);
+        return new Date();
+      }
+
+      return date;
     };
-    navigate("/results", { state: navigationState });
+
+    const formatDateForAPI = (dateString: string): string => {
+      // Ensure date is in yyyy-MM-dd format for API (NOT yyyy-MM-ddTHH:mm:ss)
+      const date = formatDateForRedux(dateString);
+      return date.toISOString().split('T')[0]; // This returns yyyy-MM-dd
+    };
+
+    // Get properly formatted dates
+    const departureDateForRedux = formatDateForRedux(flightParams.date);
+    const departureDateForAPI = formatDateForAPI(flightParams.date);
+
+    let returnDateForRedux: Date | null = null;
+    let returnDateForAPI: string | undefined = undefined;
+
+    if (flightParams.returnDate) {
+      returnDateForRedux = formatDateForRedux(flightParams.returnDate);
+      returnDateForAPI = formatDateForAPI(flightParams.returnDate);
+    }
+
+    // Update Redux store with the flight parameters from chatbot
+    dispatch(setFrom(flightParams.origin.toUpperCase()));
+    dispatch(setTo(flightParams.destination.toUpperCase()));
+    dispatch(setDepartureDate(departureDateForRedux));
+
+    if (returnDateForRedux) {
+      dispatch(setReturnDate(returnDateForRedux));
+    }
+
+    dispatch(setAdults(flightParams.adults || 1));
+    dispatch(setChildren(flightParams.children || 0));
+    dispatch(setInfants(flightParams.infants || 0));
+    dispatch(setCurrentStep('outbound'));
+
+    // Store flight params in localStorage for the results page to use
+    const searchParams: any = {
+      origin: flightParams.origin.toUpperCase(),
+      destination: flightParams.destination.toUpperCase(),
+      departureDate: departureDateForAPI, // Use formatted date for API
+      adults: flightParams.adults || 1,
+      children: flightParams.children || 0,
+      infants: flightParams.infants || 0
+    };
+
+    if (returnDateForAPI && returnDateForAPI.trim() !== '') {
+      searchParams.returnDate = returnDateForAPI;
+    }
+
+    localStorage.setItem('chatbotFlightSearch', JSON.stringify(searchParams));
+
+    // Force clear any existing flights in Redux store
+    dispatch(setOnwardFlights([]));
+    dispatch(setReturnFlights([]));
+
+    console.log('Navigating to results with params:', searchParams);
+
+    setChatOpen(false);
+
+    // Navigate to results page
+    navigate("/results");
   };
 
-  const handleBookFlight = (flight: Flight, flightParams: FlightParams) => {
+  const handleBookFlight = (flight: TBOFlight, flightParams: FlightParams) => {
     if (!flightParams.origin || !flightParams.destination || !flightParams.date) {
       setMessages((prev) => [
         ...prev,
@@ -430,11 +562,9 @@ const ChatBot: React.FC = () => {
     const passengers = (flightParams.adults || 0) + (flightParams.children || 0);
     navigate("/passenger-details", {
       state: {
-        flight: {
-          ...flight,
-          trips: [flight.trips[0]], // One-way flight
-        },
+        flight: flight,
         passengers,
+        flightParams: flightParams
       },
     });
   };
@@ -453,19 +583,25 @@ const ChatBot: React.FC = () => {
             position: "fixed",
             bottom: "20px",
             right: "20px",
-            width: "60px",
-            height: "60px",
+            width: "80px",
+            height: "80px",
             borderRadius: "50%",
-            background: "#3b73df",
-            color: "white",
+            background: "#EF7722",
             border: "none",
             boxShadow: "0 4px 10px rgba(0,0,0,0.2)",
             cursor: "pointer",
-            fontSize: "24px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "10px",
             zIndex: 1000,
           }}
         >
-          💬
+          <Lottie
+            animationData={robotAnimation}
+            loop={true}
+            style={{ width: "100%", height: "100%" }}
+          />
         </button>
       )}
 
@@ -522,7 +658,14 @@ const ChatBot: React.FC = () => {
               flexDirection: "column",
             }}
           >
-            <Button onClick={() => handleSend("show me activities near me")}>Activities near me</Button>
+            <Button
+              onClick={() => handleSend("show me activities near me")}
+              variant="outlined"
+              size="small"
+              sx={{ mb: 1, alignSelf: 'flex-start' }}
+            >
+              Activities near me
+            </Button>
 
             {messages.map((msg, idx) => (
               <div
@@ -553,8 +696,7 @@ const ChatBot: React.FC = () => {
                             onBookActivity={handleBookActivity}
                           />
                         ))}
-                        {/* <ActivitiesMap activities={msg.activities} coordinates={msg.activityParams.coords} /> */}
-                         <ActivityMap activities={msg.activities} userLocation={msg.activityParams.coords} />
+                        <ActivityMap activities={msg.activities} userLocation={msg.activityParams.coords} />
                       </>
                     ) : (
                       <Paper

@@ -26,8 +26,14 @@
         "traveler_one": "{{count}} Reisender",
         "traveler_other": "{{count}} Reisende",
         "class": "Klasse",
+        "travelersAndClass": "Reisende, Kabinenklasse",
         "searchButton": "Flüge Suchen",
-        "searching": "Suche..."
+        "searching": "Suche...",
+        "trip": "Reise",
+        "fromPlaceholder": "Von",
+        "toPlaceholder": "Nach",
+        "selectDate": "Datum auswählen",
+        "addAnotherTrip": "Weitere Reise hinzufügen"
     },
     "results": {
         "header": "Flugergebnisse",

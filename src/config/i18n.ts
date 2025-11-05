@@ -10,7 +10,7 @@ i18n
     .init({
         lng: savedLanguage,
         fallbackLng: "en",
-        supportedLngs: ["en", "es", "fr", "de", "ar"],
+        supportedLngs: ["en", "es", "fr", "de", "ar", "hi", "pa"],
         interpolation: {
             escapeValue: false
         },

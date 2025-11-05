@@ -3,26 +3,65 @@ import { Box, Typography, Paper } from '@mui/material';
 import { AirplanemodeActive as AirplaneIcon } from '@mui/icons-material';
 import FlightCardChatBot from './FlightCardChatBot';
 
-interface Flight {
-  totalPrice: string;
-  basePrice?: string;
-  currencyCode?: string;
-  seatsAvailable?: number;
-  trips: {
-    from: string;
-    to: string;
-    legs: {
-      operatingCarrierCode: string;
-      departureDateTime: string;
-      arrivalDateTime: string;
-      flightNumber?: string;
-      departureAirport?: string;
-      arrivalAirport?: string;
-      duration?: string;
-    }[];
-    stops: number;
-    totalFlightDuration?: string;
-  }[];
+// Define TBOFlight interface
+interface FlightLeg {
+  legNo: number;
+  tripType: string;
+  seatsAvailable: number;
+  baggage: string;
+  cabinBaggage: string;
+  cabinClass: string;
+  carrierCode: string;
+  carrierName: string;
+  operatingCarrier: string;
+  flightNumber: string;
+  aircraftCode: string;
+  departureAirport: string;
+  departureAirportName: string;
+  departureTerminal: string;
+  departureCityName: string;
+  departureCountryName: string;
+  departureDateTime: string;
+  arrivalAirport: string;
+  arrivalAirportName: string;
+  arrivalTerminal: string;
+  arrivalCityName: string;
+  arrivalCountryName: string;
+  arrivalDateTime: string;
+  duration: string;
+  layoverDuration: string | null;
+  fareBasisCode: string;
+  flightStatus: string;
+  airlinePnr: string | null;
+}
+
+interface TBOFlight {
+  resultIndex: string;
+  refundable: boolean;
+  passportRequired: boolean;
+  currency: string;
+  lastTicketDate: string | null;
+  totalBaseFareAmount: string;
+  totalTaxAmount: string;
+  taxBreakup: Array<{ key: string; value: string }>;
+  yqTax: string;
+  pgCharge: string;
+  otherCharges: string;
+  chargesBreakup: Array<{ key: string; value: string }>;
+  publishedFare: string;
+  serviceFee: string;
+  travelerDetails: Array<{
+    travelerType: string;
+    travelersCount: number;
+    baseFare: string;
+    tax: string;
+    taxBreakup: Array<{ key: string; value: string }>;
+    yqTax: string;
+    pgCharge: string;
+  }>;
+  flightLegs: FlightLeg[];
+  totalLayover: string;
+  lcc: boolean;
 }
 
 interface FlightParams {
@@ -35,9 +74,9 @@ interface FlightParams {
 }
 
 interface FlightCardsContainerProps {
-  flights: Flight[];
+  flights: TBOFlight[];
   flightParams: FlightParams;
-  onBookFlight: (flight: Flight, flightParams: FlightParams) => void;
+  onBookFlight: (flight: TBOFlight, flightParams: FlightParams) => void;
   onSeeMore: (flightParams: FlightParams) => void;
 }
 
@@ -47,14 +86,25 @@ const FlightCardsContainerChatBot: React.FC<FlightCardsContainerProps> = ({
   onBookFlight,
   onSeeMore
 }) => {
+  // Sort flights by price (lowest first) and take only first 3
+  const sortedAndLimitedFlights = React.useMemo(() => {
+    return flights
+      .sort((a, b) => {
+        const priceA = parseFloat(a.publishedFare) || 0;
+        const priceB = parseFloat(b.publishedFare) || 0;
+        return priceA - priceB;
+      })
+      .slice(0, 3);
+  }, [flights]);
+
   return (
     <Box sx={{ width: "100%" }}>
       <Typography variant="body1" sx={{ mb: 1 }}>
-        Here are the available flights:
+        Here are the top 3 flights sorted by price:
       </Typography>
-      {flights.length > 0 ? (
+      {sortedAndLimitedFlights.length > 0 ? (
         <>
-          {flights.map((flight, flightIdx) => (
+          {sortedAndLimitedFlights.map((flight, flightIdx) => (
             <FlightCardChatBot
               key={flightIdx}
               flight={flight}
@@ -78,7 +128,7 @@ const FlightCardsContainerChatBot: React.FC<FlightCardsContainerProps> = ({
               onSeeMore(flightParams);
             }}
           >
-            See More
+            See More Flights
           </Typography>
         </>
       ) : (

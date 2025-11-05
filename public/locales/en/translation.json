@@ -26,8 +26,14 @@
         "traveler_one": "{{count}} Traveler",
         "traveler_other": "{{count}} Travelers",
         "class": "Class",
+        "travelersAndClass": "Travelers, Cabin class",
         "searchButton": "Search Flights",
-        "searching": "Searching..."
+        "searching": "Searching...",
+        "trip": "Trip",
+        "fromPlaceholder": "From",
+        "toPlaceholder": "To",
+        "selectDate": "Select date",
+        "addAnotherTrip": "Add Another Trip"
     },
     "results": {
         "header": "Flight Results",
