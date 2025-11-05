@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { use, useEffect, useState } from "react";
 import {
   Box,
   Typography,
@@ -23,6 +23,9 @@ import {
 } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import { formatDate, formatTime12, formatDateWithWeekday } from "../../utils/dateFormatter";
+import { useAppDispatch } from "../../redux/store/hooks";
+import { resetBooking } from "../../redux/slices/bookingSlice";
+import { resetSearch } from "../../redux/slices/flightSearchSlice";
 
 interface BookingConfirmationProps {
   bookingData: {
@@ -39,6 +42,7 @@ const BookingConfirmationPage: React.FC<BookingConfirmationProps> = ({
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
   const [copiedReference, setCopiedReference] = useState("");
+  const dispatch = useAppDispatch();
 
   // Determine which response array has data
   const hasBookingResponses = bookingData.bookingResponses && bookingData.bookingResponses.length > 0;
@@ -114,6 +118,11 @@ const BookingConfirmationPage: React.FC<BookingConfirmationProps> = ({
     const travelers = flightDetails?.travelers || [];
     const contactInfo = getContactInfo(ticketData);
 
+  // useEffect(() => {
+  //   dispatch(resetSearch());
+  //   dispatch(resetBooking());
+  // }, []);
+  
     return (
       <Paper key={index} sx={{ p: 3, mb: 3, borderRadius: 1, border: "1px solid #e0e0e0" }}>
         {/* Booking Header */}

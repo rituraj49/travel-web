@@ -7,6 +7,10 @@
 node_modules/
 dist/
 
+.env
+.env.*
+*-lock.json
+
 # Compiled Java class files
 *.class
 
