@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { BookingState, Passenger, Contact, FlightOrderRequest, TBOFareQuoteRequest, TBOFlightBookRequest } from "../../types/flightTypes";
+import type { BookingState, Passenger, Contact, FlightOrderRequest, TBOFareQuoteRequest, TBOFlightBookRequest, TboFetchFlightBookingRequest } from "../../types/flightTypes";
 import { flights } from "../../config/api/endpoints";
 
 const initialState: BookingState = {
@@ -63,6 +63,19 @@ export const bookFlight = createAsyncThunk(
     }
   }
 );
+
+// export const fetchFlightBooking = createAsyncThunk(
+//   "flights/fetch-booking",
+//   async (params: TboFetchFlightBookingRequest, { rejectWithValue }) => {
+//     try {
+//       const response = await flights.fetchTboFlightBooking(params);
+//       console.log("booking response: ", response);
+//       return response.data;
+//     } catch (err: any) {
+//       return rejectWithValue(err.response?.data || "Failed to book flight");
+//     }
+//   }
+// );
 
 const bookingSlice = createSlice({
   name: "booking",

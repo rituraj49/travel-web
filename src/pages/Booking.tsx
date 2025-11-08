@@ -15,7 +15,8 @@ import BaggagePolicy from "../components/booking/BaggagePolicy";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { formatDate } from "../utils/dateFormatter";
 import { useTranslation } from "react-i18next";
-import { fetchFareQuote } from "../redux/slices/bookingSlice";
+import { fetchFareQuote, resetBooking } from "../redux/slices/bookingSlice";
+import { resetSearch } from "../redux/slices/flightSearchSlice";
 
 const Booking: React.FC = () => {
     const { t } = useTranslation();
@@ -95,7 +96,6 @@ const Booking: React.FC = () => {
 
         if(selectedReturnFlight != null) Object.assign(fareQuoteRequestData, { resultIndexInbound: selectedReturnFlight.resultIndex });
 
-        console.log("fetching fare quote with data: ", fareQuoteRequestData)
         dispatch(fetchFareQuote(fareQuoteRequestData)).unwrap().catch((error) => {
             console.error("Failed to fetch fare quote:", error);
         });

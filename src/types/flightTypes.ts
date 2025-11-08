@@ -67,6 +67,23 @@ export type FlightOrderParams = {
     travelers: TravelerDetails[]
 }
 
+// multicity flight search request
+export type MultiCityFlightApiSegment = {
+    originLocationCode: string,
+    destinationLocationCode: string,
+    departureDate: Date | string,
+    cabin: string
+}
+
+export type MulticitySearchApiParams = {
+    tripDetails: MultiCityFlightApiSegment[],
+    adults: string,
+    children: string,
+    infants: string,
+    oneStop: boolean,
+    directFlight: boolean,
+}
+
 // Booking API types based on old BookFlight structure
 export interface FlightOrderRequest {
     data: {
@@ -81,6 +98,13 @@ export interface TBOFlightBookRequest {
     resultIndexOutbound: string;
     resultIndexInbound?: string;
     travelers: TravelerDetails[];
+}
+
+export interface TboFetchFlightBookingRequest {
+    bookingId?: string;
+    pnr?: string;
+    firstName?: string;
+    lastName?: string;
 }
 
 export interface ContactInfo {
@@ -319,6 +343,7 @@ export interface TBOFlight {
     travelerDetails: TBOTravelerDetails[];
     flightLegs: TBOFlightLeg[];
     totalLayover: string;
+    totalDuration: string;
     lcc: boolean;
 }
 

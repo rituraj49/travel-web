@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { flights, locations } from "../../config/api/endpoints";
-import type { FlightSearchApiParams, TBOSearchResponse, TBOFlight } from "../../types/flightTypes";
+import type { FlightSearchApiParams, TBOSearchResponse, TBOFlight, MulticitySearchApiParams } from "../../types/flightTypes";
 
 interface FlightSearchParams {
     from: string;
@@ -52,12 +52,12 @@ const initialState: FlightSearchState = {
         maxPrice: 0
     },
     minAdults: 1,
-    maxAdults: 6,
     minChildren: 0,
+    maxAdults: 6,
     maxChildren: 6,
     minInfants: 0,
     maxInfants: 4,
-    flightClasses: ["ECONOMY", "PREMIUM_ECONOMY", "BUSINESS", "FIRST"],
+    flightClasses: ["ALL", "ECONOMY", "PREMIUM_ECONOMY", "BUSINESS", "FIRST"],
     fromInput: "",
     fromSuggestions: [],
     fromLoading: false,
@@ -130,6 +130,17 @@ export const searchFlights = createAsyncThunk(
   }
 );
 
+export const searchMulticityFlights = createAsyncThunk(
+    "flights/multicitySearch",
+    async (params: MulticitySearchApiParams, { rejectWithValue}) => {
+        try {
+            const response = await flights.multicitySearch(params);
+            return response.data;
+        } catch (err: any) {
+            return rejectWithValue(err.response?.data || "Failed to search multicity flights");
+        }
+    }
+);
 
 const flightSearchSlice = createSlice({
     name: "flightSearch",
@@ -205,7 +216,14 @@ const flightSearchSlice = createSlice({
             state.error = action.payload;
         },
         resetSearch(state) {
+            console.log("Resetting flight search state");
             state.params = initialState.params;
+            state.fromInput = "";
+            state.fromSuggestions = [];
+            state.fromLoading = false;
+            state.toInput = "";
+            state.toSuggestions = [];
+            state.toLoading = false;
             state.onwardFlights = [];
             state.returnFlights = [];
             state.selectedOutboundFlight = null;
@@ -246,37 +264,101 @@ const flightSearchSlice = createSlice({
                 // International flights: all flights in outboundFlights, differentiated by tripType
                 const allFlights = flightsAvailable.outboundFlights;
                 
+                state.onwardFlights = allFlights;
                 // Split each flight into separate outbound and return flights based on tripType
-                const outboundFlights: TBOFlight[] = [];
-                const returnFlights: TBOFlight[] = [];
+                // const outboundFlights: TBOFlight[] = [];
+                // const returnFlights: TBOFlight[] = [];
                 
-                allFlights.forEach((flight) => {
-                    // Split legs by tripType
-                    const outboundLegs = flight.flightLegs.filter(leg => leg.tripType === 'OUTBOUND');
-                    const returnLegs = flight.flightLegs.filter(leg => leg.tripType === 'RETURN');
+                // allFlights.forEach((flight) => {
+                //     // Split legs by tripType
+                //     const outboundLegs = flight.flightLegs.filter(leg => leg.tripType === 'OUTBOUND');
+                //     const returnLegs = flight.flightLegs.filter(leg => leg.tripType === 'RETURN');
                     
-                    // Create separate flight object for outbound if it has OUTBOUND legs
-                    if (outboundLegs.length > 0) {
-                        outboundFlights.push({
-                            ...flight,
-                            flightLegs: outboundLegs
-                        });
-                    }
+                //     // Create separate flight object for outbound if it has OUTBOUND legs
+                //     if (outboundLegs.length > 0) {
+                //         outboundFlights.push({
+                //             ...flight,
+                //             flightLegs: outboundLegs
+                //         });
+                //     }
                     
-                    // Create separate flight object for return if it has RETURN legs
-                    if (returnLegs.length > 0) {
-                        returnFlights.push({
-                            ...flight,
-                            flightLegs: returnLegs
-                        });
-                    }
-                });
+                //     // Create separate flight object for return if it has RETURN legs
+                //     if (returnLegs.length > 0) {
+                //         returnFlights.push({
+                //             ...flight,
+                //             flightLegs: returnLegs
+                //         });
+                //     }
+                // });
                 
-                state.onwardFlights = outboundFlights;
-                state.returnFlights = returnFlights;
+                // state.onwardFlights = outboundFlights;
+                // state.returnFlights = returnFlights;
             }
         })
         .addCase(searchFlights.rejected, (state, action) => {
+            state.loading = false;
+            state.error = (action.payload as string) || "failed to search flights";
+        })
+        .addCase(searchMulticityFlights.pending, (state) => {
+            state.loading = true;
+            state.error = null;
+            // Reset flight selection and step when starting a new search
+            state.selectedOutboundFlight = null;
+            state.selectedReturnFlight = null;
+            state.currentStep = 'outbound';
+        })
+        .addCase(searchMulticityFlights.fulfilled, (state, action) => {
+            const response: TBOSearchResponse = action.payload;
+            localStorage.setItem("flights", JSON.stringify(response));
+            state.loading = false;
+            state.traceId = response.traceId;
+            // Ensure currentStep is set to 'outbound' when search completes
+            state.currentStep = 'outbound';
+            
+            // Check if response is domestic (has inboundFlights array) or international (all in outboundFlights)
+            const flightsAvailable = response.flightsAvailable;
+            
+            // // Type guard to check if it's domestic response
+            // if ('inboundFlights' in flightsAvailable && Array.isArray(flightsAvailable.inboundFlights)) {
+            //     // Domestic flights: separate arrays for outbound and inbound
+            //     state.onwardFlights = flightsAvailable.outboundFlights || [];
+            //     state.returnFlights = flightsAvailable.inboundFlights || [];
+            // } else {
+                // International flights: all flights in outboundFlights, differentiated by tripType
+                const allFlights = flightsAvailable.outboundFlights;
+                
+                state.onwardFlights = allFlights;
+                // Split each flight into separate outbound and return flights based on tripType
+                // const outboundFlights: TBOFlight[] = [];
+                // const returnFlights: TBOFlight[] = [];
+                
+                // allFlights.forEach((flight) => {
+                //     // Split legs by tripType
+                //     const outboundLegs = flight.flightLegs.filter(leg => leg.tripType === 'OUTBOUND');
+                //     const returnLegs = flight.flightLegs.filter(leg => leg.tripType === 'RETURN');
+                    
+                //     // Create separate flight object for outbound if it has OUTBOUND legs
+                //     if (outboundLegs.length > 0) {
+                //         outboundFlights.push({
+                //             ...flight,
+                //             flightLegs: outboundLegs
+                //         });
+                //     }
+                    
+                //     // Create separate flight object for return if it has RETURN legs
+                //     if (returnLegs.length > 0) {
+                //         returnFlights.push({
+                //             ...flight,
+                //             flightLegs: returnLegs
+                //         });
+                //     }
+                // });
+                
+                // state.onwardFlights = outboundFlights;
+                // state.returnFlights = returnFlights;
+            // }
+        })
+        .addCase(searchMulticityFlights.rejected, (state, action) => {
             state.loading = false;
             state.error = (action.payload as string) || "failed to search flights";
         })

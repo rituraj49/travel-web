@@ -63,7 +63,7 @@ export const formatTime24 = (date: string | Date): string => {
   const hours = dateObj.getHours().toString().padStart(2, '0');
   const minutes = dateObj.getMinutes().toString().padStart(2, '0');
   
-  return `${hours}:${minutes}`;
+  return `${dateObj.getDate()}, ${dateObj.getUTCMonth()} ${hours}:${minutes}`;
 };
 
 /**
@@ -109,3 +109,8 @@ export const formatDateRangeShort = (date: Date): string => {
   return `${month} ${day}`;
 };
 
+export const formatDurationString = (duration: number): string => {
+  const hours = Math.floor(duration / 60);
+  const minutes = duration % 60;
+  return `${hours}h ${minutes}m`;
+}

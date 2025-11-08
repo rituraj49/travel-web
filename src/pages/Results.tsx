@@ -270,7 +270,7 @@ function Results() {
                     }
                   }}
                 />
-                {!isOneWay && (
+                {returnFlights.length > 0 && (
                   <>
                     <NavigateNextIcon sx={{ color: 'text.secondary', fontSize: 20 }} />
                     <Chip

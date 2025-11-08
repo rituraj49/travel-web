@@ -20,15 +20,17 @@ import {
   setToSuggestions,
   setSelectedOutboundFlight,
   setSelectedReturnFlight,
-  setCurrentStep } from "../../redux/slices/flightSearchSlice";
+  setCurrentStep, 
+  searchMulticityFlights} from "../../redux/slices/flightSearchSlice";
 import { useNavigate } from "react-router-dom";
-import type { FlightSearchApiParams } from "../../types/flightTypes";
+import type { FlightSearchApiParams, MultiCityFlightApiSegment } from "../../types/flightTypes";
 import { createDebouncedFetcher } from "../../utils";
 import DateRangePicker from "../commons/DateRangePicker";
 import TravelerAndClassSelector from "./TravelerAndClassSelector";
 import { useTranslation } from "react-i18next";
 import { DateCalendar } from "@mui/x-date-pickers";
 import { locations } from "../../config/api/endpoints";
+import { resetBooking } from "../../redux/slices/bookingSlice";
 
 interface MultiCitySegment {
   id: number;
@@ -254,6 +256,9 @@ function FlightSearchBar() {
 
   // Handle search
   const handleSearch = async () => {
+    // reset previous booking data
+    dispatch(resetBooking());
+
     if (tripType === "multicity") {
       // Validate multicity segments
       const isValid = multiCitySegments.every(seg => seg.from && seg.to && seg.date);
@@ -261,9 +266,31 @@ function FlightSearchBar() {
         alert("Please fill all fields for all segments");
         return;
       }
-      
+      const segments: MultiCityFlightApiSegment[] = multiCitySegments.map((seg: MultiCitySegment) => {
+        return {
+            originLocationCode: seg.from,
+            destinationLocationCode: seg.to,
+            departureDate: seg.date ? seg.date.toISOString().split('T')[0] : "",
+            cabin: params.flightClass
+        }
+      });
+
+      const requestPayload = {
+        tripDetails: segments,
+        adults: params.adults.toString(),
+        children: params.children.toString(),
+        infants: params.infants.toString(),
+        oneStop: false,
+        directFlight: false,
+      }
+
+      dispatch(searchMulticityFlights(requestPayload)).unwrap()
+      .then(() => {
+        console.log('navigating to results');
+        navigate("/results");
+      })
+      .catch((err: any) => console.error("something went wrong with multicity flight search calll: ", err));;
       // TODO: Implement multicity API call
-      console.log("Multicity search with segments:", multiCitySegments);
       alert("Multicity search functionality will be implemented soon!");
       return;
     }
