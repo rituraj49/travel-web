@@ -117,17 +117,25 @@ const BookingConfirmationPage: React.FC<BookingConfirmationProps> = ({
     const contactInfo = getContactInfo(ticketData);
   
     return (
-      <Paper key={index} sx={{ p: 3, mb: 3, borderRadius: 1, border: "1px solid #e0e0e0" }}>
+      <Paper key={index} sx={{ p: 3, mb: 3, borderRadius: 1, border: 1, borderColor: "divider" }}>
         {/* Booking Header */}
         <Box sx={{ textAlign: "center", mb: 3 }}>
-          <CheckCircleIcon sx={{ color: "#4caf50", fontSize: 56, mb: 2 }} />
+          <CheckCircleIcon sx={{ color: "success.main", fontSize: 56, mb: 2 }} />
           <Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
             Booking Confirmed
           </Typography>
           
           {/* PNR and Booking ID */}
           <Box sx={{ display: "flex", justifyContent: "center", gap: 3, mb: 2, flexWrap: 'wrap' }}>
-            <Box sx={{ bgcolor: "#fff4ec", p: 2, borderRadius: 1, border: "1px solid #EF7722", minWidth: 150 }}>
+            <Box sx={{ 
+              bgcolor: "primary.light", 
+              opacity: 0.1,
+              p: 2, 
+              borderRadius: 1, 
+              border: 1, 
+              borderColor: "primary.main", 
+              minWidth: 150 
+            }}>
               <Typography variant="body2" color="text.secondary" gutterBottom>
                 PNR Number
               </Typography>
@@ -141,21 +149,29 @@ const BookingConfirmationPage: React.FC<BookingConfirmationProps> = ({
                   sx={{
                     minWidth: "auto",
                     p: 0.5,
-                    color: copied && copiedReference === 'pnr' ? "#4caf50" : "#EF7722",
-                    "&:hover": { bgcolor: "rgba(239, 119, 34, 0.1)" }
+                    color: copied && copiedReference === 'pnr' ? "success.main" : "primary.main",
+                    "&:hover": { bgcolor: "primary.light", opacity: 0.1 }
                   }}
                 >
                   <ContentCopyIcon sx={{ fontSize: 18 }} />
                 </Button>
               </Box>
               {copied && copiedReference === 'pnr' && (
-                <Typography variant="caption" sx={{ color: "#4caf50", mt: 0.5, display: "block" }}>
+                <Typography variant="caption" sx={{ color: "success.main", mt: 0.5, display: "block" }}>
                   Copied!
                 </Typography>
               )}
             </Box>
 
-            <Box sx={{ bgcolor: "#f0f7ff", p: 2, borderRadius: 1, border: "1px solid #1976d2", minWidth: 150 }}>
+            <Box sx={{ 
+              bgcolor: "info.light", 
+              opacity: 0.1,
+              p: 2, 
+              borderRadius: 1, 
+              border: 1, 
+              borderColor: "info.main", 
+              minWidth: 150 
+            }}>
               <Typography variant="body2" color="text.secondary" gutterBottom>
                 Booking ID
               </Typography>
@@ -169,15 +185,15 @@ const BookingConfirmationPage: React.FC<BookingConfirmationProps> = ({
                   sx={{
                     minWidth: "auto",
                     p: 0.5,
-                    color: copied && copiedReference === 'bookingId' ? "#4caf50" : "#1976d2",
-                    "&:hover": { bgcolor: "rgba(25, 118, 210, 0.1)" }
+                    color: copied && copiedReference === 'bookingId' ? "success.main" : "info.main",
+                    "&:hover": { bgcolor: "info.light", opacity: 0.1 }
                   }}
                 >
                   <ContentCopyIcon sx={{ fontSize: 18 }} />
                 </Button>
               </Box>
               {copied && copiedReference === 'bookingId' && (
-                <Typography variant="caption" sx={{ color: "#4caf50", mt: 0.5, display: "block" }}>
+                <Typography variant="caption" sx={{ color: "success.main", mt: 0.5, display: "block" }}>
                   Copied!
                 </Typography>
               )}
@@ -219,7 +235,7 @@ const BookingConfirmationPage: React.FC<BookingConfirmationProps> = ({
 
               {/* Flight Legs */}
               {flightDetails.flightLegs?.map((leg: any, legIndex: number) => (
-                <Box key={legIndex} sx={{ mb: 2, pb: 2, borderBottom: legIndex < flightDetails.flightLegs.length - 1 ? "1px solid #e0e0e0" : "none" }}>
+                <Box key={legIndex} sx={{ mb: 2, pb: 2, borderBottom: legIndex < flightDetails.flightLegs.length - 1 ? 1 : "none", borderColor: "divider" }}>
                   <Box sx={{ display: "flex", gap: 2, alignItems: "flex-start" }}>
                     <FlightTakeoffIcon sx={{ color: "text.secondary", mt: 0.5 }} />
                     <Box sx={{ flex: 1 }}>
@@ -303,7 +319,7 @@ const BookingConfirmationPage: React.FC<BookingConfirmationProps> = ({
                 <Divider sx={{ my: 1.5 }} />
                 <Box sx={{ display: "flex", justifyContent: "space-between" }}>
                   <Typography variant="subtitle1" fontWeight={600}>Total Amount</Typography>
-                  <Typography variant="subtitle1" fontWeight={600} sx={{ color: "#EF7722" }}>
+                  <Typography variant="subtitle1" fontWeight={600} sx={{ color: "primary.main" }}>
                     {flightDetails.ticketFare.currency} {flightDetails.ticketFare.publishedFare}
                   </Typography>
                 </Box>
@@ -352,7 +368,7 @@ const BookingConfirmationPage: React.FC<BookingConfirmationProps> = ({
                     )}
 
                     {traveler.ticket && (
-                      <Box sx={{ mt: 1, p: 1, bgcolor: "#f5f5f5", borderRadius: 1 }}>
+                      <Box sx={{ mt: 1, p: 1, bgcolor: "grey.100", borderRadius: 1 }}>
                         <Typography variant="caption" fontWeight={600} display="block">
                           Ticket: {traveler.ticket.ticketNumber}
                         </Typography>
@@ -413,7 +429,7 @@ const BookingConfirmationPage: React.FC<BookingConfirmationProps> = ({
   };
 
   return (
-    <Box sx={{ maxWidth: 900, mx: "auto", p: { xs: 2, md: 3 }, bgcolor: "#f5f5f5", minHeight: "100vh" }}>
+    <Box sx={{ maxWidth: 900, mx: "auto", p: { xs: 2, md: 3 }, bgcolor: "grey.100", minHeight: "100vh" }}>
       {/* Render all ticket responses */}
       {bookingData.map((ticketData, index) => 
         renderTicketResponse(ticketData, index)
@@ -431,8 +447,6 @@ const BookingConfirmationPage: React.FC<BookingConfirmationProps> = ({
           fullWidth
           onClick={handleGoHome}
           sx={{
-            bgcolor: "#EF7722",
-            "&:hover": { bgcolor: "#D65A0A" },
             textTransform: "none",
             py: 1.5,
           }}
@@ -447,9 +461,6 @@ const BookingConfirmationPage: React.FC<BookingConfirmationProps> = ({
           sx={{
             textTransform: "none",
             py: 1.5,
-            color: "#EF7722",
-            borderColor: "#EF7722",
-            "&:hover": { borderColor: "#D65A0A", bgcolor: "rgba(239, 119, 34, 0.04)" }
           }}
         >
           Download Booking
@@ -462,9 +473,6 @@ const BookingConfirmationPage: React.FC<BookingConfirmationProps> = ({
           sx={{
             textTransform: "none",
             py: 1.5,
-            color: "#EF7722",
-            borderColor: "#EF7722",
-            "&:hover": { borderColor: "#D65A0A", bgcolor: "rgba(239, 119, 34, 0.04)" }
           }}
         >
           Print

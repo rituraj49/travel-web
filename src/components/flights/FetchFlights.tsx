@@ -1,6 +1,5 @@
-import { Box, Typography, Container, CircularProgress, Alert } from "@mui/material";
+import { Box, Typography, Container, CircularProgress, Alert, useMediaQuery, useTheme } from "@mui/material";
 import { useAppSelector } from "../../redux/store/hooks";
-import FlightCard from "./FlightCard";
 import FlightCardNew from "./FlightCardNew";
 
 interface FetchFlightsProps {
@@ -13,6 +12,8 @@ interface FetchFlightsProps {
  * @returns the flight search results array of FlightCards
  */
 function FetchFlights({ filteredData }: FetchFlightsProps) {
+  const theme = useTheme();
+  const isSmallScreen = useMediaQuery(theme.breakpoints.down('sm'));
   const { onwardFlights, returnFlights, currentStep, loading, error } = useAppSelector((state) => state.flightSearch);
   
   // Determine which flights to display based on current step
@@ -25,9 +26,12 @@ function FetchFlights({ filteredData }: FetchFlightsProps) {
 
   if (loading) {
     return (
-      <Container maxWidth="md" sx={{ py: 4, textAlign: 'center' }}>
-        <CircularProgress size={60} sx={{ color: '#EF7722' }} />
-        <Typography variant="h6" sx={{ mt: 2, color: '#666' }}>
+      <Container maxWidth="md" sx={{ py: { xs: 2, sm: 4 }, px: { xs: 1, sm: 2 }, textAlign: 'center' }}>
+        <CircularProgress 
+          size={isSmallScreen ? 40 : 60}
+          sx={{ color: 'primary.main' }} 
+        />
+        <Typography variant="h6" sx={{ mt: 2, color: 'text.secondary', fontSize: { xs: '1rem', sm: '1.25rem' } }}>
           Searching for flights...
         </Typography>
       </Container>
@@ -36,8 +40,8 @@ function FetchFlights({ filteredData }: FetchFlightsProps) {
 
   if (error) {
     return (
-      <Container maxWidth="md" sx={{ py: 4 }}>
-        <Alert severity="error">
+      <Container maxWidth="md" sx={{ py: { xs: 2, sm: 4 }, px: { xs: 1, sm: 2 } }}>
+        <Alert severity="error" sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}>
           {error}
         </Alert>
       </Container>
@@ -46,15 +50,15 @@ function FetchFlights({ filteredData }: FetchFlightsProps) {
 
   if (!displayData || displayData.length === 0) {
     return (
-      <Container maxWidth="md" sx={{ py: 4, textAlign: 'center' }}>
-        <Typography variant="h5" sx={{ mb: 2, color: '#666' }}>
+      <Container maxWidth="md" sx={{ py: { xs: 2, sm: 4 }, px: { xs: 1, sm: 2 }, textAlign: 'center' }}>
+        <Typography variant="h5" sx={{ mb: 2, color: 'text.secondary', fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
           {filteredData ? 'No flights match your filters' : 'No flights found'}
         </Typography>
-        <Typography variant="body1" color="text.secondary">
+        <Typography variant="body1" color="text.secondary" sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}>
           {filteredData ? 'Try adjusting your filter criteria' : 'Try adjusting your search criteria'}
         </Typography>
         {/* Debug information */}
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 2, fontSize: '0.8rem' }}>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 2, fontSize: { xs: '0.7rem', sm: '0.8rem' } }}>
           Debug: Step={currentStep}, Outbound={onwardFlights?.length || 0}, Return={returnFlights?.length || 0}, Filtered={filteredData?.length || 0}
         </Typography>
       </Container>
@@ -62,7 +66,7 @@ function FetchFlights({ filteredData }: FetchFlightsProps) {
   }
 
   return (
-    <Box>
+    <Box sx={{ width: '100%' }}>
       {displayData.map((flight: any, index: number) => (
         <FlightCardNew
           key={index} 

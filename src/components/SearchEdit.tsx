@@ -77,7 +77,7 @@ function SearchEdit() {
         display="flex"
         alignItems="center"
         gap={2}
-        sx={{ width: "100%", overflowX: 'auto', whiteSpace: "nowrap", p: 2, borderRadius: 2, boxShadow: 2, bgcolor: "white" }}
+        sx={{ width: "100%", overflowX: 'auto', whiteSpace: "nowrap", p: 2, borderRadius: 2, boxShadow: 2, bgcolor: "background.default" }}
       >
 
         <Box sx={{ display: "flex", gap: 2, flexDirection: { md: "row" } }}>

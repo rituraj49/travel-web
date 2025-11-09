@@ -122,6 +122,7 @@
         "stop": "escale",
         "stops": "escales",
         "selectFlight": "Sélectionner le Vol",
+        "select": "Sélectionner",
         "duration": "Durée"
     },
     "bookingPage": {

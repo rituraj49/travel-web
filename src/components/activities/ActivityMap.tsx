@@ -75,9 +75,9 @@ function ActivityMap({ activities, userLocation }: ActivityMapProps) {
             icon={{
               path: google.maps.SymbolPath.CIRCLE,
               scale: 10,
-              fillColor: '#EF7722',
+              fillColor: theme.palette.primary.main,
               fillOpacity: 1,
-              strokeColor: '#FFFFFF',
+              strokeColor: theme.palette.common.white,
               strokeWeight: 2,
             }}
           />
@@ -121,7 +121,8 @@ function ActivityMap({ activities, userLocation }: ActivityMapProps) {
                         height: 40,
                         borderRadius: '50%',
                         objectFit: 'cover',
-                        border: '3px solid white',
+                        border: 3,
+                        borderColor: 'background.default',
                         boxShadow: 2,
                         transition: 'transform 0.2s',
                         '&:hover': {
@@ -133,7 +134,7 @@ function ActivityMap({ activities, userLocation }: ActivityMapProps) {
                   <Typography
                     variant="caption"
                     sx={{
-                      bgcolor: 'white',
+                      bgcolor: 'background.default',
                       px: 1,
                       py: 0.5,
                       borderRadius: 1,

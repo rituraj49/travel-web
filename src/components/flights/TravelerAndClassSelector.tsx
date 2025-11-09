@@ -67,13 +67,21 @@ const TravelerAndClassSelector = ({ fontSize }: TravelerAndClassSelectorProps) =
         InputProps={{
           readOnly: true,
           startAdornment: (
-            <Person sx={{ mr: 1, color: "action.active", fontSize: 20 }} />
+            <Person sx={{ 
+              mr: { xs: 0.5, sm: 1 }, 
+              color: "action.active", 
+              fontSize: { xs: 18, sm: 20 } 
+            }} />
           ),
         }}
         sx={{
+          '& .MuiInputBase-root': {
+            height: { xs: '32px', sm: '40px' }
+          },
           '& .MuiInputBase-input': {
             cursor: 'pointer',
-            fontSize: fontSize || undefined,
+            fontSize: fontSize || { xs: '0.65rem', sm: '1rem' },
+            padding: { xs: '5px 8px', sm: '10px 14px' }
           },
         }}
       />

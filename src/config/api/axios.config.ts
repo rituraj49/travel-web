@@ -3,8 +3,8 @@ import { config } from "./api.config";
 import keycloak from "../keycloak.config";
 
 const axiosInstance = axios.create({
-    baseURL: config.api_url
-    // baseURL: "http://13.61.185.172:8080"
+    // baseURL: config.api_url
+    baseURL: "http://localhost:8080"
 });
 
 axiosInstance.interceptors.request.use(config => {
