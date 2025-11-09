@@ -35,56 +35,103 @@ const TimeSlider: React.FC<TimeSliderProps> = ({
 
   return (
     <Box sx={{ 
-      px: { xs: 0.5, sm: 1 }, 
+      px: { xs: 1.5, sm: 2 }, 
       width: '100%',
       maxWidth: '100%',
-      overflow: 'hidden'
+      overflow: 'visible',
+      mb: 0.5,
+      mx: { xs: -0.5, sm: -1 },
+      position: 'relative'
     }}>
       <Typography 
         variant="caption" 
         sx={{ 
-          mb: 1, 
+          mb: 1.5, 
           display: 'block', 
-          color: 'text.secondary',
+          color: 'text.primary',
           fontSize: { xs: '0.75rem', sm: '0.8rem' },
+          fontWeight: 500,
           wordBreak: 'break-word',
-          lineHeight: 1.2
+          lineHeight: 1.2,
+          px: { xs: 0.5, sm: 1 }
         }}
       >
         {formatTime(steppedValue[0])} - {formatTime(steppedValue[1])}
       </Typography>
-      <Slider
-        value={steppedValue}
-        onChange={(_, newValue) => {
-          if (Array.isArray(newValue) && newValue.length === 2) {
-            const [minVal, maxVal] = newValue;
-            const steppedMin = Math.max(min, Math.min(max, Math.round(minVal || min)));
-            const steppedMax = Math.max(min, Math.min(max, Math.round(maxVal || max)));
-            onChange([steppedMin, steppedMax]);
-          }
-        }}
-        valueLabelDisplay="auto"
-        valueLabelFormat={formatTime}
-        min={min}
-        max={max}
-        step={step}
-        sx={{ 
-          color: 'primary.main',
-          width: '100%',
-          maxWidth: '100%',
-          '& .MuiSlider-thumb': {
-            borderRadius: '8px',
-            width: { xs: 16, sm: 20 },
-            height: { xs: 16, sm: 20 }
-          },
-          '& .MuiSlider-track': {
-            height: { xs: 3, sm: 4 }
-          },
-          '& .MuiSlider-rail': {
-            height: { xs: 3, sm: 4 }
-          }
-        }}
-      />
+      <Box sx={{ 
+        width: '100%',
+        position: 'relative',
+        px: { xs: 0.5, sm: 1 }
+      }}>
+        <Slider
+          value={steppedValue}
+          onChange={(_, newValue) => {
+            if (Array.isArray(newValue) && newValue.length === 2) {
+              const [minVal, maxVal] = newValue;
+              const steppedMin = Math.max(min, Math.min(max, Math.round(minVal || min)));
+              const steppedMax = Math.max(min, Math.min(max, Math.round(maxVal || max)));
+              onChange([steppedMin, steppedMax]);
+            }
+          }}
+          valueLabelDisplay="auto"
+          valueLabelFormat={formatTime}
+          min={min}
+          max={max}
+          step={step}
+          sx={{ 
+            color: 'primary.main',
+            width: '100%',
+            maxWidth: '100%',
+            height: 6,
+            padding: '12px 0',
+            '& .MuiSlider-thumb': {
+              borderRadius: '50%',
+              width: { xs: 18, sm: 20 },
+              height: { xs: 18, sm: 20 },
+              backgroundColor: 'white',
+              border: '2px solid',
+              borderColor: 'primary.main',
+              boxShadow: '0 2px 4px rgba(0,0,0,0.15)',
+              transition: 'all 0.2s ease-in-out',
+              '&:hover': {
+                boxShadow: '0 4px 8px rgba(0,0,0,0.25)',
+                transform: 'scale(1.15)',
+              },
+              '&:focus': {
+                boxShadow: '0 4px 8px rgba(0,0,0,0.25)',
+              },
+              '&.Mui-active': {
+                boxShadow: '0 4px 12px rgba(239, 119, 34, 0.4)',
+                transform: 'scale(1.2)',
+              }
+            },
+            '& .MuiSlider-track': {
+              height: 6,
+              borderRadius: '3px',
+              border: 'none',
+              backgroundColor: 'primary.main',
+              opacity: 1
+            },
+            '& .MuiSlider-rail': {
+              height: 6,
+              borderRadius: '3px',
+              backgroundColor: 'grey.300',
+              opacity: 1
+            },
+            '& .MuiSlider-valueLabel': {
+              backgroundColor: 'grey.800',
+              color: 'white',
+              borderRadius: '6px',
+              padding: '4px 8px',
+              fontSize: '0.75rem',
+              fontWeight: 500,
+              '&:before': {
+                display: 'none'
+              }
+            }
+          }}
+        />
+      </Box>
     </Box>
   );
 };

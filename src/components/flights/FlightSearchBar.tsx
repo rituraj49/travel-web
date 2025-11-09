@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Box, Button, Typography, RadioGroup, FormControlLabel, Radio, Paper, CircularProgress, IconButton, TextField } from "@mui/material";
+import { Box, Button, Typography, RadioGroup, FormControlLabel, Radio, Paper, CircularProgress, IconButton, TextField, useMediaQuery, useTheme } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -52,6 +52,8 @@ interface MultiCitySegment {
  */
 function FlightSearchBar() {
   const { t } = useTranslation();
+  const theme = useTheme();
+  const isSmallScreen = useMediaQuery(theme.breakpoints.down('sm'));
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { params, loading, fromInput, fromSuggestions, fromLoading, toInput, toSuggestions, toLoading } = 
@@ -333,18 +335,26 @@ function FlightSearchBar() {
   return (
       <>
         <Paper
-          elevation={8}
+          elevation={0}
           sx={{
-            p: 4,
-            borderRadius: 3,
-            bgcolor: "background",
+            p: { xs: 0.75, sm: 3, md: 4 },
+            borderRadius: { xs: 1.5, sm: 3 },
+            bgcolor: "white",
             maxWidth: "1400px",
             width: "100%",
-            boxShadow: 8,
+            boxShadow: 'none',
+            border: '1px solid',
+            borderColor: 'grey.300',
           }}
         >
           {/* Trip Type Selection - Left aligned */}
-          <Box sx={{ mb: 4, display: "flex", justifyContent: "flex-start" }}>
+          <Box sx={{ 
+            mb: { xs: 0.75, sm: 3, md: 4 }, 
+            display: "flex", 
+            justifyContent: "flex-start",
+            flexWrap: 'wrap',
+            gap: { xs: 0.25, sm: 2 }
+          }}>
             <RadioGroup
               row
               value={tripType}
@@ -353,62 +363,99 @@ function FlightSearchBar() {
                 setTripType(e.target.value)
               }
             }
-              sx={{ gap: 2 }}
+              sx={{ gap: { xs: 0, sm: 2 }, flexWrap: 'wrap', margin: 0 }}
             >
               <FormControlLabel 
                 value="roundtrip" 
-                control={<Radio size="small" />} 
+                control={<Radio size="small" sx={{ padding: { xs: '3px', sm: '9px' } }} />} 
                 label={t("fsForm.roundTrip")} 
-                sx={{ mr: 2 }}
+                sx={{ 
+                  mr: { xs: 0, sm: 2 }, 
+                  fontSize: { xs: '0.6rem', sm: '0.875rem' },
+                  '& .MuiFormControlLabel-label': {
+                    fontSize: { xs: '0.6rem', sm: '0.875rem' },
+                    paddingLeft: { xs: '1px', sm: '4px' },
+                    lineHeight: { xs: 1.2, sm: 1.5 }
+                  }
+                }}
               />
               <FormControlLabel 
                 value="oneway" 
-                control={<Radio size="small" />} 
+                control={<Radio size="small" sx={{ padding: { xs: '3px', sm: '9px' } }} />} 
                 label={t("fsForm.oneWay")} 
-                sx={{ mr: 2 }}
+                sx={{ 
+                  mr: { xs: 0, sm: 2 }, 
+                  fontSize: { xs: '0.6rem', sm: '0.875rem' },
+                  '& .MuiFormControlLabel-label': {
+                    fontSize: { xs: '0.6rem', sm: '0.875rem' },
+                    paddingLeft: { xs: '1px', sm: '4px' },
+                    lineHeight: { xs: 1.2, sm: 1.5 }
+                  }
+                }}
               />
               <FormControlLabel 
                 value="multicity" 
-                control={<Radio size="small" />} 
-                label={t("fsForm.multiCity")} 
+                control={<Radio size="small" sx={{ padding: { xs: '3px', sm: '9px' } }} />} 
+                label={t("fsForm.multiCity")}
+                sx={{ 
+                  fontSize: { xs: '0.6rem', sm: '0.875rem' },
+                  '& .MuiFormControlLabel-label': {
+                    fontSize: { xs: '0.6rem', sm: '0.875rem' },
+                    paddingLeft: { xs: '1px', sm: '4px' },
+                    lineHeight: { xs: 1.2, sm: 1.5 }
+                  }
+                }}
               />
             </RadioGroup>
           </Box>
 
           {/* Multi-city UI */}
           {tripType === "multicity" && (
-            <Box sx={{ mb: 3 }}>
+            <Box sx={{ mb: { xs: 1, sm: 3 } }}>
               {multiCitySegments.map((segment, index) => (
                 <Box 
                   key={segment.id} 
                   sx={{ 
-                    mb: 2, 
-                    p: 2, 
+                    mb: { xs: 0.75, sm: 2 }, 
+                    p: { xs: 0.75, sm: 2 }, 
                     border: "1px solid", 
-                    borderColor: "divider", 
-                    borderRadius: 2,
+                    borderColor: "grey.300", 
+                    borderRadius: { xs: 1.25, sm: 2 },
+                    bgcolor: 'white',
                     position: "relative"
                   }}
                 >
-                  <Box sx={{ display: "flex", gap: 2, mb: 2 }}>
-                    <Typography variant="caption" sx={{ fontWeight: 600, color: "primary.main" }}>
+                  <Box sx={{ display: "flex", gap: { xs: 0.75, sm: 2 }, mb: { xs: 0.75, sm: 2 } }}>
+                    <Typography variant="caption" sx={{ fontWeight: 600, color: "primary.main", fontSize: { xs: '0.6rem', sm: '0.75rem' } }}>
                       {t("fsForm.trip")} {index + 1}
                     </Typography>
                     {multiCitySegments.length > 1 && (
                       <IconButton
                         size="small"
                         onClick={() => handleRemoveSegment(segment.id)}
-                        sx={{ ml: "auto", color: "error.main" }}
+                        sx={{ 
+                          ml: "auto", 
+                          color: "error.main",
+                          padding: { xs: '3px', sm: '8px' }
+                        }}
                       >
-                        <DeleteIcon fontSize="small" />
+                        <DeleteIcon fontSize={isSmallScreen ? "small" : "medium"} />
                       </IconButton>
                     )}
                   </Box>
 
-                  <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap", alignItems: "flex-end" }}>
+                  <Box sx={{ 
+                    display: "flex", 
+                    gap: { xs: 0.75, sm: 2 }, 
+                    flexWrap: "wrap", 
+                    alignItems: "flex-end" 
+                  }}>
                     {/* From */}
-                    <Box sx={{ flex: "1 1 200px", minWidth: "200px" }}>
-                      <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
+                    <Box sx={{ 
+                      flex: { xs: "1 1 100%", sm: "1 1 calc(50% - 8px)", md: "1 1 200px" }, 
+                      minWidth: { xs: "100%", sm: "200px" }
+                    }}>
+                      <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
                         {t('fsForm.origin')}
                       </Typography>
                       <LocationAutocomplete 
@@ -430,8 +477,11 @@ function FlightSearchBar() {
                     </Box>
 
                     {/* To */}
-                    <Box sx={{ flex: "1 1 200px", minWidth: "200px" }}>
-                      <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
+                    <Box sx={{ 
+                      flex: { xs: "1 1 100%", sm: "1 1 calc(50% - 8px)", md: "1 1 200px" }, 
+                      minWidth: { xs: "100%", sm: "200px" }
+                    }}>
+                      <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
                         {t("fsForm.destination")}
                       </Typography>
                       <LocationAutocomplete 
@@ -453,18 +503,27 @@ function FlightSearchBar() {
                     </Box>
 
                     {/* Date */}
-                    <Box sx={{ flex: "0 0 150px", minWidth: "150px" }}>
-                      <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
+                    <Box sx={{ 
+                      flex: { xs: "1 1 100%", sm: "1 1 calc(50% - 8px)", md: "0 0 150px" }, 
+                      minWidth: { xs: "100%", sm: "150px" }
+                    }}>
+                      <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
                         {t("fsForm.departure")}
                       </Typography>
                       <TextField
                         value={segment.date ? segment.date.toLocaleDateString() : t("fsForm.selectDate")}
                         onClick={() => setSelectedDateIndex(index)}
                         size="small"
+                        fullWidth
                         sx={{
                           width: "100%",
+                          '& .MuiInputBase-root': {
+                            height: { xs: '32px', sm: '40px' }
+                          },
                           '& .MuiInputBase-input': {
-                            fontSize: inputFontSize,
+                            fontSize: inputFontSize || { xs: '0.65rem', sm: '1rem' },
+                            padding: { xs: '5px 8px', sm: '10px 14px' },
+                            cursor: 'pointer'
                           }
                         }}
                       />
@@ -472,9 +531,12 @@ function FlightSearchBar() {
                         <Paper
                           elevation={3}
                           sx={{
-                            position: "absolute",
+                            position: { xs: "fixed", sm: "absolute" },
                             zIndex: 1000,
-                            mt: 0.5
+                            mt: 0.5,
+                            left: { xs: "50%", sm: "auto" },
+                            transform: { xs: "translateX(-50%)", sm: "none" },
+                            maxWidth: { xs: "90vw", sm: "none" }
                           }}
                         >
                           <DateCalendar
@@ -495,9 +557,16 @@ function FlightSearchBar() {
               <Button
                 variant="outlined"
                 size="small"
-                startIcon={<AddIcon />}
+                startIcon={<AddIcon sx={{ fontSize: { xs: 14, sm: 20 } }} />}
                 onClick={handleAddSegment}
-                sx={{ mt: 1 }}
+                sx={{ 
+                  mt: { xs: 0.25, sm: 1 },
+                  fontSize: { xs: '0.65rem', sm: '0.875rem' },
+                  py: { xs: 0.4, sm: 0.75 },
+                  px: { xs: 0.75, sm: 1.5 },
+                  height: { xs: '30px', sm: 'auto' },
+                  minHeight: { xs: '30px', sm: 'auto' }
+                }}
               >
                 {t("fsForm.addAnotherTrip")}
               </Button>
@@ -508,13 +577,17 @@ function FlightSearchBar() {
           {tripType !== "multicity" && (
             <Box sx={{ 
               display: "flex", 
-              gap: 3, 
+              gap: { xs: 0.75, sm: 2, md: 3 }, 
               alignItems: "flex-end", 
               flexWrap: "wrap",
             }}>
               {/* From */}
-              <Box sx={{ flex: "1.70 1 0", minWidth: "200px" }}>
-                <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
+              <Box sx={{ 
+                flex: { xs: "1 1 100%", sm: "1 1 calc(50% - 8px)", md: "1.70 1 0" }, 
+                minWidth: { xs: "100%", sm: "200px" },
+                maxWidth: { xs: "100%", sm: "none" }
+              }}>
+                <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
                   {t('fsForm.origin')}
                 </Typography>
                 <LocationAutocomplete 
@@ -532,8 +605,12 @@ function FlightSearchBar() {
               </Box>
 
               {/* To */}
-              <Box sx={{ flex: "1.70 1 0", minWidth: "200px" }}>
-                <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
+              <Box sx={{ 
+                flex: { xs: "1 1 100%", sm: "1 1 calc(50% - 8px)", md: "1.70 1 0" }, 
+                minWidth: { xs: "100%", sm: "200px" },
+                maxWidth: { xs: "100%", sm: "none" }
+              }}>
+                <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
                   {t("fsForm.destination")}
                 </Typography>
                 <LocationAutocomplete 
@@ -551,8 +628,12 @@ function FlightSearchBar() {
               </Box>
 
               {/* Departure/Return Date */}
-              <Box sx={{ flex: "0.30 1 0", minWidth: "150px" }}>
-                <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
+              <Box sx={{ 
+                flex: { xs: "1 1 100%", sm: "1 1 calc(50% - 8px)", md: "0.30 1 0" }, 
+                minWidth: { xs: "100%", sm: "150px" },
+                maxWidth: { xs: "100%", sm: "none" }
+              }}>
+                <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
                   {tripType === "oneway" ? t("fsForm.departure") : `${t("fsForm.departure")} - ${t("fsForm.return")}`}
                 </Typography>
                 <DateRangePicker 
@@ -569,8 +650,12 @@ function FlightSearchBar() {
               </Box>
 
               {/* Travelers and Cabin class */}
-              <Box sx={{ flex: "0.75 1 0", minWidth: "180px" }}>
-                <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
+              <Box sx={{ 
+                flex: { xs: "1 1 100%", sm: "1 1 calc(50% - 8px)", md: "0.75 1 0" }, 
+                minWidth: { xs: "100%", sm: "180px" },
+                maxWidth: { xs: "100%", sm: "none" }
+              }}>
+                <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
                   {t("fsForm.travelersAndClass")}
                 </Typography>
                 <TravelerAndClassSelector fontSize={inputFontSize} />
@@ -582,20 +667,25 @@ function FlightSearchBar() {
                 size="small"
                 onClick={handleSearch}
                 disabled={!params.from || !params.to || !params.departureDate || loading}
+                fullWidth={isSmallScreen}
                 sx={{
-                  minWidth: "120px",
-                  height: "40px",
-                  borderRadius: 2,
+                  minWidth: { xs: "100%", sm: "120px" },
+                  width: { xs: "100%", sm: "auto" },
+                  height: { xs: "34px", sm: "40px" },
+                  borderRadius: { xs: 1.25, sm: 2 },
                   textTransform: "none",
-                  fontSize: "0.875rem",
+                  fontSize: { xs: "0.7rem", sm: "0.875rem" },
                   fontWeight: 600,
-                  flex: "0 0 auto",
+                  flex: { xs: "1 1 100%", sm: "0 0 auto" },
+                  mt: { xs: 0.25, sm: 0 },
+                  px: { xs: 1.25, sm: 2 },
+                  py: { xs: 0.25, sm: 0.5 }
                 }}
                 startIcon={
                   loading ? (
-                    <CircularProgress size={16} color="inherit" />
+                    <CircularProgress size={isSmallScreen ? 12 : 16} color="inherit" />
                   ) : (
-                    <SearchIcon sx={{ fontSize: 18 }} />
+                    <SearchIcon sx={{ fontSize: { xs: 14, sm: 18 } }} />
                   )
                 }
               >
@@ -608,14 +698,18 @@ function FlightSearchBar() {
           {tripType === "multicity" && (
             <Box sx={{ 
               display: "flex", 
-              gap: 3, 
+              gap: { xs: 1, sm: 3 }, 
               alignItems: "flex-end", 
               flexWrap: "wrap",
-              justifyContent: "flex-end"
+              justifyContent: { xs: "stretch", sm: "flex-end" },
+              mt: { xs: 1, sm: 0 }
             }}>
               {/* Travelers and Cabin class */}
-              <Box sx={{ flex: "0 0 250px" }}>
-                <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
+              <Box sx={{ 
+                flex: { xs: "1 1 100%", sm: "0 0 250px" },
+                minWidth: { xs: "100%", sm: "250px" }
+              }}>
+                <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
                   {t("fsForm.travelersAndClass")}
                 </Typography>
                 <TravelerAndClassSelector fontSize={inputFontSize} />
@@ -627,20 +721,24 @@ function FlightSearchBar() {
                 size="small"
                 onClick={handleSearch}
                 disabled={loading || multiCitySegments.some(seg => !seg.from || !seg.to || !seg.date)}
+                fullWidth={isSmallScreen}
                 sx={{
-                  minWidth: "120px",
-                  height: "40px",
-                  borderRadius: 2,
+                  minWidth: { xs: "100%", sm: "120px" },
+                  width: { xs: "100%", sm: "auto" },
+                  height: { xs: "34px", sm: "40px" },
+                  borderRadius: { xs: 1.25, sm: 2 },
                   textTransform: "none",
-                  fontSize: "0.875rem",
+                  fontSize: { xs: "0.7rem", sm: "0.875rem" },
                   fontWeight: 600,
-                  flex: "0 0 auto",
+                  flex: { xs: "1 1 100%", sm: "0 0 auto" },
+                  px: { xs: 1.25, sm: 2 },
+                  py: { xs: 0.25, sm: 0.5 }
                 }}
                 startIcon={
                   loading ? (
-                    <CircularProgress size={16} color="inherit" />
+                    <CircularProgress size={isSmallScreen ? 12 : 16} color="inherit" />
                   ) : (
-                    <SearchIcon sx={{ fontSize: 18 }} />
+                    <SearchIcon sx={{ fontSize: { xs: 14, sm: 18 } }} />
                   )
                 }
               >

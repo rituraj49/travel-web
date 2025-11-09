@@ -97,11 +97,20 @@ export default function DateRangePicker(
             <TextField 
                 onClick={handleClick}
                 value={formatRange()}
-                sx={fontSize ? {
+                size="small"
+                sx={{
+                    width: '100%',
+                    '& .MuiInputBase-root': {
+                        height: { xs: '32px', sm: '40px' },
+                        fontSize: fontSize || { xs: '0.65rem', sm: '1rem' }
+                    },
                     '& .MuiInputBase-input': {
-                        fontSize: fontSize,
+                        fontSize: fontSize || { xs: '0.65rem', sm: '1rem' },
+                        padding: { xs: '5px 8px', sm: '10px 14px' },
+                        height: { xs: '32px', sm: '40px' },
+                        cursor: 'pointer'
                     }
-                } : undefined}
+                }}
             />
             <Popover
                 open={open}

@@ -145,25 +145,30 @@ function LocationAutocomplete({
                     sx={{
                         transition: 'all 0.3s ease-in-out',
                         zIndex: isOpen ? 1000 : 1,
-                        // backgroundColor: isOpen ? 'white' : 'transparent',   
                         borderRadius: 1,
                         '& .MuiAutocomplete-inputRoot': {
                             transition: 'all 0.3s ease-in-out',
                             minWidth: 'auto',
-                            // transform: isOpen ? 'scale(1.02)' : 'scale(1)',
-                            // backgroundColor: 'white',
+                            height: size === 'small' ? { xs: '32px', sm: '40px' } : { xs: '36px', sm: '56px' },
                             '& .MuiInputBase-input': {
-                                fontSize: fontSize || undefined,
+                                fontSize: fontSize || { xs: '0.65rem', sm: '1rem' },
+                                padding: size === 'small' 
+                                    ? { xs: '5px 4px 5px 0', sm: '10px 4px 10px 0' }
+                                    : { xs: '8px 4px 8px 0', sm: '16px 4px 16px 0' }
                             }
                         }
                     }}
                     slotProps={{
                         input: {
                             ...params.InputProps,
-                            startAdornment: <FlightTakeoffIcon sx={{ mr: 0.5, color: "action.active", fontSize: 18 }} />,
+                            startAdornment: <FlightTakeoffIcon sx={{ 
+                                mr: { xs: 0.25, sm: 0.5 }, 
+                                color: "action.active", 
+                                fontSize: { xs: 16, sm: 18 } 
+                            }} />,
                             endAdornment: (
                                 <>
-                                {loading ? <CircularProgress size={16} /> : null}
+                                {loading ? <CircularProgress size={size === 'small' ? 14 : 16} /> : null}
                                 {params.InputProps.endAdornment}
                                 </>
                             ),

@@ -155,6 +155,7 @@
         "stop": "stop",
         "stops": "stops",
         "selectFlight": "Select Flight",
+        "select": "Select",
         "selectOutbound": "Select Outbound",
         "selectReturn": "Select Return",
         "duration": "Duration"
