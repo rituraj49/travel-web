@@ -1,4 +1,4 @@
-import { Box, Card, CardContent, Typography, Chip, Button, Divider, Avatar } from "@mui/material";
+import { Box, Card, CardContent, Typography, Chip, Button, Divider, Avatar, Stack, Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../redux/store/hooks";
 import { setSelectedFlight, fetchFareQuote } from "../../redux/slices/bookingSlice";
@@ -8,9 +8,12 @@ import FlightLandIcon from '@mui/icons-material/FlightLand';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import AirplanemodeActiveIcon from '@mui/icons-material/AirplanemodeActive';
 import { getAirlineLogo, extractCarrierCode } from "../../utils/airlineLogos";
-import { formatDurationString, formatTime24 } from "../../utils/dateFormatter";
+import { formatDateTime, formatDateWithWeekday, formatDurationString, formatTime24 } from "../../utils/dateFormatter";
 import { useTranslation } from "react-i18next";
 import type { TBOFlight } from "../../types/flightTypes";
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ConnectingAirportsIcon from '@mui/icons-material/ConnectingAirports';
+import { legsPerTrip } from "../../utils/bookingUtils";
 
 interface FlightCardProps {
   flight: TBOFlight;
@@ -95,15 +98,126 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
     }
   };
 
-  const tripsMap = flight.flightLegs.reduce((acc: any, leg: any) => {
-    if (!acc[leg.tripNo]) acc[leg.tripNo] = [];
-
-    acc[leg.tripNo].push(leg);
-
-    return acc;
-  }, {});
+  const tripsMap = legsPerTrip(flight);
 
   return (
+    // <Card sx={{ maxWidth: 800, margin: "auto", mt: 3, boxShadow: 3 }}>
+    //   <CardContent>
+    //       {/* Top Info */}
+    //       <Box display="flex" justifyContent="space-between" alignItems="center">
+    //       <Typography variant="h6" color="primary">
+    //           {"trip.from"} → {"trip.to"}
+    //       </Typography>
+    //       <Typography variant="subtitle1" color="text.secondary">
+    //           {/* {flight.oneWay ? "One-way" : "Round-trip"} */}
+    //           One-way
+    //       </Typography>
+    //       </Box>
+
+    //       <Box display="flex" justifyContent="space-between" alignItems="center">
+    //           <Stack direction="row" spacing={2} mt={0.5} mb={1.5}>
+    //               <Chip label={`${"trip.stops"} stop$s`} />
+    //               <Chip label={`Duration: ${"trip.totalFlightDuration"}`} />
+    //               <Chip label={`Layovers: ${"trip.totalLayoverDuration"}`} />
+    //           </Stack>
+    //           <Chip 
+    //               component={"button"}
+    //               // onClick={()=>handleBookNow(flight)} 
+    //               label={`Book now`} 
+    //               color="primary" sx={{mb: 1.5}} 
+    //           />
+    //           {/* <Button variant="contained" color="primary" sx={{borderRadius: 10}}>Book Now</Button> */}
+    //       </Box>
+
+    //       <Divider />
+
+    //       {/* Flight Legs */}
+    //       <Accordion sx={{ mt: 2, boxShadow: 'none', '&:before': { display: 'none' } }}>
+    //           <AccordionSummary 
+    //               expandIcon={<ExpandMoreIcon />}
+    //               sx={{ px: 0, py: 1, borderBottom: '1px solid #ccc'}}
+    //           >
+    //               <Typography variant="subtitle1" color="primary" sx={{ fontWeight: 'bold'}}>
+    //                   Flight Details
+    //               </Typography>
+    //           </AccordionSummary>
+    //           <AccordionDetails>
+    //               {/* {trip.legs.map((leg) => ( */}
+    //               { tripsMap && Object.keys(tripsMap).map((tripNo: string, tripIndex: number) => {
+    //         const flightLegsPerTrip = tripsMap[tripNo];
+    //         const firstLeg = flightLegsPerTrip[0];
+    //         const lastLeg = flightLegsPerTrip[flightLegsPerTrip.length - 1];
+
+    //         const primaryCarrierCode = extractCarrierCode(firstLeg.carrierCode || firstLeg.carrierName || '');
+    //         const primaryCarrierLogo = getAirlineLogo(primaryCarrierCode);
+
+    //         // Calculate total duration from first leg
+    //         const totalDuration = flightLegsPerTrip.reduce((acc: number, leg: any) => {
+    //           // const hours = leg.duration.split(' ')[0].replace('h','');
+    //           const [hrs, mins] = leg.duration.split("h").map((part: string) => parseInt(part.replace('m', '')));
+    //           return acc + (hrs * 60) + mins;
+    //         }, 0);
+    //         const stops = flightLegsPerTrip.length - 1;
+    //         return (
+    //           <>
+    //           {
+    //             flightLegsPerTrip.map((leg: any) => (
+    //                   <Box key={leg.legNo} mb={2}>
+    //                   <Typography variant="subtitle2" gutterBottom>
+    //                       {leg.operatingCarrierCode} {leg.flightNumber}
+    //                   </Typography>
+    //                   <Stack direction="row" spacing={3} alignItems="center">
+    //                       <FlightTakeoffIcon color="action" />
+    //                       <Box>
+    //                       <Typography>{leg.departureAirport} (Terminal {leg.departureTerminal})</Typography>
+    //                       <Typography variant="body2" color="text.secondary">
+    //                           {new Date(leg.departureDateTime).toLocaleString()}
+    //                       </Typography>
+    //                       </Box>
+
+    //                   <Stack direction="column" spacing={0} alignItems="center">
+    //                       <ConnectingAirportsIcon color="disabled" />
+    //                       <Typography variant="caption">{leg.duration}</Typography>
+    //                   </Stack>
+    //                       <FlightLandIcon color="action" />
+    //                       <Box>
+    //                       <Typography>{leg.arrivalAirport} (Terminal {leg.arrivalTerminal})</Typography>
+    //                       <Typography variant="body2" color="text.secondary">
+    //                           {new Date(leg.arrivalDateTime).toLocaleString()}
+    //                       </Typography>
+    //                       </Box>
+    //                   </Stack>
+
+    //                   {leg.layoverAfter && (
+    //                       <Typography color="text.secondary">
+    //                       {leg.layoverAfter} layover in {leg.arrivalAirport}
+    //                       </Typography>
+    //                   )}
+    //                   <Divider variant="middle" sx={{ mt: 2 }} />
+    //                   </Box>
+    //             ))
+    //           }
+    //           </>
+    //               )})}
+    //           </AccordionDetails>
+    //       </Accordion>
+
+    //       {/* Pricing */}
+    //       <Box mt={2} display="flex" justifyContent="space-between">
+    //           <Typography variant="body2" color="text.secondary">
+    //               Seats Available: 9
+    //           </Typography>
+    //           <Box textAlign="right">
+    //               <Typography variant="subtitle2" sx={{ fontWeight: 'bold'}}>
+    //                   Price: $ 325
+    //               </Typography>
+    //               {/* <Typography variant="body2" color="text.secondary">
+    //               Base: {flight.basePrice} {flight.currencyCode}
+    //               </Typography> */}
+    //           </Box>
+    //       </Box>
+    //   </CardContent>
+    //   </Card>
     <Card
       sx={{
         mb: 1,
@@ -131,6 +245,7 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
             const totalDuration = flightLegsPerTrip.reduce((acc: number, leg: any) => {
               // const hours = leg.duration.split(' ')[0].replace('h','');
               const [hrs, mins] = leg.duration.split("h").map((part: string) => parseInt(part.replace('m', '')));
+              // const [layHrs, layMins] = leg?.layoverDuration.split("h").map((part: string) => parseInt(part.replace('m', '')));
               return acc + (hrs * 60) + mins;
             }, 0);
             const stops = flightLegsPerTrip.length - 1;
@@ -177,7 +292,7 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
                       {firstLeg.departureCityName ? `${firstLeg.departureCityName} (${firstLeg.departureAirport})` : firstLeg.departureAirport}
                     </Typography>
                     <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
-                      {formatTime24(firstLeg.departureDateTime)}
+                      {formatDateWithWeekday(firstLeg.departureDateTime)}
                     </Typography>
                   </Box>
 
@@ -209,7 +324,7 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
                       {lastLeg.arrivalCityName ? `${lastLeg.arrivalCityName} (${lastLeg.arrivalAirport})` : lastLeg.arrivalAirport}
                     </Typography>
                     <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
-                      {formatTime24(lastLeg.arrivalDateTime)}
+                      {formatDateTime(lastLeg.arrivalDateTime)}
                     </Typography>
                   </Box>
                 </Box>
@@ -220,7 +335,7 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
                   {
                     flightLegsPerTrip.map((leg: any, index: number) => {
                       return (
-                        <>
+                        <Box key={index}>
                           {
                             leg.layoverDuration && index < flightLegsPerTrip.length - 1 && (
                               <Box
@@ -244,7 +359,7 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
                               </Box>
                             )
                           }
-                        </>
+                        </Box>
                       )
                     })
                   }

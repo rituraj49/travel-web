@@ -21,6 +21,7 @@ import { formatDate, formatTime12, formatDateWithWeekday } from "../utils/dateFo
 import { useTranslation } from "react-i18next";
 import type { TboFetchFlightBookingRequest } from "../types/flightTypes";
 import BookingConfirmationPage from "../components/booking/BookingConfirmationPage";
+import BookingSummary from "../components/booking/BookingSummary";
 
 interface Traveler {
   id: string;
@@ -79,21 +80,21 @@ interface FlightOffer {
 }
 
 interface BookingData {
-  orderId: string;
+  bookingId: string;
   travelers: Traveler[];
   flightOffer: FlightOffer;
 }
 
 const CheckBooking: React.FC = () => {
   const { t } = useTranslation();
-  const [orderId, setOrderId] = useState("");
+  const [bookingId, setBookingId] = useState("");
   const [bookingData, setBookingData] = useState<BookingData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
 
   const handleCheckBooking = async () => {
-    if (!orderId.trim()) {
+    if (!bookingId.trim()) {
       setError(t("checkBooking.enterOrderId"));
       return;
     }
@@ -104,7 +105,7 @@ const CheckBooking: React.FC = () => {
 
     try {
       const params: TboFetchFlightBookingRequest = {
-        bookingId: orderId.trim(),
+        bookingId: bookingId.trim(),
       }
       const response = await flights.fetchTboFlightBooking(params);
       setBookingData(response.data);
@@ -118,9 +119,9 @@ const CheckBooking: React.FC = () => {
   // Using imported formatDate, formatTime12, and formatDateWithWeekday from utils
 
   const handleCopyReference = async () => {
-    if (bookingData?.orderId) {
+    if (bookingData?.bookingId) {
       try {
-        await navigator.clipboard.writeText(bookingData.orderId);
+        await navigator.clipboard.writeText(bookingData.bookingId);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       } catch (err) {
@@ -153,10 +154,10 @@ const CheckBooking: React.FC = () => {
           <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
             <TextField
               fullWidth
-              label={t("checkBooking.orderId")}
+              label={t("checkBooking.bookingId")}
               variant="outlined"
-              value={orderId}
-              onChange={(e) => setOrderId(e.target.value)}
+              value={bookingId}
+              onChange={(e) => setBookingId(e.target.value)}
               placeholder={t("checkBooking.orderIdPlaceholder")}
               onKeyUp={(e) => {
                 if (e.key === "Enter") {
@@ -193,7 +194,8 @@ const CheckBooking: React.FC = () => {
         )}
         {
           bookingData &&
-          <BookingConfirmationPage bookingData={[bookingData]}/>
+          // <BookingConfirmationPage bookingData={[bookingData]}/>
+          <BookingSummary bookingData={[bookingData]}/>
         }
       </Container>
     </Box>

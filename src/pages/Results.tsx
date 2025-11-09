@@ -215,7 +215,8 @@ function Results() {
                   mt: 2,
                   borderRadius: '20px',
                   ml: 2,
-                  alignSelf: 'flex-start'
+                  alignSelf: 'flex-start',
+                  // display: { sm: 'none', md: 'block'}
                 }}
               >
                 <FlightSortAndFilter
@@ -317,7 +318,7 @@ function Results() {
             <Container maxWidth="lg" sx={{ py: 2 }}>
               {currentStep === "outbound" && <FetchFlights filteredData={filteredFlights} />}
               {currentStep === "return" && <FetchFlights filteredData={filteredFlights} />}
-              {currentStep === "summary" && (
+              {/* {currentStep === "summary" && (
                 <Box sx={{ textAlign: 'center', py: 4 }}>
                   <Typography variant="h5" sx={{ mb: 2 }}>
                     {t("results.flightSummary")}
@@ -326,7 +327,7 @@ function Results() {
                     {t("results.bothFlightsSelected")}
                   </Typography>
                 </Box>
-              )}
+              )} */}
             </Container>
           </Box>
         </Box>

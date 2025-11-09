@@ -1,4 +1,4 @@
-import { Box, Typography, Container, Card, CardContent, CardMedia } from "@mui/material";
+import { Box, Typography, Container, Card, CardContent, CardMedia, Button } from "@mui/material";
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import { useTranslation } from 'react-i18next';
 
@@ -128,6 +128,7 @@ function PopularDestinations() {
                     fontSize: '0.9rem'
                   }}
                 >
+                  <Button onClick={()=>console.log(destination.name.toLowerCase().replace(' ', ''))}>dest</Button>
                   {t(`destinations.${destination.name.toLowerCase().replace(' ', '')}.name`)}
                 </Typography>
               </Box>

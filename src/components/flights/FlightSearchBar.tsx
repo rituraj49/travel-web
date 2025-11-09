@@ -31,6 +31,7 @@ import { useTranslation } from "react-i18next";
 import { DateCalendar } from "@mui/x-date-pickers";
 import { locations } from "../../config/api/endpoints";
 import { resetBooking } from "../../redux/slices/bookingSlice";
+import { useKeycloak } from "@react-keycloak/web";
 
 interface MultiCitySegment {
   id: number;
@@ -39,6 +40,7 @@ interface MultiCitySegment {
   to: string;
   toInput: string;
   date: Date | null;
+  minDate?: Date | null;
   fromSuggestions: any[];
   toSuggestions: any[];
   fromLoading?: boolean;
@@ -51,6 +53,7 @@ interface MultiCitySegment {
  * @returns 
  */
 function FlightSearchBar() {
+  const { keycloak } = useKeycloak();
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -59,7 +62,7 @@ function FlightSearchBar() {
   
   const [tripType, setTripType] = useState("roundtrip");
   const [multiCitySegments, setMultiCitySegments] = useState<MultiCitySegment[]>([
-    { id: 1, from: "", fromInput: "", to: "", toInput: "", date: null, fromSuggestions: [], toSuggestions: [], fromLoading: false, toLoading: false }
+    { id: 1, from: "", fromInput: "", to: "", toInput: "", date: null, minDate: null, fromSuggestions: [], toSuggestions: [], fromLoading: false, toLoading: false }
   ]);
   const [selectedDateIndex, setSelectedDateIndex] = useState<number | null>(null);
   const inputFontSize = "0.75rem";
@@ -175,6 +178,7 @@ function FlightSearchBar() {
       to: "",
       toInput: "",
       date: null,
+      minDate: lastSegment.date,
       fromSuggestions: [],
       toSuggestions: [],
       fromLoading: false,
@@ -344,7 +348,7 @@ function FlightSearchBar() {
           }}
         >
           {/* Trip Type Selection - Left aligned */}
-          <Box sx={{ mb: 4, display: "flex", justifyContent: "flex-start" }}>
+          <Box sx={{ mb: 0, display: "flex", justifyContent: "flex-start" }}>
             <RadioGroup
               row
               value={tripType}
@@ -377,24 +381,24 @@ function FlightSearchBar() {
 
           {/* Multi-city UI */}
           {tripType === "multicity" && (
-            <Box sx={{ mb: 3 }}>
+            <Box sx={{ mb: 0 }}>
               {multiCitySegments.map((segment, index) => (
                 <Box 
                   key={segment.id} 
                   sx={{ 
-                    mb: 2, 
-                    p: 2, 
+                    mb: 1,
+                    p: 0, 
                     border: "1px solid", 
                     borderColor: "divider", 
                     borderRadius: 2,
                     position: "relative"
                   }}
                 >
-                  <Box sx={{ display: "flex", gap: 2, mb: 2 }}>
+                  <Box sx={{ display: "flex", gap: 2, mb: 0 }}>
                     <Typography variant="caption" sx={{ fontWeight: 600, color: "primary.main" }}>
                       {t("fsForm.trip")} {index + 1}
                     </Typography>
-                    {multiCitySegments.length > 1 && (
+                    {/* {multiCitySegments.length > 1 && (
                       <IconButton
                         size="small"
                         onClick={() => handleRemoveSegment(segment.id)}
@@ -402,13 +406,13 @@ function FlightSearchBar() {
                       >
                         <DeleteIcon fontSize="small" />
                       </IconButton>
-                    )}
+                    )} */}
                   </Box>
 
-                  <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap", alignItems: "flex-end" }}>
+                  <Box sx={{ mb: 0.5, mt: -1,  display: "flex", gap: 2, flexWrap: "wrap", alignItems: "flex-end" }}>
                     {/* From */}
                     <Box sx={{ flex: "1 1 200px", minWidth: "200px" }}>
-                      <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
+                      <Typography variant="caption" sx={{ mb: 0, fontWeight: 500, display: "block" }}>
                         {t('fsForm.origin')}
                       </Typography>
                       <LocationAutocomplete 
@@ -453,7 +457,7 @@ function FlightSearchBar() {
                     </Box>
 
                     {/* Date */}
-                    <Box sx={{ flex: "0 0 150px", minWidth: "150px" }}>
+                    <Box sx={{}}>
                       <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
                         {t("fsForm.departure")}
                       </Typography>
@@ -479,14 +483,21 @@ function FlightSearchBar() {
                         >
                           <DateCalendar
                             value={segment.date}
-                            onChange={(newDate: Date | null) => {
-                              console.log("Date selected: ", newDate);
-                              handleSegmentDateChange(newDate, segment.id);
-                            }}
+                            onChange={(newDate: Date | null) => handleSegmentDateChange(newDate, segment.id)}
+                            minDate={multiCitySegments.length > 1 ? segment.minDate ?? undefined : new Date()}
                           />
                         </Paper>
                       )}
                     </Box>
+                      {multiCitySegments.length > 1 && (
+                      <IconButton
+                        size="small"
+                        onClick={() => handleRemoveSegment(segment.id)}
+                        sx={{ ml: "auto", color: "error.main" }}
+                      >
+                        <DeleteIcon fontSize="small" />
+                      </IconButton>
+                    )}
                   </Box>
                 </Box>
               ))}

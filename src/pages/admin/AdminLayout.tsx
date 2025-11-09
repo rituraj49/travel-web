@@ -1,4 +1,4 @@
-import { AppBar, Box, Divider, Drawer, IconButton, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Toolbar, Typography } from '@mui/material';
+import { AppBar, Box, Button, Divider, Drawer, IconButton, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Toolbar, Typography } from '@mui/material';
 import { Outlet, useNavigate } from 'react-router-dom';
 import MenuIcon from "@mui/icons-material/Menu";
 import DashboardIcon from "@mui/icons-material/Dashboard";
@@ -7,10 +7,12 @@ import PeopleIcon from "@mui/icons-material/People";
 import SettingsIcon from "@mui/icons-material/Settings";
 import { useState } from 'react';
 import { theme } from '../../theme';
+import { useKeycloak } from '@react-keycloak/web';
 
 const drawerWidth = 240;
 
 function AdminLayout() {
+  const { keycloak } = useKeycloak();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const location = window.location.pathname;
@@ -58,23 +60,37 @@ function AdminLayout() {
         sx={{
           // width: { sm: `calc(100% - ${drawerWidth}px)` },
           // ml: { sm: `${drawerWidth}px` },
-          bgcolor: "primary.main",
+          bgcolor: "primary.light",
           color: "white",
         }}
       >
-          <Toolbar>
-          <IconButton
-            color="inherit"
-            aria-label="open drawer"
-            edge="start"
-            onClick={handleDrawerToggle}
-            sx={{ mr: 2, display: {  } }}
-          >
-            <MenuIcon />
-          </IconButton>
-          <Typography variant="h6" noWrap component="div">
-            Admin Dashboard
-          </Typography>
+        <Toolbar>
+          <Box>
+            <IconButton
+              color="inherit"
+              aria-label="open drawer"
+              edge="start"
+              onClick={handleDrawerToggle}
+              sx={{ mr: 2, display: {  } }}
+            >
+              <MenuIcon />
+            </IconButton>
+            <Typography variant="h6" noWrap component="div">
+              Admin Dashboard
+            </Typography>
+          </Box>
+          <Box sx={{ flexGrow: 1}}>
+            {
+              keycloak.authenticated ? (
+                <>
+                  <Typography variant="body1" align="right">
+                    Logged in as: {keycloak.tokenParsed?.preferred_username}
+                    <Button variant='contained' onClick={() => keycloak.logout()}>Logout</Button>
+                  </Typography>
+                </>
+              ) : null
+            }
+          </Box>
         </Toolbar>
       </AppBar>
       <Box
