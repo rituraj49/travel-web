@@ -106,8 +106,8 @@ const Booking: React.FC = () => {
     if (selectedFlight.return && loading && !fareQuote) {
         return (
             <Container maxWidth="md" sx={{ py: 4, textAlign: "center" }}>
-                <CircularProgress size={60} sx={{ color: '#EF7722', mb: 2 }} />
-                <Typography variant="h6" sx={{ color: '#666' }}>
+                <CircularProgress size={60} sx={{ color: 'primary.main', mb: 2 }} />
+                <Typography variant="h6" sx={{ color: 'text.secondary' }}>
                     Fetching updated flight prices...
                 </Typography>
             </Container>
@@ -142,7 +142,7 @@ const Booking: React.FC = () => {
     }
 
     return (
-        <Box sx={{ minHeight: "100vh", bgcolor: "#f5f5f5" }}>
+        <Box sx={{ minHeight: "100vh", bgcolor: "grey.100" }}>
             <Container maxWidth="lg" sx={{ py: 3 }}>
                 {/* Header */}
                 <Box sx={{ mb: 3 }}>
@@ -156,7 +156,7 @@ const Booking: React.FC = () => {
                             {activeStep === 0 ? t("bookingPage.backToResults") : t("bookingPage.back")}
                         </Button>
                     )}
-                    <Typography variant="h4" sx={{ fontWeight: 600, color: "#EF7722", mb: 3 }}>
+                    <Typography variant="h4" sx={{ fontWeight: 600, color: "primary.main", mb: 3 }}>
                         {activeStep === 4 && flightBooking 
                             ? t("checkBooking.bookingConfirmed") 
                             : t("checkBooking.completeBooking")
@@ -181,14 +181,14 @@ const Booking: React.FC = () => {
                                             "& .MuiStepLabel-label": {
                                                 fontSize: "0.875rem",
                                                 fontWeight: activeStep === index ? 600 : 400,
-                                                color: activeStep === index ? "#EF7722" : "inherit",
+                                                color: activeStep === index ? "primary.main" : "inherit",
                                             },
                                             "& .MuiStepIcon-root": {
                                                 "&.Mui-active": {
-                                                    color: "#EF7722",
+                                                    color: "primary.main",
                                                 },
                                                 "&.Mui-completed": {
-                                                    color: "#4caf50",
+                                                    color: "success.main",
                                                 },
                                             },
                                         }}
@@ -228,7 +228,7 @@ const Booking: React.FC = () => {
                                     p: 3, 
                                     borderRadius: 2, 
                                     bgcolor: "background",
-                                    boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
+                                    boxShadow: 8,
                                     position: { lg: "sticky" }, 
                                     top: 90,
                                     width: "100%"
@@ -271,7 +271,7 @@ const Booking: React.FC = () => {
                                                     
                                                     <Box sx={{ display: "flex", justifyContent: "space-between", fontWeight: 600 }}>
                                                         <Typography variant="h6">{t("bookingPage.total")}</Typography>
-                                                        <Typography variant="h6" sx={{ color: "#EF7722" }}>
+                                                        <Typography variant="h6" sx={{ color: "primary.main" }}>
                                                             {selectedFlight.currencyCode} {selectedFlight.totalPrice}
                                                         </Typography>
                                                     </Box>

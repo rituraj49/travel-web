@@ -159,7 +159,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
   // Show success page after booking
   if (showSuccessPage && bookingResponse) {
     return (
-      <Box sx={{ maxWidth: 900, mx: "auto", p: { xs: 2, md: 3 }, bgcolor: "#f5f5f5", minHeight: "100vh" }}>
+      <Box sx={{ maxWidth: 900, mx: "auto", p: { xs: 2, md: 3 }, bgcolor: "grey.100", minHeight: "100vh" }}>
         {/* Success Header */}
         <Paper
           sx={{
@@ -167,15 +167,24 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
             mb: 3,
             borderRadius: 1,
             textAlign: "center",
-            border: "1px solid #e0e0e0"
+            border: 1,
+            borderColor: "divider"
           }}
         >
-          <CheckCircleIcon sx={{ color: "#4caf50", fontSize: 56, mb: 2 }} />
+          <CheckCircleIcon sx={{ color: "success.main", fontSize: 56, mb: 2 }} />
           <Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
             Booking Confirmed
           </Typography>
           <Divider sx={{ my: 2 }} />
-          <Box sx={{ bgcolor: "#fff4ec", p: 2, borderRadius: 1, mb: 2, border: "1px solid #EF7722" }}>
+          <Box sx={{ 
+            bgcolor: "primary.light", 
+            opacity: 0.1,
+            p: 2, 
+            borderRadius: 1, 
+            mb: 2, 
+            border: 1, 
+            borderColor: "primary.main" 
+          }}>
             <Typography variant="body2" color="text.secondary" gutterBottom>
               Booking Reference
             </Typography>
@@ -189,15 +198,15 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
                 sx={{
                   minWidth: "auto",
                   p: 0.5,
-                  color: copied ? "#4caf50" : "#EF7722",
-                  "&:hover": { bgcolor: "rgba(239, 119, 34, 0.1)" }
+                  color: copied ? "success.main" : "primary.main",
+                  "&:hover": { bgcolor: "primary.light", opacity: 0.1 }
                 }}
               >
                 <ContentCopyIcon sx={{ fontSize: 18 }} />
               </Button>
             </Box>
             {copied && (
-              <Typography variant="caption" sx={{ color: "#4caf50", mt: 0.5, display: "block" }}>
+              <Typography variant="caption" sx={{ color: "success.main", mt: 0.5, display: "block" }}>
                 Copied!
               </Typography>
             )}
@@ -208,7 +217,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
         </Paper>
 
         {/* Booking Summary */}
-        <Paper sx={{ p: 3, mb: 3, borderRadius: 1, border: "1px solid #e0e0e0" }}>
+        <Paper sx={{ p: 3, mb: 3, borderRadius: 1, border: 1, borderColor: "divider" }}>
           <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, mb: 2 }}>
             Booking Summary
           </Typography>
@@ -240,7 +249,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
             Passenger Information
           </Typography>
           {bookingResponse.travelers.map((traveler, index) => (
-            <Box key={traveler.dateOfBirth} sx={{ mb: 2, pb: 2, borderBottom: index < bookingResponse.travelers.length - 1 ? "1px solid #e0e0e0" : "none" }}>
+            <Box key={traveler.dateOfBirth} sx={{ mb: 2, pb: 2, borderBottom: index < bookingResponse.travelers.length - 1 ? 1 : "none", borderColor: "divider" }}>
               <Typography variant="body2" fontWeight={600} gutterBottom>
                 Passenger {index + 1}
               </Typography>
@@ -260,7 +269,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
         </Paper>
 
         {/* Flight Itinerary */}
-        <Paper sx={{ p: 3, mb: 3, borderRadius: 1, border: "1px solid #e0e0e0" }}>
+        <Paper sx={{ p: 3, mb: 3, borderRadius: 1, border: 1, borderColor: "divider" }}>
           <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, mb: 2 }}>
             Flight Itinerary
           </Typography>
@@ -269,7 +278,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
           {bookingResponse.flightOffer.trips.map((trip) => (
             <Box key={trip.tripNo} sx={{ mb: 3 }}>
               {/* Trip Header */}
-              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2, p: 2, bgcolor: "#f9f9f9", borderRadius: 1 }}>
+              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2, p: 2, bgcolor: "grey.50", borderRadius: 1 }}>
                 <Box>
                   <Typography variant="subtitle1" fontWeight={600}>
                     {trip.from} → {trip.to}
@@ -278,7 +287,13 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
                     {trip.stops === 0 ? "Non-stop" : `${trip.stops} stop${trip.stops > 1 ? "s" : ""}`} • {trip.totalFlightDuration}
                   </Typography>
                 </Box>
-                <Chip label={trip.tripType} size="small" sx={{ bgcolor: "#fff4ec", color: "#EF7722", border: "1px solid #EF7722" }} />
+                <Chip label={trip.tripType} size="small" sx={{ 
+                  bgcolor: "primary.light", 
+                  opacity: 0.1,
+                  color: "primary.main", 
+                  border: 1, 
+                  borderColor: "primary.main" 
+                }} />
               </Box>
 
               {/* Flight Legs */}
@@ -335,7 +350,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
 
                   {/* Layover */}
                   {leg.layoverAfter && legIndex < trip.legs.length - 1 && (
-                    <Box sx={{ pl: 2, py: 1.5, mb: 2, borderLeft: "2px dashed #e0e0e0", ml: 2 }}>
+                    <Box sx={{ pl: 2, py: 1.5, mb: 2, borderLeft: 2, borderLeftStyle: "dashed", borderColor: "divider", ml: 2 }}>
                       <Typography variant="body2" color="text.secondary">
                         Layover: {leg.layoverAfter} at {leg.arrivalAirport}
                       </Typography>
@@ -354,8 +369,6 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
             fullWidth
             onClick={handleGoHome}
             sx={{
-              bgcolor: "#EF7722",
-              "&:hover": { bgcolor: "#D65A0A" },
               textTransform: "none",
               py: 1.5,
             }}
@@ -370,9 +383,6 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
             sx={{
               textTransform: "none",
               py: 1.5,
-              color: "#EF7722",
-              borderColor: "#EF7722",
-              "&:hover": { borderColor: "#D65A0A", bgcolor: "rgba(239, 119, 34, 0.04)" }
             }}
           >
             Download Booking
@@ -385,9 +395,6 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
             sx={{
               textTransform: "none",
               py: 1.5,
-              color: "#EF7722",
-              borderColor: "#EF7722",
-              "&:hover": { borderColor: "#D65A0A", bgcolor: "rgba(239, 119, 34, 0.04)" }
             }}
           >
             Print
@@ -451,7 +458,8 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
           p: 3,
           mb: 3,
           borderRadius: 1,
-          border: "1px solid #e0e0e0"
+          border: 1,
+          borderColor: "divider"
         }}
       >
         <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
@@ -560,7 +568,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
                     <Typography variant="h6" fontWeight={600}>
                       Total Amount
                     </Typography>
-                    <Typography variant="h6" fontWeight={600} sx={{ color: "#EF7722" }}>
+                    <Typography variant="h6" fontWeight={600} sx={{ color: "primary.main" }}>
                       {selectedFlight.currencyCode} {selectedFlight.totalPrice}
                     </Typography>
                   </Box>
@@ -577,7 +585,8 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
           p: 3,
           mb: 3,
           borderRadius: 1,
-          border: "1px solid #e0e0e0"
+          border: 1,
+          borderColor: "divider"
         }}
       >
         <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
@@ -620,7 +629,8 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
           p: 3,
           mb: 3,
           borderRadius: 1,
-          border: "1px solid #e0e0e0"
+          border: 1,
+          borderColor: "divider"
         }}
       >
         <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
@@ -688,8 +698,6 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
           disabled={isProcessing}
           startIcon={isProcessing ? <CircularProgress size={20} color="inherit" /> : <CheckCircleIcon />}
           sx={{
-            bgcolor: "#EF7722",
-            "&:hover": { bgcolor: "#D65A0A" },
             textTransform: "none",
             px: 4,
             py: 1.5,

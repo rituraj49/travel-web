@@ -125,12 +125,13 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
     <Card 
       sx={{ 
         mb: 1, 
-        boxShadow: "0 2px 8px rgba(0,0,0,0.1)", 
+        boxShadow: 2, 
         borderRadius: 2,
-        border: "1px solid #f0f0f0",
+        border: 1,
+        borderColor: "grey.200",
         transition: "all 0.2s ease-in-out",
         "&:hover": {
-          boxShadow: "0 4px 16px rgba(0,0,0,0.15)",
+          boxShadow: 4,
           transform: "translateY(-2px)"
         }
       }}
@@ -144,8 +145,9 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
             sx={{ 
               width: 32, 
               height: 32,
-              bgcolor: 'white',
-              border: '1px solid #e0e0e0',
+              bgcolor: 'background.default',
+              border: 1,
+              borderColor: 'divider',
               '& img': {
                 objectFit: 'contain',
                 padding: '2px'
@@ -160,7 +162,7 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
               }
             }}
           >
-            <AirplanemodeActiveIcon sx={{ fontSize: 18, color: '#1976d2' }} />
+            <AirplanemodeActiveIcon sx={{ fontSize: 18, color: 'info.main' }} />
           </Avatar>
           <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary', fontSize: '0.85rem' }}>
             {firstLeg.carrierName}
@@ -181,24 +183,24 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
           
           {/* Flight Path */}
           <Box sx={{ display: 'flex', alignItems: 'center', flex: 2, px: 1 }}>
-            <Box sx={{ flex: 1, height: '1px', bgcolor: '#e0e0e0' }} />
+            <Box sx={{ flex: 1, height: '1px', bgcolor: 'divider' }} />
             <Box sx={{ 
               display: 'flex', 
               alignItems: 'center', 
               gap: 0.5, 
               px: 0.75,
               py: 0.2,
-              bgcolor: '#f8f9fa',
+              bgcolor: 'grey.50',
               borderRadius: 1.5,
               mx: 0.5
             }}>
-              <FlightTakeoffIcon sx={{ color: '#1976d2', fontSize: '14px' }} />
-              <Typography variant="caption" sx={{ color: '#666', fontSize: '0.7rem', fontWeight: 500 }}>
+              <FlightTakeoffIcon sx={{ color: 'info.main', fontSize: '14px' }} />
+              <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.7rem', fontWeight: 500 }}>
                 {totalDuration}
               </Typography>
-              <FlightLandIcon sx={{ color: '#1976d2', fontSize: '14px' }} />
+              <FlightLandIcon sx={{ color: 'info.main', fontSize: '14px' }} />
             </Box>
-            <Box sx={{ flex: 1, height: '1px', bgcolor: '#e0e0e0' }} />
+            <Box sx={{ flex: 1, height: '1px', bgcolor: 'divider' }} />
           </Box>
 
           {/* Arrival */}
@@ -229,9 +231,10 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
                       py: 0.75,
                       px: 1,
                       mb: 0.5,
-                      bgcolor: '#f8f9fa',
+                      bgcolor: 'grey.50',
                       borderRadius: 1,
-                      border: '1px solid #e0e0e0'
+                      border: 1,
+                      borderColor: 'divider'
                     }}
                   >
                     <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.75rem' }}>
@@ -267,7 +270,7 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
 
           {/* Price & Select Button */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography variant="h6" sx={{ color: '#1976d2', fontWeight: 700, fontSize: '1.1rem' }}>
+            <Typography variant="h6" sx={{ color: 'info.main', fontWeight: 700, fontSize: '1.1rem' }}>
               {flight.currency} {flight.publishedFare}
             </Typography>
             <Button
@@ -284,7 +287,7 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
                 boxShadow: 'none',
                 fontSize: '0.8rem',
                 '&:hover': {
-                  boxShadow: '0 2px 8px rgba(25, 118, 210, 0.3)'
+                  boxShadow: 2
                 }
               }}
             >

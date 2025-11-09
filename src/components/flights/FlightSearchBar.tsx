@@ -340,7 +340,7 @@ function FlightSearchBar() {
             bgcolor: "background",
             maxWidth: "1400px",
             width: "100%",
-            boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
+            boxShadow: 8,
           }}
         >
           {/* Trip Type Selection - Left aligned */}

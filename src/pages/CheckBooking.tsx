@@ -130,7 +130,7 @@ const CheckBooking: React.FC = () => {
   };
 
   return (
-    <Box sx={{ minHeight: "100vh", bgcolor: "#f5f5f5", py: 4 }}>
+    <Box sx={{ minHeight: "100vh", bgcolor: "grey.100", py: 4 }}>
       <Container maxWidth="md">
         {/* Header */}
         <Box sx={{ textAlign: "center", mb: 4 }}>
@@ -143,7 +143,7 @@ const CheckBooking: React.FC = () => {
         </Box>
 
         {/* Search Section */}
-        <Paper sx={{ p: 3, mb: 3, borderRadius: 1, border: "1px solid #e0e0e0" }}>
+        <Paper sx={{ p: 3, mb: 3, borderRadius: 1, border: 1, borderColor: "divider" }}>
           <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
             {t("checkBooking.searchBooking")}
           </Typography>
@@ -171,8 +171,6 @@ const CheckBooking: React.FC = () => {
               onClick={handleCheckBooking}
               disabled={loading}
               sx={{
-                bgcolor: "#EF7722",
-                "&:hover": { bgcolor: "#D65A0A" },
                 textTransform: "none",
                 px: 4,
                 py: 1.5,

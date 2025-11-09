@@ -1,4 +1,4 @@
-import { Box, Button, Typography } from "@mui/material"
+import { Box, Button, Typography, useTheme } from "@mui/material"
 import FlightSearchBar from "../components/flights/FlightSearchBar"
 import PopularDestinations from "../components/PopularDestinations"
 import en from "../config/languages/en.json"
@@ -8,6 +8,7 @@ import useClientConfig from "../config/clients/useClientConfig"
 function Home() {
   const {t } = useTranslation();
   const { backgroundImage } = useClientConfig();
+  const theme = useTheme();
   return (
     <>
     <Box
@@ -40,9 +41,9 @@ function Home() {
       <Typography 
         variant="h1" 
         sx={{ 
-          color: "white", 
+          color: theme.palette.common.white, 
           mb: 0,
-          textShadow: "2px 2px 8px rgba(0,0,0,0.7)",
+          textShadow: `2px 2px 8px ${theme.palette.mode === 'dark' ? 'rgba(0,0,0,0.9)' : 'rgba(0,0,0,0.7)'}`,
           fontSize: { xs: "2.5rem", sm: "3rem", md: "3.5rem", lg: "3.5rem" },
           fontWeight: 200,
           fontFamily: 'Playfair Display, serif',

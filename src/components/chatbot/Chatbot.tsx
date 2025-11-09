@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Box, Typography, Paper, Button, CircularProgress } from "@mui/material";
+import { Box, Typography, Paper, Button, CircularProgress, useTheme } from "@mui/material";
 import Lottie from "lottie-react";
 import FlightCardsContainerChatBot from "./FlightCardsContainerChatBot";
 import ActivityCardChatBot from "./ActivityCardChatBot";
@@ -193,6 +193,7 @@ const geocodeLocation = async (location: string): Promise<{ latitude: number; lo
 
 // Main component
 const ChatBot: React.FC = () => {
+  const theme = useTheme();
   const [chatOpen, setChatOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     { role: "assistant", text: "Hi 👋, how can I help you with your **flight booking** or **activities**?" },
@@ -586,9 +587,9 @@ const ChatBot: React.FC = () => {
             width: "80px",
             height: "80px",
             borderRadius: "50%",
-            background: "#EF7722",
+            background: theme.palette.primary.main,
             border: "none",
-            boxShadow: "0 4px 10px rgba(0,0,0,0.2)",
+            boxShadow: theme.shadows[4],
             cursor: "pointer",
             display: "flex",
             alignItems: "center",
@@ -614,17 +615,17 @@ const ChatBot: React.FC = () => {
             right: 0,
             width: "min(90vw, 400px)",
             height: "100vh",
-            background: "#fff",
+            background: theme.palette.background.default,
             display: "flex",
             flexDirection: "column",
             zIndex: 2000,
-            boxShadow: "-3px 0 10px rgba(0,0,0,0.2)",
+            boxShadow: theme.shadows[8],
           }}
         >
           <div
             style={{
-              background: "#3b73df",
-              color: "#fff",
+              background: theme.palette.info.main,
+              color: theme.palette.common.white,
               padding: "1rem",
               fontWeight: "bold",
               display: "flex",
@@ -638,7 +639,7 @@ const ChatBot: React.FC = () => {
               aria-label="Close chat"
               style={{
                 background: "transparent",
-                color: "#fff",
+                color: theme.palette.common.white,
                 border: "none",
                 fontSize: "20px",
                 cursor: "pointer",
@@ -654,7 +655,7 @@ const ChatBot: React.FC = () => {
               padding: "1rem",
               overflowY: "auto",
               fontSize: "0.95rem",
-              background: "#f9f9f9",
+              background: theme.palette.grey[50],
               display: "flex",
               flexDirection: "column",
             }}
@@ -716,8 +717,8 @@ const ChatBot: React.FC = () => {
                 ) : (
                   <div
                     style={{
-                      background: msg.role === "assistant" ? "#e6e6e6" : "#3b73df",
-                      color: msg.role === "assistant" ? "#000" : "#fff",
+                      background: msg.role === "assistant" ? theme.palette.grey[200] : theme.palette.info.main,
+                      color: msg.role === "assistant" ? theme.palette.text.primary : theme.palette.common.white,
                       padding: "0.8rem 1rem",
                       borderRadius: "10px",
                       maxWidth: "70%",
@@ -739,7 +740,7 @@ const ChatBot: React.FC = () => {
               >
                 <Box
                   sx={{
-                    background: "#e6e6e6",
+                    background: theme.palette.grey[200],
                     padding: "0.8rem 1rem",
                     borderRadius: "10px",
                     fontStyle: "italic",
@@ -760,7 +761,7 @@ const ChatBot: React.FC = () => {
           <div
             style={{
               display: "flex",
-              borderTop: "1px solid #ddd",
+              borderTop: `1px solid ${theme.palette.divider}`,
               padding: "0.5rem",
             }}
           >
@@ -773,7 +774,7 @@ const ChatBot: React.FC = () => {
               aria-label="Chat input"
               style={{
                 flex: 1,
-                border: "1px solid #ccc",
+                border: `1px solid ${theme.palette.divider}`,
                 borderRadius: "6px",
                 padding: "0.7rem",
                 fontSize: "0.9rem",
@@ -785,8 +786,8 @@ const ChatBot: React.FC = () => {
               disabled={loading}
               aria-label="Send message"
               style={{
-                background: "#3b73df",
-                color: "#fff",
+                background: theme.palette.info.main,
+                color: theme.palette.common.white,
                 border: "none",
                 marginLeft: "0.5rem",
                 padding: "0 1.2rem",

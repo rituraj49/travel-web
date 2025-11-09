@@ -8,9 +8,22 @@ export const theme = createTheme({
     background: { default: '#FFFFFF', paper: '#EBEBEB' },
     error: { main: '#F44336' },
     warning: { main: '#FF9800' },
-    info: { main: '#0BA6DF' },
+    info: { main: '#1976d2' }, // Updated to match #1976d2 used in components
     success: { main: '#4CAF50' },
-    divider: '#EBEBEB'
+    divider: '#EBEBEB',
+    // Custom colors for commonly used shades
+    grey: {
+      50: '#fafafa',
+      100: '#f5f5f5',
+      200: '#eeeeee',
+      300: '#e0e0e0',
+      400: '#bdbdbd',
+      500: '#9e9e9e',
+      600: '#757575',
+      700: '#616161',
+      800: '#424242',
+      900: '#212121',
+    },
   },
 
 
@@ -64,31 +77,8 @@ export const theme = createTheme({
             boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
           },
         },
-        contained: {
-          backgroundColor: '#EF7722',
-          color: '#FFFFFF',
-          '&:hover': {
-            backgroundColor: '#D65A0A',
-          },
-          '&:disabled': {
-            backgroundColor: '#EBEBEB',
-            color: '#9E9E9E',
-          },
-        },
-        outlined: {
-          borderColor: '#EF7722',
-          color: '#EF7722',
-          '&:hover': {
-            borderColor: '#D65A0A',
-            backgroundColor: 'rgba(239, 119, 34, 0.04)',
-          },
-        },
-        text: {
-          color: '#EF7722',
-          '&:hover': {
-            backgroundColor: 'rgba(239, 119, 34, 0.04)',
-          },
-        },
+        // Note: Material-UI will automatically use primary colors from palette
+        // These styles will work with the theme colors defined above
         sizeSmall: {
           padding: '6px 16px',
           fontSize: '0.75rem',
