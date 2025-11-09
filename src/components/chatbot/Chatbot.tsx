@@ -1,11 +1,13 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Box, Typography, Paper, Button, CircularProgress, useTheme } from "@mui/material";
+import { Box, Typography, Paper, Button, CircularProgress, useTheme, TextField, IconButton, Stack } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
+import SendIcon from "@mui/icons-material/Send";
 import Lottie from "lottie-react";
 import FlightCardsContainerChatBot from "./FlightCardsContainerChatBot";
 import ActivityCardChatBot from "./ActivityCardChatBot";
 import ActivityMap from "../activities/ActivityMap";
-import robotAnimation from "../../../public/assets/skyhub/RobotBotAnimation.json";
+import robotAnimation from "../../assets/RobotBotAnimation.json";
 import { setFrom, setTo, setDepartureDate, setReturnDate, setAdults, setChildren, setInfants, setCurrentStep, setOnwardFlights, setReturnFlights } from "../../redux/slices/flightSearchSlice";
 import { useAppDispatch } from "../../redux/store/hooks";
 
@@ -588,95 +590,121 @@ const ChatBot: React.FC = () => {
             height: "80px",
             borderRadius: "50%",
             background: theme.palette.primary.main,
-            border: "none",
-            boxShadow: theme.shadows[4],
+            border: "2px solid rgba(255, 255, 255, 0.25)",
+            boxShadow: "0 4px 12px rgba(239, 119, 34, 0.3)",
             cursor: "pointer",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            padding: "10px",
+            padding: "8px",
             zIndex: 1000,
+            overflow: "hidden",
+            transition: "all 0.3s ease-in-out",
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = "scale(1.06)";
+            e.currentTarget.style.boxShadow = "0 6px 18px rgba(239, 119, 34, 0.4)";
+            e.currentTarget.style.background = theme.palette.primary.dark;
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = "scale(1)";
+            e.currentTarget.style.boxShadow = "0 4px 12px rgba(239, 119, 34, 0.3)";
+            e.currentTarget.style.background = theme.palette.primary.main;
           }}
         >
-          {/* <Lottie
+          <Lottie
             animationData={robotAnimation}
             loop={true}
-            style={{ width: "100%", height: "100%" }}
-          /> */}
-          <CircularProgress />
+            autoplay={true}
+            style={{ width: "100%", height: "100%", pointerEvents: "none" }}
+          />
         </button>
       )}
 
       {chatOpen && (
-        <div
-          style={{
+        <Paper
+          elevation={0}
+          sx={{
             position: "fixed",
             top: 0,
             right: 0,
-            width: "min(90vw, 400px)",
+            width: { xs: "100vw", sm: "min(90vw, 400px)" },
             height: "100vh",
-            background: theme.palette.background.default,
+            bgcolor: "white",
             display: "flex",
             flexDirection: "column",
             zIndex: 2000,
-            boxShadow: theme.shadows[8],
+            boxShadow: "none",
+            borderLeft: { xs: "none", sm: "1px solid" },
+            borderColor: { xs: "transparent", sm: "grey.300" },
           }}
         >
-          <div
-            style={{
-              background: theme.palette.info.main,
-              color: theme.palette.common.white,
-              padding: "1rem",
-              fontWeight: "bold",
+          <Box
+            sx={{
+              background: theme.palette.primary.main,
+              color: "white",
+              padding: { xs: 1.25, sm: 1.5 },
+              fontWeight: 600,
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
+              borderBottom: "1px solid",
+              borderColor: "grey.300",
             }}
           >
-            SkyHub Assistant
-            <button
+            <Typography variant="h6" sx={{ fontSize: { xs: "1rem", sm: "1.125rem" }, fontWeight: 600 }}>
+              SkyHub Assistant
+            </Typography>
+            <IconButton
               onClick={() => setChatOpen(false)}
               aria-label="Close chat"
-              style={{
-                background: "transparent",
-                color: theme.palette.common.white,
-                border: "none",
-                fontSize: "20px",
-                cursor: "pointer",
+              sx={{
+                color: "white",
+                padding: { xs: 0.5, sm: 1 },
+                "&:hover": {
+                  bgcolor: "rgba(255, 255, 255, 0.1)",
+                },
               }}
             >
-              ✖
-            </button>
-          </div>
+              <CloseIcon fontSize="small" />
+            </IconButton>
+          </Box>
 
-          <div
-            style={{
+          <Box
+            sx={{
               flex: 1,
-              padding: "1rem",
+              padding: { xs: 1, sm: 1.5 },
               overflowY: "auto",
-              fontSize: "0.95rem",
-              background: theme.palette.grey[50],
+              bgcolor: "white",
               display: "flex",
               flexDirection: "column",
+              gap: 1,
             }}
           >
             <Button
               onClick={() => handleSend("show me activities near me")}
               variant="outlined"
               size="small"
-              sx={{ mb: 1, alignSelf: 'flex-start' }}
+              sx={{
+                alignSelf: "flex-start",
+                borderColor: "grey.300",
+                color: "text.primary",
+                "&:hover": {
+                  borderColor: "primary.main",
+                  bgcolor: "primary.light",
+                  color: "white",
+                },
+              }}
             >
               Activities near me
             </Button>
 
             {messages.map((msg, idx) => (
-              <div
+              <Stack
                 key={idx}
-                style={{
-                  display: "flex",
-                  justifyContent: msg.role === "assistant" ? "flex-start" : "flex-end",
-                  marginBottom: "0.5rem",
-                }}
+                direction="row"
+                justifyContent={msg.role === "assistant" ? "flex-start" : "flex-end"}
+                sx={{ width: "100%" }}
               >
                 {msg.flights && msg.flightParams ? (
                   <FlightCardsContainerChatBot
@@ -702,11 +730,13 @@ const ChatBot: React.FC = () => {
                       </>
                     ) : (
                       <Paper
+                        elevation={0}
                         sx={{
                           p: 2,
                           borderRadius: 2,
                           border: "1px solid",
-                          borderColor: "divider",
+                          borderColor: "grey.300",
+                          bgcolor: "white",
                           textAlign: "center",
                         }}
                       >
@@ -715,91 +745,114 @@ const ChatBot: React.FC = () => {
                     )}
                   </Box>
                 ) : (
-                  <div
-                    style={{
-                      background: msg.role === "assistant" ? theme.palette.grey[200] : theme.palette.info.main,
-                      color: msg.role === "assistant" ? theme.palette.text.primary : theme.palette.common.white,
-                      padding: "0.8rem 1rem",
-                      borderRadius: "10px",
-                      maxWidth: "70%",
-                      overflowWrap: "break-word",
+                  <Paper
+                    elevation={0}
+                    sx={{
+                      bgcolor: msg.role === "assistant" ? "grey.100" : "primary.main",
+                      color: msg.role === "assistant" ? "text.primary" : "white",
+                      padding: { xs: 1, sm: 1.25 },
+                      borderRadius: 2,
+                      maxWidth: { xs: "85%", sm: "70%" },
+                      border: "1px solid",
+                      borderColor: msg.role === "assistant" ? "grey.300" : "primary.main",
                     }}
-                    dangerouslySetInnerHTML={{ __html: parseBoldText(msg.text) }}
-                  />
+                  >
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        fontSize: { xs: "0.875rem", sm: "0.9rem" },
+                        lineHeight: 1.5,
+                      }}
+                      dangerouslySetInnerHTML={{ __html: parseBoldText(msg.text) }}
+                    />
+                  </Paper>
                 )}
-              </div>
+              </Stack>
             ))}
 
             {loading && (
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-start",
-                  marginBottom: "0.5rem",
-                }}
-              >
-                <Box
+              <Stack direction="row" justifyContent="flex-start">
+                <Paper
+                  elevation={0}
                   sx={{
-                    background: theme.palette.grey[200],
-                    padding: "0.8rem 1rem",
-                    borderRadius: "10px",
-                    fontStyle: "italic",
+                    bgcolor: "grey.100",
+                    padding: { xs: 1, sm: 1.25 },
+                    borderRadius: 2,
+                    border: "1px solid",
+                    borderColor: "grey.300",
                     display: "flex",
                     alignItems: "center",
                     gap: 1,
                   }}
                 >
-                  <CircularProgress size={20} />
-                  <Typography>Typing...</Typography>
-                </Box>
-              </div>
+                  <CircularProgress size={16} sx={{ color: "primary.main" }} />
+                  <Typography variant="body2" sx={{ fontStyle: "italic", color: "text.secondary" }}>
+                    Typing...
+                  </Typography>
+                </Paper>
+              </Stack>
             )}
 
             <div ref={messagesEndRef} />
-          </div>
+          </Box>
 
-          <div
-            style={{
+          <Box
+            sx={{
               display: "flex",
-              borderTop: `1px solid ${theme.palette.divider}`,
-              padding: "0.5rem",
+              borderTop: "1px solid",
+              borderColor: "grey.300",
+              padding: { xs: 1, sm: 1.25 },
+              bgcolor: "white",
+              gap: 1,
             }}
           >
-            <input
-              type="text"
+            <TextField
+              fullWidth
               placeholder="Type a message..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSend()}
-              aria-label="Chat input"
-              style={{
-                flex: 1,
-                border: `1px solid ${theme.palette.divider}`,
-                borderRadius: "6px",
-                padding: "0.7rem",
-                fontSize: "0.9rem",
-                outline: "none",
+              onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
+              disabled={loading}
+              variant="outlined"
+              size="small"
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  bgcolor: "white",
+                  "& fieldset": {
+                    borderColor: "grey.300",
+                  },
+                  "&:hover fieldset": {
+                    borderColor: "primary.main",
+                  },
+                  "&.Mui-focused fieldset": {
+                    borderColor: "primary.main",
+                  },
+                },
               }}
             />
-            <button
+            <IconButton
               onClick={() => handleSend()}
-              disabled={loading}
+              disabled={loading || !input.trim()}
               aria-label="Send message"
-              style={{
-                background: theme.palette.info.main,
-                color: theme.palette.common.white,
-                border: "none",
-                marginLeft: "0.5rem",
-                padding: "0 1.2rem",
-                borderRadius: "6px",
-                cursor: loading ? "not-allowed" : "pointer",
-                fontSize: "16px",
+              sx={{
+                bgcolor: "primary.main",
+                color: "white",
+                "&:hover": {
+                  bgcolor: "primary.dark",
+                },
+                "&:disabled": {
+                  bgcolor: "grey.300",
+                  color: "grey.500",
+                },
+                minWidth: { xs: "40px", sm: "48px" },
+                width: { xs: "40px", sm: "48px" },
+                height: { xs: "40px", sm: "48px" },
               }}
             >
-              ➤
-            </button>
-          </div>
-        </div>
+              <SendIcon fontSize="small" />
+            </IconButton>
+          </Box>
+        </Paper>
       )}
     </div>
   );
