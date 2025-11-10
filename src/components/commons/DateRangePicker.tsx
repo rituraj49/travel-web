@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Box, Popover, TextField } from "@mui/material";
 import { DateCalendar, PickersDay } from "@mui/x-date-pickers";
-import { isAfter, isBefore, isSameDay } from "date-fns";
+import { isAfter, isBefore, isSameDay, startOfToday } from "date-fns";
 import { formatDateRangeShort } from "../../utils/dateFormatter";
 
 interface DateRangePickerProps {
@@ -29,6 +29,14 @@ export default function DateRangePicker(
     };
 
     const handleSelectDate = (date: Date | null) => {
+        if (!date) return;
+        
+        // Prevent selecting past dates
+        const today = startOfToday();
+        if (isBefore(date, today)) {
+            return;
+        }
+        
         if (oneWay) {
             // One-way: only set start date and close immediately
             setStartDate(date);
@@ -42,6 +50,11 @@ export default function DateRangePicker(
                 setEndDate(null);
             } else if (startDate && !endDate) {
                 if(date) {
+                    // Ensure return date is not before today
+                    if (isBefore(date, today)) {
+                        return;
+                    }
+                    // If return date is before start date, swap them
                     if (isBefore(date, startDate)) {
                         setEndDate(startDate);
                         setStartDate(date);
@@ -56,6 +69,10 @@ export default function DateRangePicker(
 
     const renderDay = (pickersDayProps: any) => {
         const { day } = pickersDayProps;
+        const today = startOfToday();
+        const isPastDate = isBefore(day, today);
+        // When selecting return date, also disable dates before start date
+        const isBeforeStartDate = !oneWay && startDate && !endDate && isBefore(day, startDate);
         const isSelectedStart = startDate && isSameDay(day, startDate);
         const isSelectedEnd = !oneWay && endDate && isSameDay(day, endDate);
         const inRange = !oneWay &&
@@ -67,6 +84,7 @@ export default function DateRangePicker(
     return (
         <PickersDay
               {...pickersDayProps}
+              disabled={isPastDate || isBeforeStartDate}
               onMouseEnter={oneWay ? undefined : () => setHoverDate(day)}
               sx={{
                 bgcolor: isSelectedStart || isSelectedEnd ? "primary.main" : inRange ? "primary.light" : undefined,

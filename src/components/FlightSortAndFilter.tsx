@@ -105,25 +105,53 @@ function FlightSortAndFilter({ flights, onFilteredFlightsChange }: FlightSortAnd
       });
     }
 
-    // Departure time range filter
-    if (filters.departureTime && typeof filters.departureTime === 'object') {
+    // Departure time range filter - only check first leg's departure time
+    if (filters.departureTime && typeof filters.departureTime === 'object' && filters.departureTime.min !== undefined && filters.departureTime.max !== undefined) {
       result = result.filter(flight => {
-        return flight.flightLegs.some(leg => {
-          const departureDate = new Date(leg.departureDateTime);
+        if (!flight.flightLegs || flight.flightLegs.length === 0) return false;
+        // Get the first leg's departure time (actual flight departure)
+        const firstLeg = flight.flightLegs[0];
+        if (!firstLeg.departureDateTime) return false;
+        
+        try {
+          const departureDate = new Date(firstLeg.departureDateTime);
+          if (isNaN(departureDate.getTime())) return false;
+          
+          // Get local time hours (0-23) and convert to decimal hours
           const hour = departureDate.getHours() + departureDate.getMinutes() / 60;
-          return hour >= filters.departureTime.min && hour <= filters.departureTime.max;
-        });
+          
+          // Check if hour falls within the selected range
+          const isInRange = hour >= filters.departureTime.min && hour <= filters.departureTime.max;
+          return isInRange;
+        } catch (error) {
+          console.error('Error parsing departure time:', error);
+          return false;
+        }
       });
     }
 
-    // Return time range filter
-    if (filters.returnTime && typeof filters.returnTime === 'object') {
+    // Return time range filter - only check first leg's departure time for return flights
+    if (filters.returnTime && typeof filters.returnTime === 'object' && filters.returnTime.min !== undefined && filters.returnTime.max !== undefined) {
       result = result.filter(flight => {
-        return flight.flightLegs.some(leg => {
-          const returnDate = new Date(leg.departureDateTime);
+        if (!flight.flightLegs || flight.flightLegs.length === 0) return false;
+        // Get the first leg's departure time (actual return flight departure)
+        const firstLeg = flight.flightLegs[0];
+        if (!firstLeg.departureDateTime) return false;
+        
+        try {
+          const returnDate = new Date(firstLeg.departureDateTime);
+          if (isNaN(returnDate.getTime())) return false;
+          
+          // Get local time hours (0-23) and convert to decimal hours
           const hour = returnDate.getHours() + returnDate.getMinutes() / 60;
-          return hour >= filters.returnTime.min && hour <= filters.returnTime.max;
-        });
+          
+          // Check if hour falls within the selected range
+          const isInRange = hour >= filters.returnTime.min && hour <= filters.returnTime.max;
+          return isInRange;
+        } catch (error) {
+          console.error('Error parsing return time:', error);
+          return false;
+        }
       });
     }
 

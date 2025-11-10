@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Box, Button, Typography, RadioGroup, FormControlLabel, Radio, Paper, CircularProgress, IconButton, TextField, useMediaQuery, useTheme } from "@mui/material";
+import React, { useState, useRef } from "react";
+import { Box, Button, Typography, RadioGroup, FormControlLabel, Radio, Paper, CircularProgress, IconButton, TextField, useMediaQuery, useTheme, Popover } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -32,7 +32,6 @@ import { useTranslation } from "react-i18next";
 import { DateCalendar } from "@mui/x-date-pickers";
 import { locations } from "../../config/api/endpoints";
 import { resetBooking } from "../../redux/slices/bookingSlice";
-import { useKeycloak } from "@react-keycloak/web";
 
 interface MultiCitySegment {
   id: number;
@@ -67,6 +66,7 @@ function FlightSearchBar() {
     { id: 1, from: "", fromInput: "", to: "", toInput: "", date: null, minDate: null, fromSuggestions: [], toSuggestions: [], fromLoading: false, toLoading: false }
   ]);
   const [selectedDateIndex, setSelectedDateIndex] = useState<number | null>(null);
+  const dateFieldRefs = useRef<{ [key: number]: HTMLElement | null }>({});
   const inputFontSize = "0.75rem";
 
   // Fast debounced API calls (100ms) to prevent too many requests
@@ -489,63 +489,99 @@ function FlightSearchBar() {
                     />
                   </Box>
 
-                  {/* Date */}
-                  <Box sx={{
-                    flex: { xs: "1 1 100%", sm: "1 1 calc(50% - 8px)", md: "0 0 150px" },
-                    minWidth: { xs: "100%", sm: "150px" }
-                  }}>
-                    <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                      {t("fsForm.departure")}
-                    </Typography>
-                    <TextField
-                      value={segment.date ? segment.date.toLocaleDateString() : t("fsForm.selectDate")}
-                      onClick={() => setSelectedDateIndex(index)}
-                      size="small"
-                      fullWidth
-                      sx={{
-                        width: "100%",
-                        '& .MuiInputBase-root': {
-                          height: { xs: '32px', sm: '40px' }
-                        },
-                        '& .MuiInputBase-input': {
-                          fontSize: inputFontSize || { xs: '0.65rem', sm: '1rem' },
-                          padding: { xs: '5px 8px', sm: '10px 14px' },
-                          cursor: 'pointer'
-                        }
-                      }}
-                    />
-                    {selectedDateIndex === index && (
-                      <Paper
-                        elevation={3}
-                        sx={{
-                          position: { xs: "fixed", sm: "absolute" },
-                          zIndex: 1000,
-                          mt: 0.5,
-                          left: { xs: "50%", sm: "auto" },
-                          transform: { xs: "translateX(-50%)", sm: "none" },
-                          maxWidth: { xs: "90vw", sm: "none" }
+                    {/* Date */}
+                    <Box sx={{ 
+                      flex: { xs: "1 1 100%", sm: "1 1 calc(50% - 8px)", md: "0 0 150px" }, 
+                      minWidth: { xs: "100%", sm: "150px" },
+                      position: 'relative'
+                    }}>
+                      <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
+                        {t("fsForm.departure")}
+                      </Typography>
+                      <Box
+                        ref={(el: HTMLDivElement | null) => {
+                          dateFieldRefs.current[index] = el;
+                        }}
+                        sx={{ width: '100%' }}
+                      >
+                        <TextField
+                          value={segment.date ? segment.date.toLocaleDateString() : t("fsForm.selectDate")}
+                          onClick={() => setSelectedDateIndex(index)}
+                          size="small"
+                          fullWidth
+                          sx={{
+                            width: "100%",
+                            '& .MuiInputBase-root': {
+                              height: { xs: '32px', sm: '40px' }
+                            },
+                            '& .MuiInputBase-input': {
+                              fontSize: inputFontSize || { xs: '0.65rem', sm: '1rem' },
+                              padding: { xs: '5px 8px', sm: '10px 14px' },
+                              cursor: 'pointer'
+                            }
+                          }}
+                        />
+                      </Box>
+                      <Popover
+                        open={selectedDateIndex === index}
+                        anchorEl={dateFieldRefs.current[index]}
+                        onClose={() => setSelectedDateIndex(null)}
+                        anchorOrigin={{
+                          vertical: 'bottom',
+                          horizontal: 'left',
+                        }}
+                        transformOrigin={{
+                          vertical: 'top',
+                          horizontal: 'left',
+                        }}
+                        slotProps={{
+                          paper: {
+                            sx: {
+                              mt: 0.5,
+                              borderRadius: 2,
+                              boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
+                              overflow: 'hidden',
+                              maxWidth: { xs: 'calc(100vw - 32px)', sm: '320px' },
+                              maxHeight: { xs: 'calc(100vh - 100px)', sm: '400px' },
+                              '& .MuiPickersCalendarHeader-root': {
+                                px: 2,
+                                pt: 1.5
+                              },
+                              '& .MuiDayCalendar-root': {
+                                px: 1,
+                                pb: 1.5
+                              }
+                            }
+                          }
+                        }}
+                        disablePortal={false}
+                        style={{
+                          zIndex: 1300
                         }}
                       >
                         <DateCalendar
                           value={segment.date}
-                          onChange={(newDate: Date | null) => handleSegmentDateChange(newDate, segment.id)}
-                          minDate={multiCitySegments.length > 1 ? segment.minDate ?? undefined : new Date()}
+                          onChange={(newDate: Date | null) => {
+                            console.log("Date selected: ", newDate);
+                            handleSegmentDateChange(newDate, segment.id);
+                          }}
+                          minDate={multiCitySegments.length > 1 && index > 0 ? segment.minDate ?? undefined : new Date()}
+                          disablePast
                         />
-                      </Paper>
+                      </Popover>
+                    </Box>
+                      {multiCitySegments.length > 1 && (
+                      <IconButton
+                        size="small"
+                        onClick={() => handleRemoveSegment(segment.id)}
+                        sx={{ ml: "auto", color: "error.main" }}
+                      >
+                        <DeleteIcon fontSize="small" />
+                      </IconButton>
                     )}
                   </Box>
-                  {multiCitySegments.length > 1 && (
-                    <IconButton
-                      size="small"
-                      onClick={() => handleRemoveSegment(segment.id)}
-                      sx={{ ml: "auto", color: "error.main" }}
-                    >
-                      <DeleteIcon fontSize="small" />
-                    </IconButton>
-                  )}
                 </Box>
-              </Box>
-            ))}
+              ))}
 
             {/* Add Segment Button */}
             <Button
