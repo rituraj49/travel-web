@@ -129,7 +129,7 @@
             "country": "Japan",
             "description": "Modern metropolis meets tradition"
         },
-        "newYork": {
+        "newyork": {
             "name": "New York",
             "country": "USA",
             "description": "The city that never sleeps"
@@ -178,9 +178,9 @@
     },
     "checkBooking": {
         "title": "Check Your Booking",
-        "subtitle": "Enter your order ID to view complete booking details",
+        "subtitle": "Enter your booking ID to view complete booking details",
         "searchBooking": "Search Booking",
-        "orderIdHelp": "Your order ID can be found in your confirmation email",
+        "orderIdHelp": "Your booking ID can be found in your confirmation email",
         "orderId": "Order ID",
         "orderIdPlaceholder": "e.g., eJzTd9c3Nwty8XYDAAp5Ajo",
         "search": "Search",
@@ -201,7 +201,7 @@
         "layover": "Layover",
         "at": "at",
         "terminal": "Terminal",
-        "enterOrderId": "Please enter an order ID",
+        "enterOrderId": "Please enter a booking ID",
         "fetchError": "Failed to fetch booking. Please check the order ID."
     },
     "payment": {

@@ -1,12 +1,14 @@
 import React from "react";
 import { Box, Stack, Typography, Paper } from "@mui/material";
 import { Luggage as LuggageIcon } from "@mui/icons-material";
+import { useAppSelector } from "../../redux/store/hooks";
 
 interface BaggagePolicyProps {
   flight: any;
 }
 
 const BaggagePolicy: React.FC<BaggagePolicyProps> = ({ flight }) => {
+  const {selectedOutboundFlight, selectedReturnFlight } = useAppSelector(state => state.flightSearch);
   const airline = flight.trips[0].legs[0].carrierName || "Airline";
 
   return (
@@ -29,25 +31,31 @@ const BaggagePolicy: React.FC<BaggagePolicyProps> = ({ flight }) => {
       </Typography>
 
       <Stack spacing={2}>
-        <Box display="flex" alignItems="center">
-          <LuggageIcon color="action" sx={{ mr: 2 }} />
-          <Box>
-            <Typography variant="body2" fontWeight={500}>Cabin baggage</Typography>
-            <Typography variant="body2" color="text.secondary">
-              1 piece (max 8 kg) • Dimensions: 55cm x 40cm x 20cm
-            </Typography>
-          </Box>
-        </Box>
         
-        <Box display="flex" alignItems="center">
-          <LuggageIcon color="action" sx={{ mr: 2 }} />
-          <Box>
-            <Typography variant="body2" fontWeight={500}>Checked baggage</Typography>
-            <Typography variant="body2" color="text.secondary">
-              1 piece (max 23 kg) • Dimensions: 158cm (L+W+H)
-            </Typography>
-          </Box>
-        </Box>
+        {selectedOutboundFlight?.flightLegs.map((leg: any, index: number) => (
+          <>
+            <Box display="flex" alignItems="center">
+              <LuggageIcon color="action" sx={{ mr: 2 }} />
+              <Box>
+                <Typography variant="body2" fontWeight={500}>Cabin baggage ({leg.departureAirport} - {leg.arrivalAirport})</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {leg.cabinBaggage}
+                  1 piece (max 8 kg) • Dimensions: 55cm x 40cm x 20cm
+                </Typography>
+              </Box>
+            </Box>
+            <Box display="flex" alignItems="center">
+              <LuggageIcon color="action" sx={{ mr: 2 }} />
+              <Box>
+                <Typography variant="body2" fontWeight={500}>Checked baggage ({leg.departureAirport} - {leg.arrivalAirport})</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {leg.baggage}
+                  {/* 1 piece (max 23 kg) • Dimensions: 158cm (L+W+H) */}
+                </Typography>
+              </Box>
+            </Box>
+          </>
+        ))}
       </Stack>
 
       <Box mt={3} p={2} bgcolor="#f5f5f5" borderRadius={1}>

@@ -39,6 +39,7 @@ interface MultiCitySegment {
   to: string;
   toInput: string;
   date: Date | null;
+  minDate?: Date | null;
   fromSuggestions: any[];
   toSuggestions: any[];
   fromLoading?: boolean;
@@ -61,7 +62,7 @@ function FlightSearchBar() {
   
   const [tripType, setTripType] = useState("roundtrip");
   const [multiCitySegments, setMultiCitySegments] = useState<MultiCitySegment[]>([
-    { id: 1, from: "", fromInput: "", to: "", toInput: "", date: null, fromSuggestions: [], toSuggestions: [], fromLoading: false, toLoading: false }
+    { id: 1, from: "", fromInput: "", to: "", toInput: "", date: null, minDate: null, fromSuggestions: [], toSuggestions: [], fromLoading: false, toLoading: false }
   ]);
   const [selectedDateIndex, setSelectedDateIndex] = useState<number | null>(null);
   const dateFieldRefs = useRef<{ [key: number]: HTMLElement | null }>({});
@@ -178,6 +179,7 @@ function FlightSearchBar() {
       to: "",
       toInput: "",
       date: null,
+      minDate: lastSegment.date,
       fromSuggestions: [],
       toSuggestions: [],
       fromLoading: false,
@@ -412,15 +414,15 @@ function FlightSearchBar() {
 
           {/* Multi-city UI */}
           {tripType === "multicity" && (
-            <Box sx={{ mb: { xs: 1, sm: 3 } }}>
+            <Box sx={{ mb: { xs: 1, sm: 0 } }}>
               {multiCitySegments.map((segment, index) => (
                 <Box 
                   key={segment.id} 
                   sx={{ 
-                    mb: { xs: 0.75, sm: 2 }, 
-                    p: { xs: 0.75, sm: 2 }, 
-                    border: "1px solid", 
-                    borderColor: "grey.300", 
+                    mb: { xs: 0.75, sm: 1 }, 
+                    p: { xs: 0.75, sm: 0 }, 
+                    // border: "1px solid", 
+                    // borderColor: "grey.300", 
                     borderRadius: { xs: 1.25, sm: 2 },
                     bgcolor: 'white',
                     position: "relative"
@@ -430,23 +432,10 @@ function FlightSearchBar() {
                     <Typography variant="caption" sx={{ fontWeight: 600, color: "primary.main", fontSize: { xs: '0.6rem', sm: '0.75rem' } }}>
                       {t("fsForm.trip")} {index + 1}
                     </Typography>
-                    {multiCitySegments.length > 1 && (
-                      <IconButton
-                        size="small"
-                        onClick={() => handleRemoveSegment(segment.id)}
-                        sx={{ 
-                          ml: "auto", 
-                          color: "error.main",
-                          padding: { xs: '3px', sm: '8px' }
-                        }}
-                      >
-                        <DeleteIcon fontSize={isSmallScreen ? "small" : "medium"} />
-                      </IconButton>
-                    )}
                   </Box>
 
                   <Box sx={{ 
-                    display: "flex", 
+                    mb: 0.5, mt: -1,  display: "flex", 
                     gap: { xs: 0.75, sm: 2 }, 
                     flexWrap: "wrap", 
                     alignItems: "flex-end" 
@@ -579,11 +568,20 @@ function FlightSearchBar() {
                             console.log("Date selected: ", newDate);
                             handleSegmentDateChange(newDate, segment.id);
                           }}
-                          minDate={new Date()}
+                          minDate={multiCitySegments.length > 1 && index > 0 ? segment.minDate ?? undefined : new Date()}
                           disablePast
                         />
                       </Popover>
                     </Box>
+                      {multiCitySegments.length > 1 && (
+                      <IconButton
+                        size="small"
+                        onClick={() => handleRemoveSegment(segment.id)}
+                        sx={{ ml: "auto", color: "error.main" }}
+                      >
+                        <DeleteIcon fontSize="small" />
+                      </IconButton>
+                    )}
                   </Box>
                 </Box>
               ))}

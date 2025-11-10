@@ -262,7 +262,8 @@ function Results() {
                   ml: { md: 2 },
                   alignSelf: 'flex-start',
                   maxHeight: 'calc(100vh - 120px)',
-                  overflowY: 'auto'
+                  overflowY: 'auto',
+                  // display: { sm: 'none', md: 'block'}
                 }}
               >
                 <FlightSortAndFilter
@@ -422,7 +423,7 @@ function Results() {
             >
               {currentStep === "outbound" && <FetchFlights filteredData={filteredFlights} />}
               {currentStep === "return" && <FetchFlights filteredData={filteredFlights} />}
-              {currentStep === "summary" && (
+              {/* {currentStep === "summary" && (
                 <Box sx={{ textAlign: 'center', py: 4 }}>
                   <Typography variant="h5" sx={{ mb: 2, fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
                     {t("results.flightSummary")}
@@ -431,7 +432,7 @@ function Results() {
                     {t("results.bothFlightsSelected")}
                   </Typography>
                 </Box>
-              )}
+              )} */}
             </Container>
           </Box>
         </Box>

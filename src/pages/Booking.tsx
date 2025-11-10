@@ -16,7 +16,9 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { formatDate } from "../utils/dateFormatter";
 import { useTranslation } from "react-i18next";
 import { fetchFareQuote, resetBooking } from "../redux/slices/bookingSlice";
-import { resetSearch } from "../redux/slices/flightSearchSlice";
+import { resetSearch, setCurrentStep } from "../redux/slices/flightSearchSlice";
+import FlightSummary from "../components/flights/FlightSummary";
+import BookingSummary from "../components/booking/BookingSummary";
 
 const Booking: React.FC = () => {
     const { t } = useTranslation();
@@ -39,6 +41,7 @@ const Booking: React.FC = () => {
     const handleBack = () => {
         if (activeStep === 0) {
             navigate("/results");
+            dispatch(setCurrentStep("outbound"));
         } else {
             setActiveStep(activeStep - 1);
         }
@@ -73,7 +76,8 @@ const Booking: React.FC = () => {
             case 4:
                 // Final confirmation step - always use the new component if booking data exists
                 if (flightBooking) {
-                    return <BookingConfirmationPage bookingData={flightBooking} onBack={handleBack} />;
+                    // return <BookingConfirmationPage bookingData={flightBooking} onBack={handleBack} />;
+                    return <BookingSummary bookingData={flightBooking} />;
                 }
                 return <BookingConfirmation onBack={handleBack} />;
             default:
@@ -159,7 +163,7 @@ const Booking: React.FC = () => {
                     <Typography variant="h4" sx={{ fontWeight: 600, color: "primary.main", mb: 3 }}>
                         {activeStep === 4 && flightBooking 
                             ? t("checkBooking.bookingConfirmed") 
-                            : t("checkBooking.completeBooking")
+                            : t("bookingPage.completeBooking")
                         }
                     </Typography>
                     
@@ -201,7 +205,7 @@ const Booking: React.FC = () => {
                     </Paper>
                 </Box>
 
-                <Box sx={{ display: "flex", gap: 3, flexDirection: { xs: "column", lg: "row" } }}>
+                <Box sx={{ display: "flex", gap: 3, flexDirection: "row"  }}>
                     {/* Main Content - Full width on confirmation step */}
                     <Box sx={{ 
                         flex: 1,
@@ -221,6 +225,8 @@ const Booking: React.FC = () => {
 
                     {/* Flight Summary Sidebar - Only show on first 3 steps */}
                     {showFlightSummary && (
+                        <Box sx={{ mt: 3, width: { xs: "100%", lg: 350 } }}>                            
+                            <FlightSummary />
                         <Box sx={{ width: { xs: "100%", lg: 350 } }}>
                             <Paper 
                                 elevation={8}
@@ -283,6 +289,7 @@ const Booking: React.FC = () => {
                                 
                             </Paper>
                         </Box>
+                    </Box>
                     )}
                 </Box>
             </Container>
