@@ -72,21 +72,21 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
         dateOfBirth: pass.dob,
         gender: pass.gender.toUpperCase(),
         email: contact.email, // Use contact email for all travelers
-        travelerType: "ADULT", // Hardcoded as ADULT; adjust if needed for children/infants
+        travelerType: pass.travelerType,
         lead: index === 0, // First traveler is the lead
         phoneCountryCode: contact.countryCode, // Use contact countryCode
         phone: contact.phone, // Use contact phone
         passportDetails: {
-          number: pass.passport || "",
+          number: pass?.passport || "",
           expiryDate: pass.expiryDate || "",
           nationality: pass.nationality || "",
         },
         address: {
-          line1: pass.addressLine1 || "",
-          line2: pass.addressLine2 || "",
-          city: pass.city || "",
-          country: pass.country || "",
-          countryCode: pass.countryCode || "",
+          line1: contact.addressLine1 || "",
+          line2: contact?.addressLine2 || "",
+          city: contact.city || "",
+          country: contact.country || "",
+          countryCode: contact.countryCode || "",
         },
       }));
 

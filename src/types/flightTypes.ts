@@ -215,6 +215,7 @@ export interface Passenger {
   lastName: string;
   dob: string;
   gender: string;
+  travelerType: string,
   passport?: string;
   nationality?: string;
   expiryDate?: string;
@@ -242,13 +243,14 @@ export interface PassengerFormErrors {
     firstName: string;
     lastName: string;
     dob: string;
+    passport: string;
     gender: string;
     nationality: string;
     expiryDate: string;
-    addressLine1: string;
-    city: string;
-    country: string;
-    countryCode: string;
+    // addressLine1: string;
+    // city: string;
+    // country: string;
+    // countryCode: string;
   }>;
   contact: {
     email: string;
@@ -345,6 +347,7 @@ export interface TBOFlight {
     totalLayover: string;
     totalDuration: string;
     lcc: boolean;
+    domestic: boolean;
 }
 
 // For International flights - all flights in outboundFlights with tripType differentiation

@@ -6,22 +6,24 @@ export const validatePassenger = (passenger: Passenger): { isValid: boolean; err
     lastName: "",
     dob: "",
     gender: "",
+    passport: "",
     nationality: "",
     expiryDate: "",
-    addressLine1: "",
-    city: "",
-    country: "",
-    countryCode: "",
+    // addressLine1: "",
+    // city: "",
+    // country: "",
+    // countryCode: "",
   };
 
   if (!passenger.firstName.trim()) errors.firstName = "First name is required";
   if (!passenger.lastName.trim()) errors.lastName = "Last name is required";
   if (!passenger.dob) errors.dob = "Date of birth is required";
   if (!passenger.gender) errors.gender = "Gender is required";
-  if (!passenger.addressLine1) errors.addressLine1 = "Address Line 1 is required";
-  if (!passenger.city) errors.city = "City is required";
-  if (!passenger.country) errors.country = "Country is required";
-  if (!passenger.countryCode) errors.countryCode = "Country code is required";
+  // if (!passenger.addressLine1) errors.addressLine1 = "Address Line 1 is required";
+  // if (!passenger.city) errors.city = "City is required";
+  // if (!passenger.country) errors.country = "Country is required";
+  // if (!passenger.countryCode) errors.countryCode = "Country code is required";
+  if(!passenger.passport) errors.passport = "Passport is required";
   // Nationality and expiryDate are optional
   if (passenger.passport && !passenger.nationality) errors.nationality = "Nationality is required for passport";
   if (passenger.passport && !passenger.expiryDate) errors.expiryDate = "Expiry date is required for passport";

@@ -57,6 +57,11 @@ export const theme = createTheme({
 
 
   components: {
+    MuiSelect: {
+      defaultProps: {
+        variant: "standard"
+      }
+    },
     MuiTextField: {
       defaultProps: {
         variant: "standard"

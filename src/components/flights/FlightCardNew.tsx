@@ -54,6 +54,9 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
           currencyCode: flight.currency,
           seatsAvailable: flight.flightLegs[0]?.seatsAvailable || 0,
           totalTravelers: params.adults + params.children + params.infants,
+          adults: params.adults,
+          children: params.children,
+          infants: params.infants,
           outbound: flight,
           return: null
         };
@@ -106,123 +109,6 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
   const firstFlightLeg = flight.flightLegs[0];
 
   return (
-    // <Card sx={{ maxWidth: 800, margin: "auto", mt: 3, boxShadow: 3 }}>
-    //   <CardContent>
-    //       {/* Top Info */}
-    //       <Box display="flex" justifyContent="space-between" alignItems="center">
-    //       <Typography variant="h6" color="primary">
-    //           {"trip.from"} → {"trip.to"}
-    //       </Typography>
-    //       <Typography variant="subtitle1" color="text.secondary">
-    //           {/* {flight.oneWay ? "One-way" : "Round-trip"} */}
-    //           One-way
-    //       </Typography>
-    //       </Box>
-
-    //       <Box display="flex" justifyContent="space-between" alignItems="center">
-    //           <Stack direction="row" spacing={2} mt={0.5} mb={1.5}>
-    //               <Chip label={`${"trip.stops"} stop$s`} />
-    //               <Chip label={`Duration: ${"trip.totalFlightDuration"}`} />
-    //               <Chip label={`Layovers: ${"trip.totalLayoverDuration"}`} />
-    //           </Stack>
-    //           <Chip 
-    //               component={"button"}
-    //               // onClick={()=>handleBookNow(flight)} 
-    //               label={`Book now`} 
-    //               color="primary" sx={{mb: 1.5}} 
-    //           />
-    //           {/* <Button variant="contained" color="primary" sx={{borderRadius: 10}}>Book Now</Button> */}
-    //       </Box>
-
-    //       <Divider />
-
-    //       {/* Flight Legs */}
-    //       <Accordion sx={{ mt: 2, boxShadow: 'none', '&:before': { display: 'none' } }}>
-    //           <AccordionSummary 
-    //               expandIcon={<ExpandMoreIcon />}
-    //               sx={{ px: 0, py: 1, borderBottom: '1px solid #ccc'}}
-    //           >
-    //               <Typography variant="subtitle1" color="primary" sx={{ fontWeight: 'bold'}}>
-    //                   Flight Details
-    //               </Typography>
-    //           </AccordionSummary>
-    //           <AccordionDetails>
-    //               {/* {trip.legs.map((leg) => ( */}
-    //               { tripsMap && Object.keys(tripsMap).map((tripNo: string, tripIndex: number) => {
-    //         const flightLegsPerTrip = tripsMap[tripNo];
-    //         const firstLeg = flightLegsPerTrip[0];
-    //         const lastLeg = flightLegsPerTrip[flightLegsPerTrip.length - 1];
-
-    //         const primaryCarrierCode = extractCarrierCode(firstLeg.carrierCode || firstLeg.carrierName || '');
-    //         const primaryCarrierLogo = getAirlineLogo(primaryCarrierCode);
-
-    //         // Calculate total duration from first leg
-    //         const totalDuration = flightLegsPerTrip.reduce((acc: number, leg: any) => {
-    //           // const hours = leg.duration.split(' ')[0].replace('h','');
-    //           const [hrs, mins] = leg.duration.split("h").map((part: string) => parseInt(part.replace('m', '')));
-    //           return acc + (hrs * 60) + mins;
-    //         }, 0);
-    //         const stops = flightLegsPerTrip.length - 1;
-    //         return (
-    //           <>
-    //           {
-    //             flightLegsPerTrip.map((leg: any) => (
-    //                   <Box key={leg.legNo} mb={2}>
-    //                   <Typography variant="subtitle2" gutterBottom>
-    //                       {leg.operatingCarrierCode} {leg.flightNumber}
-    //                   </Typography>
-    //                   <Stack direction="row" spacing={3} alignItems="center">
-    //                       <FlightTakeoffIcon color="action" />
-    //                       <Box>
-    //                       <Typography>{leg.departureAirport} (Terminal {leg.departureTerminal})</Typography>
-    //                       <Typography variant="body2" color="text.secondary">
-    //                           {new Date(leg.departureDateTime).toLocaleString()}
-    //                       </Typography>
-    //                       </Box>
-
-    //                   <Stack direction="column" spacing={0} alignItems="center">
-    //                       <ConnectingAirportsIcon color="disabled" />
-    //                       <Typography variant="caption">{leg.duration}</Typography>
-    //                   </Stack>
-    //                       <FlightLandIcon color="action" />
-    //                       <Box>
-    //                       <Typography>{leg.arrivalAirport} (Terminal {leg.arrivalTerminal})</Typography>
-    //                       <Typography variant="body2" color="text.secondary">
-    //                           {new Date(leg.arrivalDateTime).toLocaleString()}
-    //                       </Typography>
-    //                       </Box>
-    //                   </Stack>
-
-    //                   {leg.layoverAfter && (
-    //                       <Typography color="text.secondary">
-    //                       {leg.layoverAfter} layover in {leg.arrivalAirport}
-    //                       </Typography>
-    //                   )}
-    //                   <Divider variant="middle" sx={{ mt: 2 }} />
-    //                   </Box>
-    //             ))
-    //           }
-    //           </>
-    //               )})}
-    //           </AccordionDetails>
-    //       </Accordion>
-
-    //       {/* Pricing */}
-    //       <Box mt={2} display="flex" justifyContent="space-between">
-    //           <Typography variant="body2" color="text.secondary">
-    //               Seats Available: 9
-    //           </Typography>
-    //           <Box textAlign="right">
-    //               <Typography variant="subtitle2" sx={{ fontWeight: 'bold'}}>
-    //                   Price: $ 325
-    //               </Typography>
-    //               {/* <Typography variant="body2" color="text.secondary">
-    //               Base: {flight.basePrice} {flight.currencyCode}
-    //               </Typography> */}
-    //           </Box>
-    //       </Box>
-    //   </CardContent>
-    //   </Card>
     <Card
       sx={{
         mb: { xs: 0.75, sm: 1 },

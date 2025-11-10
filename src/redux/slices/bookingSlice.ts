@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { BookingState, Passenger, Contact, FlightOrderRequest, TBOFareQuoteRequest, TBOFlightBookRequest, TboFetchFlightBookingRequest } from "../../types/flightTypes";
 import { flights } from "../../config/api/endpoints";
+import type { RootState } from "../store/store";
 
 const initialState: BookingState = {
   selectedFlight: null,
@@ -11,6 +12,7 @@ const initialState: BookingState = {
       lastName: "",
       dob: "",
       gender: "",
+      travelerType: "ADULT",
       passport: "",
       nationality: "",
       expiryDate: "",
@@ -77,19 +79,20 @@ export const bookFlight = createAsyncThunk(
 //   }
 // );
 
-const bookingSlice = createSlice({
-  name: "booking",
-  initialState,
-  reducers: {
-    setSelectedFlight(state, action: PayloadAction<any>) {
-      state.selectedFlight = action.payload;
-      const newPassengers = Array.from({ length: action.payload.totalTravelers }, (_, index) =>
-        state.passengers[index] || {
+// export const initializeSelectedFlight = createAsyncThunk<
+//   void,
+//   any,
+//   { state: RootState }
+// >("booking/initializeBooking", async (flight, { dispatch, }))
+
+const createPassenger = (travelerType: string) => {
+  return {
           title: "Mr",
           firstName: "",
           lastName: "",
           dob: "",
           gender: "",
+          travelerType,
           passport: "",
           nationality: "",
           expiryDate: "",
@@ -98,10 +101,34 @@ const bookingSlice = createSlice({
           city: "",
           country: "",
           countryCode: "",
-        }
-      );
-      state.passengers = newPassengers;
-      state.passengersCount = action.payload.totalTravelers;
+      };
+}
+const bookingSlice = createSlice({
+  name: "booking",
+  initialState,
+  reducers: {
+    setSelectedFlight(state, action: PayloadAction<any>) {
+      state.selectedFlight = action.payload;
+      // const newPassengers = Array.from({ length: action.payload.totalTravelers }, (_, index) =>
+      //   state.passengers[index] || {
+      //     title: "Mr",
+      //     firstName: "",
+      //     lastName: "",
+      //     dob: "",
+      //     gender: "",
+      //     travelerType: "",
+      //     passport: "",
+      //     nationality: "",
+      //     expiryDate: "",
+      //     addressLine1: "",
+      //     addressLine2: "",
+      //     city: "",
+      //     country: "",
+      //     countryCode: "",
+      //   }
+      // );
+      // state.passengers = newPassengers;
+      // state.passengersCount = action.payload.totalTravelers;
     },
     updatePassenger(state, action: PayloadAction<{ index: number; passenger: Partial<Passenger> }>) {
       const { index, passenger } = action.payload;
@@ -109,27 +136,22 @@ const bookingSlice = createSlice({
         state.passengers[index] = { ...state.passengers[index], ...passenger };
       }
     },
-    addPassenger(state) {
-      state.passengers.push({
-        title: "Mr",
-        firstName: "",
-        lastName: "",
-        dob: "",
-        gender: "",
-        passport: "",
-        nationality: "",
-        expiryDate: "",
-        addressLine1: "",
-        addressLine2: "",
-        city: "",
-        country: "",
-        countryCode: "",
-      });
+    addPassenger(state, action: PayloadAction<{travelerType: string}>) {
+      const travelerType = action.payload.travelerType;
+      const newPass = createPassenger(travelerType);
+      state.passengers.push(newPass);
       state.passengersCount += 1;
     },
-    removePassenger(state, action: PayloadAction<number>) {
-      state.passengers.splice(action.payload, 1);
+    removePassenger(state, action: PayloadAction<{travelerType: string}>) {
+      const travelerType = action.payload.travelerType;
+      const index = state.passengers.findIndex(p => p.travelerType === travelerType);
+
+      if(index !== 1) {
+        state.passengers.splice(index, 1);
+      }
+      // state.passengers.splice(action.payload, 1);
       state.passengersCount -= 1;
+
     },
     updateContact(state, action: PayloadAction<Partial<Contact>>) {
       state.contact = { ...state.contact, ...action.payload };
@@ -143,6 +165,7 @@ const bookingSlice = createSlice({
           lastName: "",
           dob: "",
           gender: "",
+          travelerType: "",
           passport: "",
           nationality: "",
           expiryDate: "",

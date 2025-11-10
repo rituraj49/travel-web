@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import React from "react";
-import { Box, Typography, Container, Paper, Button, Stepper, Step, StepLabel, CircularProgress, Alert } from "@mui/material";
+import { Box, Typography, Container, Paper, Button, Stepper, Step, StepLabel, CircularProgress, Alert, Stack } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../redux/store/hooks";
 import PassengerForm from "../components/booking/PassengerForm";
@@ -147,34 +147,36 @@ const Booking: React.FC = () => {
 
     return (
         <Box sx={{ minHeight: "100vh", bgcolor: "grey.100" }}>
-            <Container maxWidth="lg" sx={{ py: 3 }}>
+            <Container maxWidth="lg" sx={{ py: 2 }}>
                 {/* Header */}
-                <Box sx={{ mb: 3 }}>
-                    {/* Only show back button if not on confirmation step or if there's no booking data */}
-                    {(activeStep !== 4 || !flightBooking) && (
-                        <Button
-                            startIcon={<ArrowBackIcon />}
-                            onClick={handleBack}
-                            sx={{ mb: 2, textTransform: "none" }}
-                        >
-                            {activeStep === 0 ? t("bookingPage.backToResults") : t("bookingPage.back")}
-                        </Button>
-                    )}
-                    <Typography variant="h4" sx={{ fontWeight: 600, color: "primary.main", mb: 3 }}>
-                        {activeStep === 4 && flightBooking 
-                            ? t("checkBooking.bookingConfirmed") 
-                            : t("bookingPage.completeBooking")
-                        }
-                    </Typography>
+                <Box sx={{ mb: 0 }}>
+                    <Stack direction="row" alignItems="center">
+                        {/* Only show back button if not on confirmation step or if there's no booking data */}
+                        {(activeStep !== 4 || !flightBooking) && (
+                            <Button
+                                startIcon={<ArrowBackIcon />}
+                                onClick={handleBack}
+                                sx={{ mb: 2, textTransform: "none" }}
+                            >
+                                {activeStep === 0 ? t("bookingPage.backToResults") : t("bookingPage.back")}
+                            </Button>
+                        )}
+                        <Typography variant="h4" sx={{ fontWeight: 600, color: "primary.main", mb: 3, ml: 35 }}>
+                            {activeStep === 4 && flightBooking
+                                ? t("checkBooking.bookingConfirmed")
+                                : t("bookingPage.completeBooking")
+                            }
+                        </Typography>
+                    </Stack>
                     
                     {/* Progress Stepper - Always show but highlight current step */}
                     <Paper 
                         elevation={2}
                         sx={{ 
-                            p: 3, 
-                            mb: 3, 
+                            p: 1, 
+                            mb: 0,
                             borderRadius: 2,
-                            bgcolor: "background.paper"
+                            bgcolor: "transparent"
                         }}
                     >
                         <Stepper activeStep={activeStep} alternativeLabel>
@@ -205,11 +207,13 @@ const Booking: React.FC = () => {
                     </Paper>
                 </Box>
 
-                <Box sx={{ display: "flex", gap: 3, flexDirection: "row"  }}>
+                <Box sx={{ display: "flex", gap: 3, flexDirection: "row" }}>
                     {/* Main Content - Full width on confirmation step */}
                     <Box sx={{ 
                         flex: 1,
-                        maxWidth: activeStep === 4 && flightBooking ? "100%" : undefined 
+                        maxWidth: activeStep === 4 && flightBooking ? "100%" : undefined,
+                        p: 0,
+                        mt: 1
                     }}>
                         {renderStepContent()}
                         
@@ -225,7 +229,7 @@ const Booking: React.FC = () => {
 
                     {/* Flight Summary Sidebar - Only show on first 3 steps */}
                     {showFlightSummary && (
-                        <Box sx={{ mt: 3, width: { xs: "100%", lg: 350 } }}>                            
+                        <Box sx={{ mt: 1, width: { xs: "100%", lg: 350 } }}>                            
                             <FlightSummary />
                         <Box sx={{ width: { xs: "100%", lg: 350 } }}>
                             <Paper 
