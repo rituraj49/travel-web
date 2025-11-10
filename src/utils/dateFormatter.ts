@@ -63,7 +63,7 @@ export const formatTime24 = (date: string | Date): string => {
   const hours = dateObj.getHours().toString().padStart(2, '0');
   const minutes = dateObj.getMinutes().toString().padStart(2, '0');
   
-  return `${dateObj.getDate()}, ${dateObj.getUTCMonth()} ${hours}:${minutes}`;
+  return `${hours}:${minutes}`;
 };
 
 /**
