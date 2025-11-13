@@ -8,7 +8,7 @@ import FlightCardsContainerChatBot from "./FlightCardsContainerChatBot";
 import ActivityCardChatBot from "./ActivityCardChatBot";
 import ActivityMap from "../activities/ActivityMap";
 import robotAnimation from "../../assets/RobotBotAnimation.json";
-import { setFrom, setTo, setDepartureDate, setReturnDate, setAdults, setChildren, setInfants, setCurrentStep, setOnwardFlights, setReturnFlights } from "../../redux/slices/flightSearchSlice";
+import { setFrom, setTo, setDepartureDate, setReturnDate, setAdults, setChildren, setInfants, setCurrentStep, setOnwardFlights, setReturnFlights, setTraceId, setSelectedOutboundFlight } from "../../redux/slices/flightSearchSlice";
 import { useAppDispatch } from "../../redux/store/hooks";
 import { setSelectedFlight } from "../../redux/slices/bookingSlice";
 
@@ -54,7 +54,7 @@ interface FlightLeg {
   airlinePnr: string | null;
 }
 
-interface TBOFlight {
+export interface TBOFlight {
   resultIndex: string;
   refundable: boolean;
   passportRequired: boolean;
@@ -247,6 +247,7 @@ const ChatBot: React.FC = () => {
       const apiResponse: FlightAPIResponse = await response.json();
       console.log("Flight API response:", apiResponse);
 
+      dispatch(setTraceId(apiResponse.traceId));
       if (!apiResponse.flightsAvailable?.outboundFlights || !Array.isArray(apiResponse.flightsAvailable.outboundFlights)) {
         throw new Error("Invalid flight data format received");
       }
@@ -584,6 +585,7 @@ const ChatBot: React.FC = () => {
       return: null
     };
 
+    dispatch(setSelectedOutboundFlight(flight));
     // Set both flights for booking
     dispatch(setSelectedFlight(transformedFlight));
     navigate("/booking");
