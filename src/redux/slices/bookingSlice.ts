@@ -1,7 +1,6 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { BookingState, Passenger, Contact, FlightOrderRequest, TBOFareQuoteRequest, TBOFlightBookRequest, TboFetchFlightBookingRequest } from "../../types/flightTypes";
+import type { BookingState, Passenger, Contact, TBOFareQuoteRequest, TBOFlightBookRequest, TboFetchFlightBookingRequest } from "../../types/flightTypes";
 import { flights } from "../../config/api/endpoints";
-import type { RootState } from "../store/store";
 
 const initialState: BookingState = {
   selectedFlight: null,
@@ -165,7 +164,7 @@ const bookingSlice = createSlice({
           lastName: "",
           dob: "",
           gender: "",
-          travelerType: "",
+          travelerType: "ADULT",
           passport: "",
           nationality: "",
           expiryDate: "",

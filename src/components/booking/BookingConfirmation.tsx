@@ -63,7 +63,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
         setIsProcessing(false);
         return;
       }
-
+      passengers.map(p => console.log('trav type: ', p.travelerType));
       // Prepare traveler data
       const travelers: TravelerDetails[] = passengers.slice(0, passengersCount).map((pass: Passenger, index: number) => ({
         title: pass.title,
@@ -72,7 +72,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
         dateOfBirth: pass.dob,
         gender: pass.gender.toUpperCase(),
         email: contact.email, // Use contact email for all travelers
-        travelerType: pass.travelerType,
+        travelerType: pass.travelerType || "ADULT",
         lead: index === 0, // First traveler is the lead
         phoneCountryCode: contact.countryCode, // Use contact countryCode
         phone: contact.phone, // Use contact phone
