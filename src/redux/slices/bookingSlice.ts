@@ -108,6 +108,26 @@ const bookingSlice = createSlice({
   reducers: {
     setSelectedFlight(state, action: PayloadAction<any>) {
       state.selectedFlight = action.payload;
+      console.log("set sel flight payload: ", action.payload)
+      state.passengers = [];
+      
+      if(action.payload.adults > 0) {
+        Array.from({ length: action.payload.adults }, (_,index) => {
+          state.passengers.push(createPassenger("ADULT"));
+        });
+      }
+      if(action.payload.children > 0) {
+        Array.from({ length: action.payload.children }, (_,index) => {
+          state.passengers.push(createPassenger("CHILD"));
+        });  
+      }
+      if(action.payload.infants > 0) {
+        Array.from({ length: action.payload.infants }, (_,index) => {
+          state.passengers.push(createPassenger("INFANT"));
+        });  
+      }
+      console.log('state passengers afrter setting: ', state.passengers)
+      state.passengersCount = action.payload.totalTravelers;
       // const newPassengers = Array.from({ length: action.payload.totalTravelers }, (_, index) =>
       //   state.passengers[index] || {
       //     title: "Mr",
@@ -127,7 +147,6 @@ const bookingSlice = createSlice({
       //   }
       // );
       // state.passengers = newPassengers;
-      // state.passengersCount = action.payload.totalTravelers;
     },
     updatePassenger(state, action: PayloadAction<{ index: number; passenger: Partial<Passenger> }>) {
       const { index, passenger } = action.payload;
@@ -136,18 +155,18 @@ const bookingSlice = createSlice({
       }
     },
     addPassenger(state, action: PayloadAction<{travelerType: string}>) {
-      const travelerType = action.payload.travelerType;
-      const newPass = createPassenger(travelerType);
-      state.passengers.push(newPass);
+      // const travelerType = action.payload.travelerType;
+      // const newPass = createPassenger(travelerType);
+      // state.passengers.push(newPass);
       state.passengersCount += 1;
     },
     removePassenger(state, action: PayloadAction<{travelerType: string}>) {
-      const travelerType = action.payload.travelerType;
-      const index = state.passengers.findIndex(p => p.travelerType === travelerType);
+      // const travelerType = action.payload.travelerType;
+      // const index = state.passengers.findIndex(p => p.travelerType === travelerType);
 
-      if(index !== 1) {
-        state.passengers.splice(index, 1);
-      }
+      // if(index !== 1) {
+      //   state.passengers.splice(index, 1);
+      // }
       // state.passengers.splice(action.payload, 1);
       state.passengersCount -= 1;
 

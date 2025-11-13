@@ -23,7 +23,7 @@ import BookingSummary from "../components/booking/BookingSummary";
 const Booking: React.FC = () => {
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const { selectedFlight, passengersCount, fareQuote, loading, error, flightBooking } = useAppSelector((state) => state.booking);
+    const { selectedFlight, passengersCount, passengers, fareQuote, loading, error, flightBooking } = useAppSelector((state) => state.booking);
     const { traceId, selectedOutboundFlight, selectedReturnFlight } = useAppSelector((state) => state.flightSearch);
     const dispatch = useAppDispatch();
 
@@ -42,6 +42,7 @@ const Booking: React.FC = () => {
         if (activeStep === 0) {
             navigate("/results");
             dispatch(setCurrentStep("outbound"));
+            dispatch(resetBooking());
         } else {
             setActiveStep(activeStep - 1);
         }
