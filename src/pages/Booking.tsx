@@ -4,21 +4,19 @@ import { Box, Typography, Container, Paper, Button, Stepper, Step, StepLabel, Ci
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../redux/store/hooks";
 import PassengerForm from "../components/booking/PassengerForm";
-import PaymentForm from "../components/booking/PaymentForm";
 import SeatSelection from "../components/booking/SeatSelection";
 import AddOns from "../components/booking/AddOns";
 import BookingConfirmation from "../components/booking/BookingConfirmation";
-import BookingConfirmationPage from "../components/booking/BookingConfirmationPage";
 import CancellationPolicy from "../components/booking/CancellationPolicy";
 import ImportantNotice from "../components/booking/ImportantNotice";
 import BaggagePolicy from "../components/booking/BaggagePolicy";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { formatDate } from "../utils/dateFormatter";
 import { useTranslation } from "react-i18next";
-import { fetchFareQuote, resetBooking } from "../redux/slices/bookingSlice";
-import { resetSearch, setCurrentStep } from "../redux/slices/flightSearchSlice";
+import { fetchFareQuote } from "../redux/slices/bookingSlice";
+import { setCurrentStep } from "../redux/slices/flightSearchSlice";
 import FlightSummary from "../components/flights/FlightSummary";
-import BookingSummary from "../components/booking/BookingSummary";
+import Confirmation from "./Confirmation";
 
 const Booking: React.FC = () => {
     const { t } = useTranslation();
@@ -76,8 +74,13 @@ const Booking: React.FC = () => {
             case 4:
                 // Final confirmation step - always use the new component if booking data exists
                 if (flightBooking) {
-                    // return <BookingConfirmationPage bookingData={flightBooking} onBack={handleBack} />;
-                    return <BookingSummary bookingData={flightBooking} />;
+                    return (
+                        <Confirmation
+                            variant="embedded"
+                            onBack={handleBack}
+                            showActionBar={false}
+                        />
+                    );
                 }
                 return <BookingConfirmation onBack={handleBack} />;
             default:

@@ -1,12 +1,32 @@
+import type { ReactNode } from "react";
+import { Alert, Box, Button, Typography } from "@mui/material";
+import BookingConfirmationPage from "../components/booking/BookingConfirmationPage.tsx";
 import { useAppSelector } from "../redux/store/hooks";
-import BookingConfirmationPage from "../components/booking/BookingConfirmationPage";
-import { Box, Button, Typography } from "@mui/material";
 
-function Confirmation() {
+interface ConfirmationProps {
+    variant?: "page" | "embedded";
+    onBack?: () => void;
+    showActionBar?: boolean;
+    actionSlot?: ReactNode;
+}
+
+function Confirmation({
+    variant = "page",
+    onBack,
+    showActionBar = true,
+    actionSlot,
+}: ConfirmationProps) {
     const { flightBooking } = useAppSelector((state) => state.booking);
-    
-    // If no booking data, show a message
+
     if (!flightBooking) {
+        if (variant === "embedded") {
+            return (
+                <Alert severity="info" sx={{ borderRadius: 2 }}>
+                    No booking data found. Complete the earlier steps to review confirmation details.
+                </Alert>
+            );
+        }
+
         return (
             <Box sx={{ maxWidth: 900, mx: "auto", p: 3, textAlign: "center" }}>
                 <Typography variant="h6" color="error" gutterBottom>
@@ -20,7 +40,13 @@ function Confirmation() {
     }
 
     return (
-        <BookingConfirmationPage bookingData={flightBooking} />
+        <BookingConfirmationPage
+            bookingData={flightBooking}
+            onBack={onBack}
+            showActionBar={showActionBar}
+            variant={variant}
+            actionSlot={actionSlot}
+        />
     );
 }
 
