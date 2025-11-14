@@ -63,7 +63,6 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
         setIsProcessing(false);
         return;
       }
-      passengers.map(p => console.log('trav type: ', p.travelerType));
       // Prepare traveler data
       const travelers: TravelerDetails[] = passengers.slice(0, passengersCount).map((pass: Passenger, index: number) => ({
         title: pass.title,

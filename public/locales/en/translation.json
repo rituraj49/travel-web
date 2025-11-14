@@ -181,7 +181,7 @@
         "subtitle": "Enter your booking ID to view complete booking details",
         "searchBooking": "Search Booking",
         "orderIdHelp": "Your booking ID can be found in your confirmation email",
-        "orderId": "Order ID",
+        "orderId": "Booking ID",
         "orderIdPlaceholder": "e.g., eJzTd9c3Nwty8XYDAAp5Ajo",
         "search": "Search",
         "searching": "Searching...",

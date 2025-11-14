@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { flights, locations } from "../../config/api/endpoints";
-import type { FlightSearchApiParams, TBOSearchResponse, TBOFlight, MulticitySearchApiParams } from "../../types/flightTypes";
+import type { FlightSearchApiParams, TBOSearchResponse, TBOFligiht,  MulticitySearchApiParams, TBOFlight } from "../../types/flightTypes";
+import type { TBOFlight as ChatTboFLight } from "../../components/chatbot/Chatbot";
 
 interface FlightSearchParams {
     from: string;
@@ -31,8 +32,8 @@ interface FlightSearchState {
     toLoading: boolean;
     onwardFlights: TBOFlight[];
     returnFlights: TBOFlight[];
-    selectedOutboundFlight: TBOFlight | null;
-    selectedReturnFlight: TBOFlight | null;
+    selectedOutboundFlight: TBOFlight | ChatTboFLight | null;
+    selectedReturnFlight: TBOFlight | ChatTboFLight | null;
     currentStep: 'outbound' | 'return' | 'summary';
     traceId: string | null;
     loading: boolean;
@@ -200,11 +201,14 @@ const flightSearchSlice = createSlice({
         setReturnFlights(state, action: PayloadAction<TBOFlight[]>) {
             state.returnFlights = action.payload;
         },
-        setSelectedOutboundFlight(state, action: PayloadAction<TBOFlight | null>) {
+        setSelectedOutboundFlight(state, action: PayloadAction<TBOFlight | ChatTboFLight | null>) {
             state.selectedOutboundFlight = action.payload;
         },
         setSelectedReturnFlight(state, action: PayloadAction<TBOFlight | null>) {
             state.selectedReturnFlight = action.payload;
+        },
+        setTraceId(state, action: PayloadAction<string>) {
+            state.traceId = action.payload;
         },
         setCurrentStep(state, action: PayloadAction<'outbound' | 'return' | 'summary'>) {
             state.currentStep = action.payload;
@@ -359,6 +363,7 @@ export const {
     setSelectedOutboundFlight,
     setSelectedReturnFlight,
     setCurrentStep,
+    setTraceId,
     setLoading,
     setError,
     resetSearch,
