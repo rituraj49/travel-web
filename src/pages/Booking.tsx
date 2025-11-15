@@ -4,24 +4,26 @@ import { Box, Typography, Container, Paper, Button, Stepper, Step, StepLabel, Ci
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../redux/store/hooks";
 import PassengerForm from "../components/booking/PassengerForm";
+import PaymentForm from "../components/booking/PaymentForm";
 import SeatSelection from "../components/booking/SeatSelection";
 import AddOns from "../components/booking/AddOns";
 import BookingConfirmation from "../components/booking/BookingConfirmation";
+import BookingConfirmationPage from "../components/booking/BookingConfirmationPage";
 import CancellationPolicy from "../components/booking/CancellationPolicy";
 import ImportantNotice from "../components/booking/ImportantNotice";
 import BaggagePolicy from "../components/booking/BaggagePolicy";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { formatDate } from "../utils/dateFormatter";
 import { useTranslation } from "react-i18next";
-import { fetchFareQuote } from "../redux/slices/bookingSlice";
-import { setCurrentStep } from "../redux/slices/flightSearchSlice";
+import { fetchFareQuote, resetBooking } from "../redux/slices/bookingSlice";
+import { resetSearch, setCurrentStep } from "../redux/slices/flightSearchSlice";
 import FlightSummary from "../components/flights/FlightSummary";
-import Confirmation from "./Confirmation";
+import BookingSummary from "../components/booking/BookingSummary";
 
 const Booking: React.FC = () => {
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const { selectedFlight, passengersCount, passengers, fareQuote, loading, error, flightBooking } = useAppSelector((state) => state.booking);
+    const { selectedFlight, passengersCount, fareQuote, loading, error, flightBooking } = useAppSelector((state) => state.booking);
     const { traceId, selectedOutboundFlight, selectedReturnFlight } = useAppSelector((state) => state.flightSearch);
     const dispatch = useAppDispatch();
 
@@ -40,7 +42,6 @@ const Booking: React.FC = () => {
         if (activeStep === 0) {
             navigate("/results");
             dispatch(setCurrentStep("outbound"));
-            dispatch(resetBooking());
         } else {
             setActiveStep(activeStep - 1);
         }
@@ -75,13 +76,8 @@ const Booking: React.FC = () => {
             case 4:
                 // Final confirmation step - always use the new component if booking data exists
                 if (flightBooking) {
-                    return (
-                        <Confirmation
-                            variant="embedded"
-                            onBack={handleBack}
-                            showActionBar={false}
-                        />
-                    );
+                    // return <BookingConfirmationPage bookingData={flightBooking} onBack={handleBack} />;
+                    return <BookingSummary bookingData={flightBooking} />;
                 }
                 return <BookingConfirmation onBack={handleBack} />;
             default:
