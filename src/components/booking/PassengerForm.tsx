@@ -327,7 +327,7 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                   <Box sx={{ flex: "1 1 200px", minWidth: 200 }}>
                     <DatePicker
                       label={t("booking.issuanceDate")}
-                      value={passenger.expiryDate ? new Date(passenger.expiryDate) : null}
+                      value={passenger.issuanceDate ? new Date(passenger.issuanceDate) : null}
                       onChange={(newValue) =>
                         handlePassengerChange(index, "issuanceDate", newValue ? newValue.toISOString().split("T")[0] : "")
                       }
