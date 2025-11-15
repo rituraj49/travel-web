@@ -214,6 +214,7 @@
         "wallet": "Wallet",
         "cardNumber": "Card Number",
         "cardholderName": "Cardholder Name",
+        "issuanceDate": "Issuance Date",
         "expiryDate": "Expiry Date",
         "cvv": "CVV",
         "upiId": "UPI ID",

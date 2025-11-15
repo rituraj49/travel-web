@@ -78,6 +78,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
         passportDetails: {
           number: pass?.passport || "",
           expiryDate: pass.expiryDate || "",
+          issuanceDate: pass.issuanceDate || "",
           nationality: pass.nationality || "",
         },
         address: {

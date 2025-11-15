@@ -581,6 +581,9 @@ const ChatBot: React.FC = () => {
       currencyCode: flight.currency,
       seatsAvailable: flight.flightLegs[0]?.seatsAvailable || 0,
       totalTravelers: flightParams.adults + (flightParams.children || 0)+ (flightParams.infants || 0),
+      adults: flightParams.adults,
+      children: flightParams.children,
+      infants: flightParams.infants,
       outbound: flight,
       return: null
     };

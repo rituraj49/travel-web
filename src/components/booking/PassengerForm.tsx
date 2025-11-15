@@ -324,7 +324,26 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                       }}
                     />
                   </Box>
+                  <Box sx={{ flex: "1 1 200px", minWidth: 200 }}>
+                    <DatePicker
+                      label={t("booking.issuanceDate")}
+                      value={passenger.expiryDate ? new Date(passenger.expiryDate) : null}
+                      onChange={(newValue) =>
+                        handlePassengerChange(index, "issuanceDate", newValue ? newValue.toISOString().split("T")[0] : "")
+                      }
+                      slotProps={{
+                        textField: {
+                          fullWidth: true,
+                          required: true,
+                          variant: "standard",
+                          error: !!errors.passengers[index]?.expiryDate,
+                          helperText: errors.passengers[index]?.expiryDate,
+                        },
+                      }}
+                    />
+                  </Box>
                 </Box>
+                
 
                 {/* Address Fields for Passenger */}
                 {/* <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
