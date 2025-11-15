@@ -308,11 +308,12 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
 
                   <Box sx={{ flex: "1 1 200px", minWidth: 200 }}>
                     <DatePicker
-                      label={t("booking.expiryDate")}
-                      value={passenger.expiryDate ? new Date(passenger.expiryDate) : null}
+                      label={t("booking.issuanceDate")}
+                      value={passenger.issuanceDate ? new Date(passenger.issuanceDate) : null}
                       onChange={(newValue) =>
-                        handlePassengerChange(index, "expiryDate", newValue ? newValue.toISOString().split("T")[0] : "")
+                        handlePassengerChange(index, "issuanceDate", newValue ? newValue.toISOString().split("T")[0] : "")
                       }
+                      disableFuture
                       slotProps={{
                         textField: {
                           fullWidth: true,
@@ -324,12 +325,13 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                       }}
                     />
                   </Box>
-                  <Box sx={{ flex: "1 1 200px", minWidth: 200 }}>
+
+                   <Box sx={{ flex: "1 1 200px", minWidth: 200 }}>
                     <DatePicker
-                      label={t("booking.issuanceDate")}
-                      value={passenger.issuanceDate ? new Date(passenger.issuanceDate) : null}
+                      label={t("booking.expiryDate")}
+                      value={passenger.expiryDate ? new Date(passenger.expiryDate) : null}
                       onChange={(newValue) =>
-                        handlePassengerChange(index, "issuanceDate", newValue ? newValue.toISOString().split("T")[0] : "")
+                        handlePassengerChange(index, "expiryDate", newValue ? newValue.toISOString().split("T")[0] : "")
                       }
                       slotProps={{
                         textField: {
@@ -492,7 +494,7 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
 
             {/* Address Fields for Contact */}
             <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              {/* <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <Typography variant="h6" sx={{ fontWeight: 500, mt: 2 }}>
                   {t("booking.addressDetails")}
                 </Typography>
@@ -503,7 +505,7 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                 >
                   {t("booking.copyToAllTravelers")}
                 </Button>
-              </Box>
+              </Box> */}
               <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
                 <Box sx={{ flex: "1 1 300px", minWidth: 300 }}>
                   <TextField

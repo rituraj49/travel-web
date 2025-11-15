@@ -10,7 +10,7 @@ import ActivityMap from "../activities/ActivityMap";
 import robotAnimation from "../../assets/RobotBotAnimation.json";
 import { setFrom, setTo, setDepartureDate, setReturnDate, setAdults, setChildren, setInfants, setCurrentStep, setOnwardFlights, setReturnFlights, setTraceId, setSelectedOutboundFlight } from "../../redux/slices/flightSearchSlice";
 import { useAppDispatch } from "../../redux/store/hooks";
-import { setSelectedFlight } from "../../redux/slices/bookingSlice";
+import { resetBooking, setSelectedFlight } from "../../redux/slices/bookingSlice";
 
 // Types
 interface FlightParams {
@@ -206,6 +206,10 @@ const ChatBot: React.FC = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+
+  useEffect(() => {
+    dispatch(resetBooking());
+  }, []);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });

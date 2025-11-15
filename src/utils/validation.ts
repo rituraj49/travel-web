@@ -27,6 +27,17 @@ export const validatePassenger = (passenger: Passenger): { isValid: boolean; err
   // Nationality and expiryDate are optional
   if (passenger.passport && !passenger.nationality) errors.nationality = "Nationality is required for passport";
   if (passenger.passport && !passenger.expiryDate) errors.expiryDate = "Expiry date is required for passport";
+  else if(passenger.passport && passenger.expiryDate) {
+    const expiry = new Date(passenger.expiryDate);
+    const now = new Date();
+
+    const sixMonthsFromNow = new Date();
+    sixMonthsFromNow.setMonth(sixMonthsFromNow.getMonth() + 6);
+
+    if (expiry < sixMonthsFromNow) {
+      errors.expiryDate = "Just a friendly reminder to renew your passport as it is about to expire"
+    }
+  }
 
   const isValid = Object.values(errors).every((error) => error === "");
   return { isValid, errors };

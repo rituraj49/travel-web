@@ -361,8 +361,7 @@ function FlightSearchBar() {
             onChange={(e) => {
               if (e.target.value === "oneway") dispatch(setReturnDate(null));
               setTripType(e.target.value)
-            }
-            }
+            }}
             sx={{ gap: { xs: 0, sm: 2 }, flexWrap: 'wrap', margin: 0 }}
           >
             <FormControlLabel
@@ -370,7 +369,7 @@ function FlightSearchBar() {
               control={<Radio size="small" sx={{ padding: { xs: '3px', sm: '9px' } }} />}
               label={t("fsForm.roundTrip")}
               sx={{
-                mr: { xs: 0, sm: 2 },
+                mr: { xs: 2 },
                 fontSize: { xs: '0.6rem', sm: '0.875rem' },
                 '& .MuiFormControlLabel-label': {
                   fontSize: { xs: '0.6rem', sm: '0.875rem' },
@@ -384,7 +383,7 @@ function FlightSearchBar() {
               control={<Radio size="small" sx={{ padding: { xs: '3px', sm: '9px' } }} />}
               label={t("fsForm.oneWay")}
               sx={{
-                mr: { xs: 0, sm: 2 },
+                mr: { xs: 2 },
                 fontSize: { xs: '0.6rem', sm: '0.875rem' },
                 '& .MuiFormControlLabel-label': {
                   fontSize: { xs: '0.6rem', sm: '0.875rem' },
