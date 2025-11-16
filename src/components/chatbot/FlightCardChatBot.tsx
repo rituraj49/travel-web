@@ -1,6 +1,7 @@
 import React from 'react';
 import { Paper, Box, Typography, Button } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { getAirlineLogo } from '../../utils/airlineLogos';
 
 // Define TBOFlight interface here if not imported
 interface FlightLeg {
@@ -95,8 +96,7 @@ const airlinesData: { [key: string]: { name: string; icon: string } } = {
 };
 
 const getAirlineName = (code: string) => airlinesData[code]?.name || code;
-const getAirlineIconURL = (code: string) =>
-  airlinesData[code]?.icon || `https://content.airhex.com/content/logos/airlines_${code.toUpperCase()}_75_75_s.png`;
+const getAirlineIconURL = (code: string) => getAirlineLogo(code);
 
 const formatPrice = (price: string | number) => {
   const num = typeof price === "string" ? parseFloat(price) : price;
