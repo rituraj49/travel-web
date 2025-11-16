@@ -80,17 +80,15 @@ function FlightSummary() {
                 </Typography>
 
                 {/* Flight segments by trip */}
-                {Object.keys(groupedTrips).map((tripNo) => (
+                {Object.keys(groupedTrips).map((tripNo, idx: number) => (
                     <Box key={tripNo} sx={{ mb: 2 }}>
                         <Typography variant="subtitle1" fontWeight={600} sx={{ mb: 1 }}>
                             {
-                                selectedFlight.outbound.tripType === "OUTBOUND" ?
+                                (selectedFlight.outbound.tripType === "RETURN" || idx === 0) ?
                                     "Outbound Flight" :
-                                    selectedFlight.outbound.tripType === "MULTICITY" ?
-                                        `Trip ${tripNo}` :
-                                        selectedFlight.outbound.tripType === "RETURN" ?
-                                            "Return Flight" :
-                                            ""
+                                selectedFlight.outbound.tripType === "MULTICITY" ?
+                                    `Trip ${tripNo}` :
+                                    ""
                             }
                         </Typography>
                         {groupedTrips[tripNo].map((leg: any, index: number) => (
