@@ -15,6 +15,7 @@ import AirplaneTicketIcon from "@mui/icons-material/AirplaneTicket";
 import PersonIcon from "@mui/icons-material/Person";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
+import { getAirlineLogo } from "../../utils/airlineLogos";
 
 interface BookingSummaryProps {
     bookingData: any[]
@@ -113,7 +114,7 @@ function BookingSummary ({
                                     >
                                         <Stack direction="row" spacing={1} alignItems="center" mb={1}>
                                             <img
-                                                src={`https://content.airhex.com/content/logos/airlines_${leg.carrierCode}_50_50_r.png`}
+                                                src={getAirlineLogo(leg.carrierCode)}
                                                 alt={leg.carrierName}
                                                 style={{ width: 28, height: 28 }}
                                             />
