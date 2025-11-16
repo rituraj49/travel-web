@@ -26,6 +26,7 @@ export const validatePassenger = (passenger: Passenger): { isValid: boolean; err
   if(!passenger.passport) errors.passport = "Passport is required";
   // Nationality and expiryDate are optional
   if (passenger.passport && !passenger.nationality) errors.nationality = "Nationality is required for passport";
+  if (passenger.passport && !passenger.issuanceDate) errors.expiryDate = "Issuance date is required for passport";
   if (passenger.passport && !passenger.expiryDate) errors.expiryDate = "Expiry date is required for passport";
   else if(passenger.passport && passenger.expiryDate) {
     const expiry = new Date(passenger.expiryDate);

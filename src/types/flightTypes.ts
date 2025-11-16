@@ -248,6 +248,7 @@ export interface PassengerFormErrors {
     gender: string;
     nationality: string;
     expiryDate: string;
+    issuanceDate: string;
     // addressLine1: string;
     // city: string;
     // country: string;

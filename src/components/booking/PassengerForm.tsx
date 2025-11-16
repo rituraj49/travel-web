@@ -319,8 +319,8 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                           fullWidth: true,
                           required: true,
                           variant: "standard",
-                          error: !!errors.passengers[index]?.expiryDate,
-                          helperText: errors.passengers[index]?.expiryDate,
+                          error: !!errors.passengers[index]?.issuanceDate,
+                          helperText: errors.passengers[index]?.issuanceDate,
                         },
                       }}
                     />
