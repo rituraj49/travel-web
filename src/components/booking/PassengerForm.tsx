@@ -305,6 +305,27 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                       )}
                     </FormControl>
                   </Box>
+                
+                {/* <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
+                  <Box sx={{ flex: "1 1 200px", minWidth: 200 }}>
+                    <FormControl fullWidth error={!!errors.passengers[index]?.nationality}>
+                      <InputLabel>Issuance</InputLabel>
+                      <Select
+                        value={passenger.nationality}
+                        onChange={(e) => handlePassengerChange(index, "nationality", e.target.value)}
+                        label={t("booking.nationality")}
+                      >
+                        <MenuItem value="IN">India</MenuItem>
+                        <MenuItem value="US">United States</MenuItem>
+                        <MenuItem value="GB">United Kingdom</MenuItem>
+                      </Select>
+                      {errors.passengers[index]?.nationality && (
+                        <Typography variant="caption" color="error" sx={{ mt: 0.5, ml: 1.5 }}>
+                          {errors.passengers[index]?.nationality}
+                        </Typography>
+                      )}
+                    </FormControl>
+                  </Box> */}
 
                   <Box sx={{ flex: "1 1 200px", minWidth: 200 }}>
                     <DatePicker

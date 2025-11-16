@@ -220,6 +220,7 @@ export interface Passenger {
   nationality?: string;
   expiryDate?: string;
   issuanceDate?: string;
+//   issuanceCountry: string;
   addressLine1?: string; // Add address fields
   addressLine2?: string;
   city?: string;
