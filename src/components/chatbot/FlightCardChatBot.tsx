@@ -144,6 +144,7 @@ const FlightCardChatBot: React.FC<FlightCardProps> = ({ flight, flightParams, in
   const firstLeg = flight.flightLegs[0];
   const lastLeg = flight.flightLegs[flight.flightLegs.length - 1];
   const airlineCode = firstLeg.carrierCode;
+  const airlineName = firstLeg.carrierName
   const duration = calculateFlightDuration(flight);
   const hours = Math.floor(duration / 60);
   const minutes = duration % 60;
@@ -159,18 +160,18 @@ const FlightCardChatBot: React.FC<FlightCardProps> = ({ flight, flightParams, in
         borderColor: "divider",
         boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
       }}
-      aria-label={`Flight from ${firstLeg.departureAirport} to ${lastLeg.arrivalAirport} with ${getAirlineName(airlineCode)}`}
+      aria-label={`Flight from ${firstLeg.departureAirport} to ${lastLeg.arrivalAirport} with ${airlineName || getAirlineName(airlineCode)}`}
     >
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
           <img
             src={getAirlineIconURL(airlineCode)}
-            alt={getAirlineName(airlineCode)}
+            alt={airlineName || getAirlineName(airlineCode)}
             style={{ width: 40, height: 40 }}
           />
           <Box>
             <Typography variant="body1" fontWeight={600}>
-              {getAirlineName(airlineCode)}
+              {airlineName || getAirlineName(airlineCode)}
             </Typography>
             <Typography variant="body2" color="text.secondary">
               {mapStopsToLabel(stops)}
@@ -249,7 +250,7 @@ const FlightCardChatBot: React.FC<FlightCardProps> = ({ flight, flightParams, in
         color="primary"
         onClick={() => onBookFlight(flight, flightParams)}
         sx={{ mt: 1, width: "100%" }}
-        aria-label={`Book flight from ${firstLeg.departureAirport} to ${lastLeg.arrivalAirport} with ${getAirlineName(airlineCode)}`}
+        aria-label={`Book flight from ${firstLeg.departureAirport} to ${lastLeg.arrivalAirport} with ${airlineName || getAirlineName(airlineCode)}`}
       >
         Book
       </Button>

@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { flights, locations } from "../../config/api/endpoints";
-import type { FlightSearchApiParams, TBOSearchResponse, TBOFligiht,  MulticitySearchApiParams, TBOFlight } from "../../types/flightTypes";
+import type { FlightSearchApiParams, TBOSearchResponse, MulticitySearchApiParams, TBOFlight } from "../../types/flightTypes";
 import type { TBOFlight as ChatTboFLight } from "../../components/chatbot/Chatbot";
 
 interface FlightSearchParams {
@@ -77,8 +77,8 @@ const initialState: FlightSearchState = {
 
 export const fetchLocationSuggestions = createAsyncThunk(
     "flights/locations",
-    async(
-        {keyword, type}: {keyword: string, type: "from" | "to"},
+    async (
+        { keyword, type }: { keyword: string, type: "from" | "to" },
         { dispatch }
     ) => {
         const actionMap = {
@@ -101,14 +101,14 @@ export const fetchLocationSuggestions = createAsyncThunk(
 
         try {
             dispatch(setLoading(true));
-            const response = await locations.search({keyword});
-            
+            const response = await locations.search({ keyword });
+
             const suggestions = response.data.flatMap((entry: any) => {
-                return entry.groupData && entry.groupData.length > 0 
-                ? [entry, ...entry.groupData] 
-                : [entry];
+                return entry.groupData && entry.groupData.length > 0
+                    ? [entry, ...entry.groupData]
+                    : [entry];
             });
-            
+
             dispatch(setSuggestions(suggestions));
         } catch (error) {
             console.error("Error fetching suggestions:", error);
@@ -120,20 +120,20 @@ export const fetchLocationSuggestions = createAsyncThunk(
 )
 
 export const searchFlights = createAsyncThunk(
-  "flights/search",
-  async (params: FlightSearchApiParams, { rejectWithValue }) => {
-    try {
-      const response = await flights.search(params);
-      return response.data;
-    } catch (err: any) {
-      return rejectWithValue(err.response?.data || "Failed to search flights");
+    "flights/search",
+    async (params: FlightSearchApiParams, { rejectWithValue }) => {
+        try {
+            const response = await flights.search(params);
+            return response.data;
+        } catch (err: any) {
+            return rejectWithValue(err.response?.data || "Failed to search flights");
+        }
     }
-  }
 );
 
 export const searchMulticityFlights = createAsyncThunk(
     "flights/multicitySearch",
-    async (params: MulticitySearchApiParams, { rejectWithValue}) => {
+    async (params: MulticitySearchApiParams, { rejectWithValue }) => {
         try {
             const response = await flights.multicitySearch(params);
             return response.data;
@@ -240,104 +240,67 @@ const flightSearchSlice = createSlice({
     },
     extraReducers: (builder) => {
         builder
-        .addCase(searchFlights.pending, (state) => {
-            state.loading = true;
-            state.error = null;
-            // Reset flight selection and step when starting a new search
-            state.selectedOutboundFlight = null;
-            state.selectedReturnFlight = null;
-            state.currentStep = 'outbound';
-        })
-        .addCase(searchFlights.fulfilled, (state, action) => {
-            const response: TBOSearchResponse = action.payload;
-            localStorage.setItem("flights", JSON.stringify(response));
-            state.loading = false;
-            state.traceId = response.traceId;
-            // Ensure currentStep is set to 'outbound' when search completes
-            state.currentStep = 'outbound';
-            
-            // Check if response is domestic (has inboundFlights array) or international (all in outboundFlights)
-            const flightsAvailable = response.flightsAvailable;
-            
-            // Type guard to check if it's domestic response
-            if ('inboundFlights' in flightsAvailable && Array.isArray(flightsAvailable.inboundFlights)) {
-                // Domestic flights: separate arrays for outbound and inbound
-                state.onwardFlights = flightsAvailable.outboundFlights || [];
-                state.returnFlights = flightsAvailable.inboundFlights || [];
-            } else {
-                // International flights: all flights in outboundFlights, differentiated by tripType
+            .addCase(searchFlights.pending, (state) => {
+                state.loading = true;
+                state.error = null;
+                // Reset flight selection and step when starting a new search
+                state.selectedOutboundFlight = null;
+                state.selectedReturnFlight = null;
+                state.currentStep = 'outbound';
+            })
+            .addCase(searchFlights.fulfilled, (state, action) => {
+                const response: TBOSearchResponse = action.payload;
+                localStorage.setItem("flights", JSON.stringify(response));
+                state.loading = false;
+                state.traceId = response.traceId;
+                // Ensure currentStep is set to 'outbound' when search completes
+                state.currentStep = 'outbound';
+
+                // Check if response is domestic (has inboundFlights array) or international (all in outboundFlights)
+                const flightsAvailable = response.flightsAvailable;
+
+                // Type guard to check if it's domestic response
+                if ('inboundFlights' in flightsAvailable && Array.isArray(flightsAvailable.inboundFlights)) {
+                    // Domestic flights: separate arrays for outbound and inbound
+                    state.onwardFlights = flightsAvailable.outboundFlights || [];
+                    state.returnFlights = flightsAvailable.inboundFlights || [];
+                } else {
+                    // International flights: all flights in outboundFlights, differentiated by tripType
+                    const allFlights = flightsAvailable.outboundFlights;
+
+                    state.onwardFlights = allFlights;
+                }
+            })
+            .addCase(searchFlights.rejected, (state, action) => {
+                state.loading = false;
+                state.error = (action.payload as string) || "failed to search flights";
+            })
+            .addCase(searchMulticityFlights.pending, (state) => {
+                state.loading = true;
+                state.error = null;
+                // Reset flight selection and step when starting a new search
+                state.selectedOutboundFlight = null;
+                state.selectedReturnFlight = null;
+                state.currentStep = 'outbound';
+            })
+            .addCase(searchMulticityFlights.fulfilled, (state, action) => {
+                const response: TBOSearchResponse = action.payload;
+                localStorage.setItem("flights", JSON.stringify(response));
+                state.loading = false;
+                state.traceId = response.traceId;
+                // Ensure currentStep is set to 'outbound' when search completes
+                state.currentStep = 'outbound';
+
+                // Check if response is domestic (has inboundFlights array) or international (all in outboundFlights)
+                const flightsAvailable = response.flightsAvailable;
                 const allFlights = flightsAvailable.outboundFlights;
-                
+
                 state.onwardFlights = allFlights;
-            }
-        })
-        .addCase(searchFlights.rejected, (state, action) => {
-            state.loading = false;
-            state.error = (action.payload as string) || "failed to search flights";
-        })
-        .addCase(searchMulticityFlights.pending, (state) => {
-            state.loading = true;
-            state.error = null;
-            // Reset flight selection and step when starting a new search
-            state.selectedOutboundFlight = null;
-            state.selectedReturnFlight = null;
-            state.currentStep = 'outbound';
-        })
-        .addCase(searchMulticityFlights.fulfilled, (state, action) => {
-            const response: TBOSearchResponse = action.payload;
-            localStorage.setItem("flights", JSON.stringify(response));
-            state.loading = false;
-            state.traceId = response.traceId;
-            // Ensure currentStep is set to 'outbound' when search completes
-            state.currentStep = 'outbound';
-            
-            // Check if response is domestic (has inboundFlights array) or international (all in outboundFlights)
-            const flightsAvailable = response.flightsAvailable;
-            
-            // // Type guard to check if it's domestic response
-            // if ('inboundFlights' in flightsAvailable && Array.isArray(flightsAvailable.inboundFlights)) {
-            //     // Domestic flights: separate arrays for outbound and inbound
-            //     state.onwardFlights = flightsAvailable.outboundFlights || [];
-            //     state.returnFlights = flightsAvailable.inboundFlights || [];
-            // } else {
-                // International flights: all flights in outboundFlights, differentiated by tripType
-                const allFlights = flightsAvailable.outboundFlights;
-                
-                state.onwardFlights = allFlights;
-                // Split each flight into separate outbound and return flights based on tripType
-                // const outboundFlights: TBOFlight[] = [];
-                // const returnFlights: TBOFlight[] = [];
-                
-                // allFlights.forEach((flight) => {
-                //     // Split legs by tripType
-                //     const outboundLegs = flight.flightLegs.filter(leg => leg.tripType === 'OUTBOUND');
-                //     const returnLegs = flight.flightLegs.filter(leg => leg.tripType === 'RETURN');
-                    
-                //     // Create separate flight object for outbound if it has OUTBOUND legs
-                //     if (outboundLegs.length > 0) {
-                //         outboundFlights.push({
-                //             ...flight,
-                //             flightLegs: outboundLegs
-                //         });
-                //     }
-                    
-                //     // Create separate flight object for return if it has RETURN legs
-                //     if (returnLegs.length > 0) {
-                //         returnFlights.push({
-                //             ...flight,
-                //             flightLegs: returnLegs
-                //         });
-                //     }
-                // });
-                
-                // state.onwardFlights = outboundFlights;
-                // state.returnFlights = returnFlights;
-            // }
-        })
-        .addCase(searchMulticityFlights.rejected, (state, action) => {
-            state.loading = false;
-            state.error = (action.payload as string) || "failed to search flights";
-        })
+            })
+            .addCase(searchMulticityFlights.rejected, (state, action) => {
+                state.loading = false;
+                state.error = (action.payload as string) || "failed to search flights";
+            })
     }
 });
 
