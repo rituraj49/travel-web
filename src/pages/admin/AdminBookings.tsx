@@ -36,21 +36,52 @@ function AdminBookings() {
     const [loading, setLoading] = useState(false);
     const [selectedBooking, setSelectedBooking] = useState<BookingRow | null>(null);
     const [fetchedBooking, setFetchedBooking] = useState<any>(null);
+    const [paginationModel, setPaginationModel] = useState({
+    page: 0,
+    pageSize: 5
+});
+
+const [rowCount, setRowCount] = useState(0);
+
 
     const [open, setOpen] = useState("");
 
     const fetchBookings = async () => {
-        try {
-            setLoading(true);
-           const res = await tboBookings.fetchAll({});
-            console.log("Fetched bookings: ", res.data);
-            setFetchedBookings(res.data);
-        } catch (error) {
-            console.error("Error fetching bookings: ", error);
-        } finally {
-            setLoading(false);
-        }
-    }
+  try {
+    setLoading(true);
+
+    const res = await tboBookings.fetchAll({
+      page: paginationModel.page,
+      size: paginationModel.pageSize
+    });
+
+    const data = res.data;
+
+    const rows = data.content.map((item, index) => ({
+      id: index + 1 + data.pageNumber * data.pageSize,   // important for unique ids
+      bookingId: item.bookingId,
+      pnr: item.pnr,
+      bookingStatus: item.bookingStatus,
+      travelerFirstName: item.travelerFirstName,
+      travelerLastName: item.travelerLastName,
+      phone: item.phone,
+      email: item.email,
+      domestic: item.domestic,
+      currencyCode: item.currencyCode,
+      price: item.price,
+      lcc: item.lcc,
+      origin: item.origin,
+      destination: item.destination,
+      lastTicketDate: item.lastTicketDate
+    }));
+
+    setFetchedBookings(rows);
+    setRowCount(data.totalElements);   // REQUIRED for pagination
+  } finally {
+    setLoading(false);
+  }
+};
+
 
     const fetchSingleBooking = async (bookingId: string) => {
         try {
@@ -184,26 +215,35 @@ function AdminBookings() {
 
     useEffect(() => {
         fetchBookings();
-    }, []);
+    }, [paginationModel]);
 
   return (
     <>
         <DataGrid
-            loading={loading}
-            getRowHeight={() => "auto"}
-            disableRowSelectionOnClick
-            sx={{
-                "& .MuiDataGrid-cell": {
-                    whiteSpace: "normal",
-                    display: "flex",
-                    alignItems: "center",
-                    lineHeight: "1.4",
-                    paddingY: "8px",
-                },
-            }}
-            columns={columns}
-            rows={fetchedBookings}
-        />
+    loading={loading}
+    disableRowSelectionOnClick
+    rows={fetchedBookings}
+    columns={columns}
+
+    pagination
+    paginationMode="server"
+    rowCount={rowCount}
+    paginationModel={paginationModel}
+    onPaginationModelChange={setPaginationModel}
+    pageSizeOptions={[5, 10, 20]}
+
+    getRowHeight={() => "auto"}
+    sx={{
+        "& .MuiDataGrid-cell": {
+            whiteSpace: "normal",
+            display: "flex",
+            alignItems: "center",
+            lineHeight: "1.4",
+            paddingY: "8px",
+        },
+    }}
+/>
+
 
         <Dialog
             open={open === "update-confirm"}
