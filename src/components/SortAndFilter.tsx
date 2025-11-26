@@ -187,7 +187,7 @@ function SortAndFilter<T = any>({
                 max={filter.max || 1000}
                 step={filter.step || 1}
                 sx={{ 
-                  color: 'primary.main',
+                  color: 'secondary.main',
                   width: '100%',
                   maxWidth: '100%',
                   height: 6,
@@ -198,7 +198,7 @@ function SortAndFilter<T = any>({
                     height: { xs: 18, sm: 20 },
                     backgroundColor: 'white',
                     border: '2px solid',
-                    borderColor: 'primary.main',
+                    borderColor: 'secondary.main',
                     boxShadow: '0 2px 4px rgba(0,0,0,0.15)',
                     transition: 'all 0.2s ease-in-out',
                     '&:hover': {
@@ -217,7 +217,7 @@ function SortAndFilter<T = any>({
                     height: 6,
                     borderRadius: '3px',
                     border: 'none',
-                    backgroundColor: 'primary.main',
+                    backgroundColor: 'secondary.main',
                     opacity: 1
                   },
                   '& .MuiSlider-rail': {

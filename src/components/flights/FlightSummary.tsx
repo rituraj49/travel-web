@@ -74,7 +74,7 @@ function FlightSummary() {
     return (
         <Card variant="outlined" sx={{ borderRadius: 3, boxShadow: 2, bgcolor: "#FFF" }}>
             <CardContent>
-                <Typography variant="h6" gutterBottom color='primary.main'>
+                <Typography variant="h6" gutterBottom color='secondary.main'>
                     <AirplaneTicketIcon sx={{ mr: 1, verticalAlign: "middle" }} />
                     Flight Summary
                 </Typography>
@@ -114,7 +114,7 @@ function FlightSummary() {
                                     <Chip
                                         size="small"
                                         label={leg.cabinClass.replace("_", " ")}
-                                        color="primary"
+                                        color="secondary"
                                         variant="outlined"
                                     />
                                 </Stack>
@@ -191,7 +191,7 @@ function FlightSummary() {
                                     <Chip
                                         size="small"
                                         label={leg.cabinClass.replace("_", " ")}
-                                        color="primary"
+                                        color="secondary"
                                         variant="outlined"
                                     />
                                 </Stack>

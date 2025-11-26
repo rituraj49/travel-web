@@ -177,13 +177,13 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
           </Typography>
           <Divider sx={{ my: 2 }} />
           <Box sx={{ 
-            bgcolor: "primary.light", 
+            bgcolor: "secondary.light", 
             opacity: 0.1,
             p: 2, 
             borderRadius: 1, 
             mb: 2, 
             border: 1, 
-            borderColor: "primary.main" 
+            borderColor: "secondary.main" 
           }}>
             <Typography variant="body2" color="text.secondary" gutterBottom>
               Booking Reference
@@ -198,8 +198,8 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
                 sx={{
                   minWidth: "auto",
                   p: 0.5,
-                  color: copied ? "success.main" : "primary.main",
-                  "&:hover": { bgcolor: "primary.light", opacity: 0.1 }
+                  color: copied ? "success.main" : "secondary.main",
+                  "&:hover": { bgcolor: "secondary.light", opacity: 0.1 }
                 }}
               >
                 <ContentCopyIcon sx={{ fontSize: 18 }} />
@@ -288,11 +288,11 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
                   </Typography>
                 </Box>
                 <Chip label={trip.tripType} size="small" sx={{ 
-                  bgcolor: "primary.light", 
+                  bgcolor: "secondary.light", 
                   opacity: 0.1,
-                  color: "primary.main", 
+                  color: "secondary.main", 
                   border: 1, 
-                  borderColor: "primary.main" 
+                  borderColor: "secondary.main" 
                 }} />
               </Box>
 
@@ -377,6 +377,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
           </Button>
           <Button
             variant="outlined"
+            color="secondary"
             fullWidth
             startIcon={<DownloadIcon />}
             onClick={handleDownloadTicket}
@@ -389,6 +390,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
           </Button>
           <Button
             variant="outlined"
+            color="secondary"
             fullWidth
             startIcon={<PrintIcon />}
             onClick={handlePrint}
@@ -416,7 +418,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
         <Typography variant="h6" color="error">
           No flight selected. Please go back and select a flight.
         </Typography>
-        <Button onClick={onBack} sx={{ mt: 2 }}>
+        <Button variant="outlined" color="secondary" onClick={onBack} sx={{ mt: 2 }}>
           Go Back
         </Button>
       </Paper>
@@ -568,7 +570,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
                     <Typography variant="h6" fontWeight={600}>
                       Total Amount
                     </Typography>
-                    <Typography variant="h6" fontWeight={600} sx={{ color: "primary.main" }}>
+                    <Typography variant="h6" fontWeight={600} sx={{ color: "secondary.main" }}>
                       {selectedFlight.currencyCode} {selectedFlight.totalPrice}
                     </Typography>
                   </Box>
@@ -685,6 +687,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
       <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ justifyContent: "space-between" }}>
         <Button
           variant="outlined"
+          color="secondary"
           onClick={onBack}
           disabled={isProcessing}
           sx={{ textTransform: "none", px: 3, py: 1.5 }}

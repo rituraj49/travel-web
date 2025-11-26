@@ -60,7 +60,7 @@ function BookingSummary ({
                                     mb={1.5}
                                 >
                                     <Stack direction="row" alignItems="center" spacing={1}>
-                                        <AirplaneTicketIcon color="primary" />
+                                        <AirplaneTicketIcon color="secondary" />
                                         <Typography variant="h6" fontWeight={600}>
                                             Booking Summary
                                         </Typography>
@@ -124,7 +124,7 @@ function BookingSummary ({
                                             <Chip
                                                 size="small"
                                                 label={leg.cabinClass}
-                                                color="primary"
+                                                color="secondary"
                                                 variant="outlined"
                                             />
                                         </Stack>
