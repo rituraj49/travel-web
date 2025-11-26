@@ -6,9 +6,8 @@ import {
     Stack,
     Divider,
     Chip,
-    Grid,
-    Button,
 } from "@mui/material";
+import Grid from "@mui/material/Grid";
 import FlightTakeoffIcon from "@mui/icons-material/FlightTakeoff";
 import FlightLandIcon from "@mui/icons-material/FlightLand";
 import AirplaneTicketIcon from "@mui/icons-material/AirplaneTicket";
@@ -20,7 +19,7 @@ import { getAirlineLogo } from "../../utils/airlineLogos";
 interface BookingSummaryProps {
     bookingData: any[]
 }
-function BookingSummary ({
+function BookingSummary({
     bookingData
 }: BookingSummaryProps) {
     if (!bookingData || bookingData.length === 0) return null;
@@ -130,7 +129,7 @@ function BookingSummary ({
                                         </Stack>
 
                                         <Grid container spacing={1}>
-                                            <Grid item xs={6}>
+                                            <Grid size={{ xs: 6 }}>
                                                 <Stack direction="row" spacing={1} alignItems="center">
                                                     <FlightTakeoffIcon fontSize="small" />
                                                     <Box>
@@ -144,7 +143,7 @@ function BookingSummary ({
                                                 </Stack>
                                             </Grid>
 
-                                            <Grid item xs={6}>
+                                            <Grid size={{ xs: 6 }}>
                                                 <Stack direction="row" spacing={1} alignItems="center">
                                                     <FlightLandIcon fontSize="small" />
                                                     <Box>
