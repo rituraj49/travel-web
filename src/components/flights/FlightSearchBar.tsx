@@ -31,7 +31,6 @@ import TravelerAndClassSelector from "./TravelerAndClassSelector";
 import { useTranslation } from "react-i18next";
 import { DateCalendar } from "@mui/x-date-pickers";
 import { locations } from "../../config/api/endpoints";
-import { resetBooking } from "../../redux/slices/bookingSlice";
 import { SwapHoriz } from "@mui/icons-material";
 
 interface MultiCitySegment {
