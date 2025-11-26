@@ -84,7 +84,7 @@ const Navbar: React.FC = () => {
                   boxShadow: 'none !important',
                 },
                 '&:hover': {
-                  backgroundColor: `${theme.palette.primary.main}10`,
+                  backgroundColor: selected === item.label ? `${theme.palette.primary.main}10` : `${theme.palette.secondary.main}10`,
                   border: 'none !important',
                   outline: 'none !important',
                   boxShadow: 'none !important',
@@ -202,8 +202,8 @@ const Navbar: React.FC = () => {
                         boxShadow: 'none !important',
                       },
                       "&:hover": {
-                        color: theme.palette.primary.main,
-                        backgroundColor: `${theme.palette.primary.main}08`,
+                        color: selected === item.label ? theme.palette.primary.main : theme.palette.secondary.main,
+                        backgroundColor: selected === item.label ? `${theme.palette.primary.main}08` : `${theme.palette.secondary.main}08`,
                         transform: 'translateY(-1px)',
                         border: 'none !important',
                         outline: 'none !important',
@@ -236,7 +236,7 @@ const Navbar: React.FC = () => {
                       whiteSpace: 'nowrap',
                       border: 'none',
                       '&:hover': {
-                        backgroundColor: `${theme.palette.primary.main}08`,
+                        backgroundColor: `${theme.palette.secondary.main}08`,
                       }
                     }}
                   >
@@ -302,13 +302,13 @@ const Navbar: React.FC = () => {
                 p: 1.5,
                 borderRadius: 2,
                 border: 'none',
-                backgroundColor: `${theme.palette.primary.main}10`,
+                backgroundColor: `${theme.palette.secondary.main}10`,
                 '&:hover': {
-                  backgroundColor: `${theme.palette.primary.main}20`,
+                  backgroundColor: `${theme.palette.secondary.main}20`,
                 }
               }}
             >
-              <MenuIcon sx={{ color: theme.palette.primary.main, fontSize: 24 }} />
+              <MenuIcon sx={{ color: theme.palette.secondary.main, fontSize: 24 }} />
             </IconButton>
           )}
         </Toolbar>

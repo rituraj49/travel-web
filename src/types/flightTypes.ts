@@ -108,6 +108,14 @@ export interface PaymentInitiateRequest {
     bookingTicketingRequest: TBOFlightBookRequest;
 }
 
+
+// TBO Fare Rules request type (same shape as fare quote request)
+export interface TBOFareRulesRequest {
+    traceId: string;
+    resultIndexOutbound: string;
+    resultIndexInbound?: string;
+}
+
 export interface TboFetchFlightBookingRequest {
     bookingId?: string;
     pnr?: string;
@@ -279,9 +287,9 @@ export interface BookingState {
     passengers: Passenger[];
     contact: Contact;
     passengersCount: number;
-    // flightBooking: BookingResponse | null;
     flightBooking: any | null;
     fareQuote: TBOFareQuoteResponse | null;
+    fareRules: TBOFareRulesResponse | null;
     loading: boolean;
     error: string | null;
     paymentData: {};
@@ -440,3 +448,26 @@ export interface TBOFareQuoteResponseItem {
 }
 
 export type TBOFareQuoteResponse = TBOFareQuoteResponseItem[];
+
+// TBO Fare Rules Types
+export interface TBOFareRule {
+    airline: string;
+    origin: string;
+    destination: string;
+    fareBasisCode: string;
+    fareInclusions: string | null;
+    fareRestriction: string | null;
+    fareRuleDetail: string | null;
+}
+
+export interface TBOFareRulesQuote {
+    traceId: string;
+    fareRules: TBOFareRule[];
+}
+
+export interface TBOFareRulesResponseItem {
+    outboundFareQuote?: TBOFareRulesQuote;
+    inboundFareQuote?: TBOFareRulesQuote;
+}
+
+export type TBOFareRulesResponse = TBOFareRulesResponseItem[];

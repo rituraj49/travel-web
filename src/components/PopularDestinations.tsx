@@ -66,7 +66,7 @@ function PopularDestinations() {
   ];
 
   return (
-    <Container maxWidth="lg" sx={{ py: 0, mt: 5, border: 2, borderColor: 'divider', borderRadius: 10, boxShadow: 1, p: 4 }}>
+    <Container maxWidth="lg" sx={{ py: 0, mt: 5, border: 2, borderColor: 'secondary.main', borderRadius: 10, boxShadow: 1, p: 4 }}>
       <Box sx={{ textAlign: 'center', mb: 4 }}>
         <Typography
           variant="h4"
@@ -118,7 +118,7 @@ function PopularDestinations() {
             />
             <CardContent sx={{ p: 1.5 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
-                <LocationOnIcon sx={{ color: 'primary.main', fontSize: '14px', mr: 0.25 }} />
+                <LocationOnIcon sx={{ color: 'secondary.main', fontSize: '14px', mr: 0.25 }} />
                 <Typography
                   variant="subtitle1"
                   sx={{
@@ -140,7 +140,7 @@ function PopularDestinations() {
                 {t(`destinations.${destination.name.toLowerCase().replace(' ', '')}.description`)}
               </Typography>
 
-              <Typography variant="subtitle2" sx={{ color: 'primary.main', fontWeight: 'bold', fontSize: '0.8rem' }}>
+              <Typography variant="subtitle2" sx={{ color: 'secondary.main', fontWeight: 'bold', fontSize: '0.8rem' }}>
                 {t('destinations.from')} {destination.price}
               </Typography>
             </CardContent>

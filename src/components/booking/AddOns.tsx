@@ -210,7 +210,7 @@ const AddOns: React.FC<AddOnsProps> = ({ onNext, onBack }) => {
         <Typography variant="h6" color="error">
           No flight selected. Please go back and select a flight.
         </Typography>
-        <Button onClick={onBack} sx={{ mt: 2 }}>
+        <Button variant="outlined" color="secondary" onClick={onBack} sx={{ mt: 2 }}>
           Go Back
         </Button>
       </Paper>
@@ -476,6 +476,7 @@ const AddOns: React.FC<AddOnsProps> = ({ onNext, onBack }) => {
       <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
         <Button
           variant="outlined"
+          color="secondary"
           onClick={onBack}
           sx={{ textTransform: "none", px: 4, py: 1.5 }}
         >

@@ -175,7 +175,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
   //   }
   // };
 
-  // // Show success page after booking
+  // Show success page after booking
   // if (showSuccessPage && bookingResponse) {
   //   return (
   //     <Box sx={{ maxWidth: 900, mx: "auto", p: { xs: 2, md: 3 }, bgcolor: "grey.100", minHeight: "100vh" }}>
@@ -195,14 +195,14 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
   //           Booking Confirmed
   //         </Typography>
   //         <Divider sx={{ my: 2 }} />
-  //         <Box sx={{
-  //           bgcolor: "primary.light",
+  //         <Box sx={{ 
+  //           bgcolor: "secondary.light", 
   //           opacity: 0.1,
-  //           p: 2,
-  //           borderRadius: 1,
-  //           mb: 2,
-  //           border: 1,
-  //           borderColor: "primary.main"
+  //           p: 2, 
+  //           borderRadius: 1, 
+  //           mb: 2, 
+  //           border: 1, 
+  //           borderColor: "secondary.main" 
   //         }}>
   //           <Typography variant="body2" color="text.secondary" gutterBottom>
   //             Booking Reference
@@ -217,8 +217,8 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
   //               sx={{
   //                 minWidth: "auto",
   //                 p: 0.5,
-  //                 color: copied ? "success.main" : "primary.main",
-  //                 "&:hover": { bgcolor: "primary.light", opacity: 0.1 }
+  //                 color: copied ? "success.main" : "secondary.main",
+  //                 "&:hover": { bgcolor: "secondary.light", opacity: 0.1 }
   //               }}
   //             >
   //               <ContentCopyIcon sx={{ fontSize: 18 }} />
@@ -235,64 +235,64 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
   //         </Typography>
   //       </Paper>
 
-  //       {/* Booking Summary */}
-  //       <Paper sx={{ p: 3, mb: 3, borderRadius: 1, border: 1, borderColor: "divider" }}>
-  //         <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, mb: 2 }}>
-  //           Booking Summary
-  //         </Typography>
-  //         <Divider sx={{ mb: 2 }} />
+  // //       {/* Booking Summary */}
+  // //       <Paper sx={{ p: 3, mb: 3, borderRadius: 1, border: 1, borderColor: "divider" }}>
+  // //         <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, mb: 2 }}>
+  // //           Booking Summary
+  // //         </Typography>
+  // //         <Divider sx={{ mb: 2 }} />
 
-  //         {/* Price Details */}
-  //         <Box sx={{ mb: 3 }}>
-  //           <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
-  //             <Typography variant="body2" color="text.secondary">Base Fare</Typography>
-  //             <Typography variant="body2">{bookingResponse.flightOffer.currencyCode} {bookingResponse.flightOffer.basePrice}</Typography>
-  //           </Box>
-  //           <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
-  //             <Typography variant="body2" color="text.secondary">Taxes & Fees</Typography>
-  //             <Typography variant="body2">
-  //               {bookingResponse.flightOffer.currencyCode} {(parseFloat(bookingResponse.flightOffer.totalPrice) - parseFloat(bookingResponse.flightOffer.basePrice)).toFixed(2)}
-  //             </Typography>
-  //           </Box>
-  //           <Divider sx={{ my: 1.5 }} />
-  //           <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-  //             <Typography variant="subtitle1" fontWeight={600}>Total Amount</Typography>
-  //             <Typography variant="subtitle1" fontWeight={600} sx={{ color: "#EF7722" }}>
-  //               {bookingResponse.flightOffer.currencyCode} {bookingResponse.flightOffer.totalPrice}
-  //             </Typography>
-  //           </Box>
-  //         </Box>
+  // //         {/* Price Details */}
+  // //         <Box sx={{ mb: 3 }}>
+  // //           <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
+  // //             <Typography variant="body2" color="text.secondary">Base Fare</Typography>
+  // //             <Typography variant="body2">{bookingResponse.flightOffer.currencyCode} {bookingResponse.flightOffer.basePrice}</Typography>
+  // //           </Box>
+  // //           <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
+  // //             <Typography variant="body2" color="text.secondary">Taxes & Fees</Typography>
+  // //             <Typography variant="body2">
+  // //               {bookingResponse.flightOffer.currencyCode} {(parseFloat(bookingResponse.flightOffer.totalPrice) - parseFloat(bookingResponse.flightOffer.basePrice)).toFixed(2)}
+  // //             </Typography>
+  // //           </Box>
+  // //           <Divider sx={{ my: 1.5 }} />
+  // //           <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+  // //             <Typography variant="subtitle1" fontWeight={600}>Total Amount</Typography>
+  // //             <Typography variant="subtitle1" fontWeight={600} sx={{ color: "#EF7722" }}>
+  // //               {bookingResponse.flightOffer.currencyCode} {bookingResponse.flightOffer.totalPrice}
+  // //             </Typography>
+  // //           </Box>
+  // //         </Box>
 
-  //         {/* Travelers */}
-  //         <Typography variant="subtitle2" fontWeight={600} gutterBottom sx={{ mt: 3, mb: 2 }}>
-  //           Passenger Information
-  //         </Typography>
-  //         {bookingResponse.travelers.map((traveler, index) => (
-  //           <Box key={traveler.dateOfBirth} sx={{ mb: 2, pb: 2, borderBottom: index < bookingResponse.travelers.length - 1 ? 1 : "none", borderColor: "divider" }}>
-  //             <Typography variant="body2" fontWeight={600} gutterBottom>
-  //               Passenger {index + 1}
-  //             </Typography>
-  //             <Typography variant="body2" color="text.secondary">
-  //               {traveler.firstName} {traveler.lastName} • {traveler.gender}
-  //             </Typography>
-  //             <Typography variant="body2" color="text.secondary">
-  //               Date of Birth: {formatDate(traveler.dateOfBirth)}
-  //             </Typography>
-  //             {traveler.passportDetails?.number && (
-  //               <Typography variant="body2" color="text.secondary">
-  //                 Passport: {traveler.passportDetails.number}
-  //               </Typography>
-  //             )}
-  //           </Box>
-  //         ))}
-  //       </Paper>
+  // //         {/* Travelers */}
+  // //         <Typography variant="subtitle2" fontWeight={600} gutterBottom sx={{ mt: 3, mb: 2 }}>
+  // //           Passenger Information
+  // //         </Typography>
+  // //         {bookingResponse.travelers.map((traveler, index) => (
+  // //           <Box key={traveler.dateOfBirth} sx={{ mb: 2, pb: 2, borderBottom: index < bookingResponse.travelers.length - 1 ? 1 : "none", borderColor: "divider" }}>
+  // //             <Typography variant="body2" fontWeight={600} gutterBottom>
+  // //               Passenger {index + 1}
+  // //             </Typography>
+  // //             <Typography variant="body2" color="text.secondary">
+  // //               {traveler.firstName} {traveler.lastName} • {traveler.gender}
+  // //             </Typography>
+  // //             <Typography variant="body2" color="text.secondary">
+  // //               Date of Birth: {formatDate(traveler.dateOfBirth)}
+  // //             </Typography>
+  // //             {traveler.passportDetails?.number && (
+  // //               <Typography variant="body2" color="text.secondary">
+  // //                 Passport: {traveler.passportDetails.number}
+  // //               </Typography>
+  // //             )}
+  // //           </Box>
+  // //         ))}
+  // //       </Paper>
 
-  //       {/* Flight Itinerary */}
-  //       <Paper sx={{ p: 3, mb: 3, borderRadius: 1, border: 1, borderColor: "divider" }}>
-  //         <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, mb: 2 }}>
-  //           Flight Itinerary
-  //         </Typography>
-  //         <Divider sx={{ mb: 2 }} />
+  // //       {/* Flight Itinerary */}
+  // //       <Paper sx={{ p: 3, mb: 3, borderRadius: 1, border: 1, borderColor: "divider" }}>
+  // //         <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, mb: 2 }}>
+  // //           Flight Itinerary
+  // //         </Typography>
+  // //         <Divider sx={{ mb: 2 }} />
 
   //         {bookingResponse.flightOffer.trips.map((trip) => (
   //           <Box key={trip.tripNo} sx={{ mb: 3 }}>
@@ -306,80 +306,80 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
   //                   {trip.stops === 0 ? "Non-stop" : `${trip.stops} stop${trip.stops > 1 ? "s" : ""}`} • {trip.totalFlightDuration}
   //                 </Typography>
   //               </Box>
-  //               <Chip label={trip.tripType} size="small" sx={{
-  //                 bgcolor: "primary.light",
+  //               <Chip label={trip.tripType} size="small" sx={{ 
+  //                 bgcolor: "secondary.light", 
   //                 opacity: 0.1,
-  //                 color: "primary.main",
-  //                 border: 1,
-  //                 borderColor: "primary.main"
+  //                 color: "secondary.main", 
+  //                 border: 1, 
+  //                 borderColor: "secondary.main" 
   //               }} />
   //             </Box>
 
-  //             {/* Flight Legs */}
-  //             {trip.legs.map((leg, legIndex) => (
-  //               <Box key={leg.legNo}>
-  //                 <Box sx={{ display: "flex", gap: 2, mb: 2, pl: 2 }}>
-  //                   <FlightTakeoffIcon sx={{ color: "text.secondary", mt: 0.5 }} />
-  //                   <Box sx={{ flex: 1 }}>
-  //                     <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 1 }}>
-  //                       <Box>
-  //                         <Typography variant="body2" fontWeight={600}>
-  //                           {leg.carrierCode} {leg.flightNumber}
-  //                         </Typography>
-  //                         <Typography variant="caption" color="text.secondary">
-  //                           {leg.aircraftCode}
-  //                         </Typography>
-  //                       </Box>
-  //                     </Box>
+  // //             {/* Flight Legs */}
+  // //             {trip.legs.map((leg, legIndex) => (
+  // //               <Box key={leg.legNo}>
+  // //                 <Box sx={{ display: "flex", gap: 2, mb: 2, pl: 2 }}>
+  // //                   <FlightTakeoffIcon sx={{ color: "text.secondary", mt: 0.5 }} />
+  // //                   <Box sx={{ flex: 1 }}>
+  // //                     <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 1 }}>
+  // //                       <Box>
+  // //                         <Typography variant="body2" fontWeight={600}>
+  // //                           {leg.carrierCode} {leg.flightNumber}
+  // //                         </Typography>
+  // //                         <Typography variant="caption" color="text.secondary">
+  // //                           {leg.aircraftCode}
+  // //                         </Typography>
+  // //                       </Box>
+  // //                     </Box>
 
-  //                     <Box sx={{ display: "flex", gap: 4, mb: 1 }}>
-  //                       <Box>
-  //                         <Typography variant="body2" fontWeight={600}>
-  //                           {formatTime12(leg.departureDateTime)}
-  //                         </Typography>
-  //                         <Typography variant="body2">{leg.departureAirport}</Typography>
-  //                         <Typography variant="caption" color="text.secondary">
-  //                           Terminal {leg.departureTerminal}
-  //                         </Typography>
-  //                       </Box>
+  // //                     <Box sx={{ display: "flex", gap: 4, mb: 1 }}>
+  // //                       <Box>
+  // //                         <Typography variant="body2" fontWeight={600}>
+  // //                           {formatTime12(leg.departureDateTime)}
+  // //                         </Typography>
+  // //                         <Typography variant="body2">{leg.departureAirport}</Typography>
+  // //                         <Typography variant="caption" color="text.secondary">
+  // //                           Terminal {leg.departureTerminal}
+  // //                         </Typography>
+  // //                       </Box>
 
-  //                       <Box sx={{ textAlign: "center", pt: 1 }}>
-  //                         <Typography variant="caption" color="text.secondary">
-  //                           {leg.duration}
-  //                         </Typography>
-  //                         <Divider sx={{ my: 0.5 }} />
-  //                       </Box>
+  // //                       <Box sx={{ textAlign: "center", pt: 1 }}>
+  // //                         <Typography variant="caption" color="text.secondary">
+  // //                           {leg.duration}
+  // //                         </Typography>
+  // //                         <Divider sx={{ my: 0.5 }} />
+  // //                       </Box>
 
-  //                       <Box>
-  //                         <Typography variant="body2" fontWeight={600}>
-  //                           {formatTime12(leg.arrivalDateTime)}
-  //                         </Typography>
-  //                         <Typography variant="body2">{leg.arrivalAirport}</Typography>
-  //                         <Typography variant="caption" color="text.secondary">
-  //                           Terminal {leg.arrivalTerminal}
-  //                         </Typography>
-  //                       </Box>
-  //                     </Box>
+  // //                       <Box>
+  // //                         <Typography variant="body2" fontWeight={600}>
+  // //                           {formatTime12(leg.arrivalDateTime)}
+  // //                         </Typography>
+  // //                         <Typography variant="body2">{leg.arrivalAirport}</Typography>
+  // //                         <Typography variant="caption" color="text.secondary">
+  // //                           Terminal {leg.arrivalTerminal}
+  // //                         </Typography>
+  // //                       </Box>
+  // //                     </Box>
 
-  //                     <Typography variant="caption" color="text.secondary">
-  //                       {formatDateWithWeekday(leg.departureDateTime)}
-  //                     </Typography>
-  //                   </Box>
-  //                 </Box>
+  // //                     <Typography variant="caption" color="text.secondary">
+  // //                       {formatDateWithWeekday(leg.departureDateTime)}
+  // //                     </Typography>
+  // //                   </Box>
+  // //                 </Box>
 
-  //                 {/* Layover */}
-  //                 {leg.layoverAfter && legIndex < trip.legs.length - 1 && (
-  //                   <Box sx={{ pl: 2, py: 1.5, mb: 2, borderLeft: 2, borderLeftStyle: "dashed", borderColor: "divider", ml: 2 }}>
-  //                     <Typography variant="body2" color="text.secondary">
-  //                       Layover: {leg.layoverAfter} at {leg.arrivalAirport}
-  //                     </Typography>
-  //                   </Box>
-  //                 )}
-  //               </Box>
-  //             ))}
-  //           </Box>
-  //         ))}
-  //       </Paper>
+  // //                 {/* Layover */}
+  // //                 {leg.layoverAfter && legIndex < trip.legs.length - 1 && (
+  // //                   <Box sx={{ pl: 2, py: 1.5, mb: 2, borderLeft: 2, borderLeftStyle: "dashed", borderColor: "divider", ml: 2 }}>
+  // //                     <Typography variant="body2" color="text.secondary">
+  // //                       Layover: {leg.layoverAfter} at {leg.arrivalAirport}
+  // //                     </Typography>
+  // //                   </Box>
+  // //                 )}
+  // //               </Box>
+  // //             ))}
+  // //           </Box>
+  // //         ))}
+  // //       </Paper>
 
   //       {/* Action Buttons */}
   //       <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mb: 3 }}>
@@ -396,6 +396,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
   //         </Button>
   //         <Button
   //           variant="outlined"
+  //           color="secondary"
   //           fullWidth
   //           startIcon={<DownloadIcon />}
   //           onClick={handleDownloadTicket}
@@ -408,6 +409,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
   //         </Button>
   //         <Button
   //           variant="outlined"
+  //           color="secondary"
   //           fullWidth
   //           startIcon={<PrintIcon />}
   //           onClick={handlePrint}
@@ -435,7 +437,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
         <Typography variant="h6" color="error">
           No flight selected. Please go back and select a flight.
         </Typography>
-        <Button onClick={onBack} sx={{ mt: 2 }}>
+        <Button variant="outlined" color="secondary" onClick={onBack} sx={{ mt: 2 }}>
           Go Back
         </Button>
       </Paper>
@@ -587,7 +589,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
                     <Typography variant="h6" fontWeight={600}>
                       Total Amount
                     </Typography>
-                    <Typography variant="h6" fontWeight={600} sx={{ color: "primary.main" }}>
+                    <Typography variant="h6" fontWeight={600} sx={{ color: "secondary.main" }}>
                       {selectedFlight.currencyCode} {selectedFlight.totalPrice}
                     </Typography>
                   </Box>
@@ -707,6 +709,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
       <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ justifyContent: "space-between" }}>
         <Button
           variant="outlined"
+          color="secondary"
           onClick={onBack}
           disabled={isProcessing}
           sx={{ textTransform: "none", px: 3, py: 1.5 }}

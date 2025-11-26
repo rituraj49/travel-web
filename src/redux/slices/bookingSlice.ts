@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { BookingState, Passenger, Contact, TBOFareQuoteRequest, TBOFlightBookRequest, PaymentInitiateRequest } from "../../types/flightTypes";
+import type { BookingState, Passenger, Contact, TBOFareQuoteRequest, TBOFlightBookRequest, TboFetchFlightBookingRequest, TBOFareRulesRequest, PaymentInitiateRequest } from "../../types/flightTypes";
 import { flights } from "../../config/api/endpoints";
 
 const initialState: BookingState = {
@@ -36,6 +36,7 @@ const initialState: BookingState = {
   passengersCount: 1,
   flightBooking: null,
   fareQuote: null,
+  fareRules: null,
   loading: false,
   error: null,
   paymentData: {}
@@ -49,6 +50,18 @@ export const fetchFareQuote = createAsyncThunk(
       return response.data;
     } catch (err: any) {
       return rejectWithValue(err.response?.data || "Failed to fetch fare quote");
+    }
+  }
+);
+
+export const fetchFareRules = createAsyncThunk(
+  "flights/fareRules",
+  async (params: TBOFareRulesRequest, { rejectWithValue }) => {
+    try {
+      const response = await flights.fareRules(params);
+      return response.data;
+    } catch (err: any) {
+      return rejectWithValue(err.response?.data || "Failed to fetch fare rules");
     }
   }
 );
@@ -227,6 +240,7 @@ const bookingSlice = createSlice({
       state.passengersCount = 1;
       state.flightBooking = null;
       state.fareQuote = null;
+      state.fareRules = null;
       state.error = null;
     },
   },
@@ -244,6 +258,22 @@ const bookingSlice = createSlice({
       .addCase(fetchFareQuote.rejected, (state, action) => {
         state.loading = false;
         state.error = (action.payload as string) || "Failed to fetch fare quote";
+      })
+      .addCase(fetchFareRules.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchFareRules.fulfilled, (state, action: PayloadAction<any>) => {
+        state.loading = false;
+        state.fareRules = action.payload;
+        state.error = null;
+      })
+      .addCase(fetchFareRules.rejected, (state, action) => {
+        state.loading = false;
+        // Do not override an existing error from fare quote/booking if fare rules fail
+        if (!state.error) {
+          state.error = (action.payload as string) || "Failed to fetch fare rules";
+        }
       })
       .addCase(bookFlight.pending, (state) => {
         state.loading = true;

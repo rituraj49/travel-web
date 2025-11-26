@@ -66,6 +66,7 @@ function FlightSearchBar() {
     { id: 1, from: "", fromInput: "", to: "", toInput: "", date: null, minDate: null, fromSuggestions: [], toSuggestions: [], fromLoading: false, toLoading: false }
   ]);
   const [selectedDateIndex, setSelectedDateIndex] = useState<number | null>(null);
+  const [buttonLoading, setButtonLoading] = useState(false);
   const dateFieldRefs = useRef<{ [key: number]: HTMLElement | null }>({});
   const inputFontSize = "0.75rem";
 
@@ -298,14 +299,19 @@ function FlightSearchBar() {
         directFlight: false,
       }
 
+      // Navigate immediately and start search in background
+      setButtonLoading(true);
+      navigate("/results");
       dispatch(searchMulticityFlights(requestPayload)).unwrap()
         .then(() => {
-          console.log('navigating to results');
-          navigate("/results");
+          console.log('multicity flight search completed');
         })
-        .catch((err: any) => console.error("something went wrong with multicity flight search calll: ", err));;
-      // TODO: Implement multicity API call
-      // alert("Multicity search functionality will be implemented soon!");
+        .catch((err: any) => {
+          console.error("something went wrong with multicity flight search calll: ", err);
+        })
+        .finally(() => {
+          setButtonLoading(false);
+        });
       return;
     }
 
@@ -313,6 +319,8 @@ function FlightSearchBar() {
       return;
     }
 
+    // Navigate immediately and start search in background
+    setButtonLoading(true);
     dispatch(setLoading(true));
     dispatch(setError(null));
     // Reset flight selection and step when starting a new search
@@ -335,12 +343,21 @@ function FlightSearchBar() {
       max: '5',
       nonStop: "false"
     };
+    
+    // Navigate immediately
+    navigate("/results");
+    
+    // Start search in background
     dispatch(searchFlights(searchParams)).unwrap()
       .then(() => {
-        // console.log('navigating to results');
-        navigate("/results");
+        console.log('flight search completed');
       })
-      .catch((err: any) => console.error("something went wrong with flight search calll: ", err));
+      .catch((err: any) => {
+        console.error("something went wrong with flight search calll: ", err);
+      })
+      .finally(() => {
+        setButtonLoading(false);
+      });
   };
 
   return (
@@ -436,7 +453,7 @@ function FlightSearchBar() {
                 }}
               >
                 <Box sx={{ display: "flex", gap: { xs: 0.75, sm: 2 }, mb: { xs: 0.75, sm: 2 } }}>
-                  <Typography variant="caption" sx={{ fontWeight: 600, color: "primary.main", fontSize: { xs: '0.6rem', sm: '0.75rem' } }}>
+                  <Typography variant="caption" sx={{ fontWeight: 600, color: "secondary.main", fontSize: { xs: '0.6rem', sm: '0.75rem' } }}>
                     {t("fsForm.trip")} {index + 1}
                   </Typography>
                 </Box>
@@ -596,6 +613,7 @@ function FlightSearchBar() {
             {/* Add Segment Button */}
             <Button
               variant="outlined"
+              color="secondary"
               size="small"
               startIcon={<AddIcon sx={{ fontSize: { xs: 14, sm: 20 } }} />}
               onClick={handleAddSegment}
@@ -655,12 +673,18 @@ function FlightSearchBar() {
               <IconButton
                 onClick={handleSwap}
                 sx={{
-                  border: "1px solid #CBD5E1",
+                  border: "1px solid",
+                  borderColor: "secondary.main",
                   borderRadius: "50%",
                   width: 36,
                   height: 36,
                   background: "#fff",
-                  "&:hover": { background: "#F1F5F9" },
+                  color: "secondary.main",
+                  "&:hover": { 
+                    background: "secondary.light",
+                    opacity: 0.1,
+                    borderColor: "secondary.dark"
+                  },
                 }}
               >
                 <SwapHoriz sx={{ fontSize: 20 }} />
@@ -729,7 +753,7 @@ function FlightSearchBar() {
               variant="contained"
               size="small"
               onClick={handleSearch}
-              disabled={!params.from || !params.to || !params.departureDate || loading}
+              disabled={!params.from || !params.to || !params.departureDate || buttonLoading}
               fullWidth={isSmallScreen}
               sx={{
                 minWidth: { xs: "100%", sm: "120px" },
@@ -745,14 +769,14 @@ function FlightSearchBar() {
                 py: { xs: 0.25, sm: 0.5 }
               }}
               startIcon={
-                loading ? (
+                buttonLoading ? (
                   <CircularProgress size={isSmallScreen ? 12 : 16} color="inherit" />
                 ) : (
                   <SearchIcon sx={{ fontSize: { xs: 14, sm: 18 } }} />
                 )
               }
             >
-              {loading ? t("Searching...") : t("Search Flights")}
+              {buttonLoading ? t("Searching...") : t("Search Flights")}
             </Button>
           </Box>
         )}
@@ -783,7 +807,7 @@ function FlightSearchBar() {
               variant="contained"
               size="small"
               onClick={handleSearch}
-              disabled={loading || multiCitySegments.some(seg => !seg.from || !seg.to || !seg.date)}
+              disabled={buttonLoading || multiCitySegments.some(seg => !seg.from || !seg.to || !seg.date)}
               fullWidth={isSmallScreen}
               sx={{
                 minWidth: { xs: "100%", sm: "120px" },
@@ -798,14 +822,14 @@ function FlightSearchBar() {
                 py: { xs: 0.25, sm: 0.5 }
               }}
               startIcon={
-                loading ? (
+                buttonLoading ? (
                   <CircularProgress size={isSmallScreen ? 12 : 16} color="inherit" />
                 ) : (
                   <SearchIcon sx={{ fontSize: { xs: 14, sm: 18 } }} />
                 )
               }
             >
-              {loading ? t("Searching...") : t("Search Flights")}
+              {buttonLoading ? t("Searching...") : t("Search Flights")}
             </Button>
           </Box>
         )}

@@ -20,17 +20,22 @@ import FilterListIcon from '@mui/icons-material/FilterList';
 import CloseIcon from '@mui/icons-material/Close';
 import { useTranslation } from "react-i18next";
 import type { TBOFlight, FlightSearchApiParams } from "../types/flightTypes";
+import Lottie from "lottie-react";
+import animationData from "../assets/animation.json";
 
 function Results() {
   const { t } = useTranslation();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const dispatch = useAppDispatch();
-  const { params, onwardFlights, returnFlights, currentStep, selectedOutboundFlight, selectedReturnFlight } = useAppSelector((state) => state.flightSearch);
+  const { params, onwardFlights, returnFlights, currentStep, selectedOutboundFlight, selectedReturnFlight, loading } = useAppSelector((state) => state.flightSearch);
   const isOneWay = !params.returnDate;
   const [filteredFlights, setFilteredFlights] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
+  
+  // Check if we should show loading animation (loading and no data yet)
+  const showLoadingAnimation = loading || (isLoading && (!onwardFlights || onwardFlights.length === 0));
 
   useEffect(() => {
     const initializeFlights = async () => {
@@ -187,29 +192,6 @@ function Results() {
     setFilteredFlights(currentFlights || []);
   };
 
-  if (isLoading) {
-    return (
-      <Box sx={{ 
-        display: 'flex', 
-        flexDirection: { xs: 'column', sm: 'row' },
-        justifyContent: 'center', 
-        alignItems: 'center', 
-        height: '50vh',
-        gap: { xs: 2, sm: 2 },
-        px: { xs: 2, sm: 0 }
-      }}>
-        <CircularProgress size={isMobile ? 40 : 60} />
-        <Typography variant="h6" sx={{ 
-          ml: { xs: 0, sm: 2 },
-          fontSize: { xs: '1rem', sm: '1.25rem' },
-          textAlign: 'center'
-        }}>
-          Searching for flights...
-        </Typography>
-      </Box>
-    );
-  }
-
   return (
     <>
       <Stack direction={"column"} alignContent={"center"} sx={{ bgcolor: 'white', minHeight: '100vh' }}>
@@ -221,6 +203,40 @@ function Results() {
         }}>
           <FlightSearchBar />
         </Box>
+        
+        {/* Show loading animation when loading and no data */}
+        {showLoadingAnimation ? (
+          <Box sx={{ 
+            display: 'flex', 
+            flexDirection: 'column',
+            justifyContent: 'center', 
+            alignItems: 'center', 
+            minHeight: '60vh',
+            gap: 3,
+            px: { xs: 2, sm: 0 }
+          }}>
+            <Box sx={{ width: { xs: 300, sm: 400 }, height: { xs: 300, sm: 400 } }}>
+              <Lottie animationData={animationData} loop={true} />
+            </Box>
+            <Typography variant="h6" sx={{ 
+              fontSize: { xs: '1rem', sm: '1.25rem' },
+              textAlign: 'center',
+              color: 'text.secondary',
+              fontWeight: 500
+            }}>
+              {t("Searching for flights...") || "Searching for flights..."}
+            </Typography>
+            <Typography variant="body2" sx={{ 
+              fontSize: { xs: '0.875rem', sm: '1rem' },
+              textAlign: 'center',
+              color: 'text.secondary',
+              maxWidth: '500px'
+            }}>
+              {t("Please wait while we find the best flights for you") || "Please wait while we find the best flights for you"}
+            </Typography>
+          </Box>
+        ) : (
+          <>
         <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' } }}>
           {/* Filter Button for Mobile */}
           {isMobile && ((currentStep === 'outbound' && onwardFlights && onwardFlights.length > 0) ||
@@ -229,9 +245,9 @@ function Results() {
               <IconButton
                 onClick={() => setFilterDrawerOpen(true)}
                 sx={{
-                  bgcolor: 'primary.main',
+                  bgcolor: 'secondary.main',
                   color: 'white',
-                  '&:hover': { bgcolor: 'primary.dark' },
+                  '&:hover': { bgcolor: 'secondary.dark' },
                   borderRadius: 2,
                   px: { xs: 1.5, sm: 2 },
                   py: { xs: 0.75, sm: 1 }
@@ -343,7 +359,7 @@ function Results() {
                   icon={<FlightTakeoffIcon sx={{ fontSize: { xs: 16, sm: 20 } }} />}
                   label={t("results.outbound")}
                   onClick={() => handleStepChange("outbound")}
-                  color={currentStep === 'outbound' ? 'primary' : 'default'}
+                  color={currentStep === 'outbound' ? 'primary' : 'secondary'}
                   variant={currentStep === 'outbound' ? 'filled' : 'outlined'}
                   size={isMobile ? "small" : "medium"}
                   sx={{
@@ -369,7 +385,7 @@ function Results() {
                       icon={<FlightLandIcon sx={{ fontSize: { xs: 16, sm: 20 } }} />}
                       label={t("results.return")}
                       onClick={() => handleStepChange("return")}
-                      color={currentStep === 'return' ? 'primary' : 'default'}
+                      color={currentStep === 'return' ? 'primary' : 'secondary'}
                       variant={currentStep === 'return' ? 'filled' : 'outlined'}
                       disabled={!selectedOutboundFlight || !returnFlights || returnFlights.length === 0}
                       size={isMobile ? "small" : "medium"}
@@ -396,7 +412,7 @@ function Results() {
                   icon={<SummarizeIcon sx={{ fontSize: { xs: 16, sm: 20 } }} />}
                   label={t("results.summary")}
                   onClick={() => handleStepChange("summary")}
-                  color={currentStep === 'summary' ? 'primary' : 'default'}
+                  color={currentStep === 'summary' ? 'primary' : 'secondary'}
                   variant={currentStep === 'summary' ? 'filled' : 'outlined'}
                   disabled={!selectedOutboundFlight || (!isOneWay && !selectedReturnFlight)}
                   size={isMobile ? "small" : "medium"}
@@ -436,6 +452,8 @@ function Results() {
             </Container>
           </Box>
         </Box>
+        </>
+        )}
       </Stack>
     </>
   );

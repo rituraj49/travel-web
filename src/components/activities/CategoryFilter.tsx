@@ -23,7 +23,7 @@ function CategoryFilter({
             key={category.id}
             label={`${category.icon} ${category.name}`}
             onClick={() => onCategorySelect(category.id)}
-            color={selectedCategory === category.id ? 'primary' : 'default'}
+            color={selectedCategory === category.id ? 'primary' : 'secondary'}
             variant={selectedCategory === category.id ? 'filled' : 'outlined'}
             sx={{
               fontWeight: selectedCategory === category.id ? 600 : 400,

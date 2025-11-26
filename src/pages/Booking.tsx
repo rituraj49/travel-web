@@ -15,7 +15,7 @@ import BaggagePolicy from "../components/booking/BaggagePolicy";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { formatDate } from "../utils/dateFormatter";
 import { useTranslation } from "react-i18next";
-import { fetchFareQuote, resetBooking } from "../redux/slices/bookingSlice";
+import { fetchFareQuote, fetchFareRules, resetBooking } from "../redux/slices/bookingSlice";
 import { resetSearch, setCurrentStep } from "../redux/slices/flightSearchSlice";
 import FlightSummary from "../components/flights/FlightSummary";
 import BookingSummary from "../components/booking/BookingSummary";
@@ -89,26 +89,39 @@ const Booking: React.FC = () => {
     const showFlightSummary = activeStep < 3; // Only show on first 3 steps (0, 1, 2)
 
     useEffect(() => {
-        if (!flightBooking) {
-            let fareQuoteRequestData = {
-                traceId: "",
-                resultIndexOutbound: ""
-            };
+        let fareRequestData: {
+            traceId: string;
+            resultIndexOutbound: string;
+            resultIndexInbound?: string;
+        } = {
+            traceId: "",
+            resultIndexOutbound: ""
+        };
 
-            if (traceId) Object.assign(fareQuoteRequestData, { traceId });
+        if (traceId) Object.assign(fareRequestData, { traceId });
 
-            if (selectedOutboundFlight != null) Object.assign(fareQuoteRequestData, { resultIndexOutbound: selectedOutboundFlight.resultIndex });
-
-            if (selectedReturnFlight != null) Object.assign(fareQuoteRequestData, { resultIndexInbound: selectedReturnFlight.resultIndex });
-
-            dispatch(fetchFareQuote(fareQuoteRequestData)).unwrap().catch((error) => {
-                console.error("Failed to fetch fare quote:", error);
-                alert("flight prices have changed, kindly select your flight again")
-                navigate("/results")
-                dispatch(setCurrentStep("outbound"));
-            });
+        if (selectedOutboundFlight != null) {
+            Object.assign(fareRequestData, { resultIndexOutbound: selectedOutboundFlight.resultIndex });
         }
 
+        if (selectedReturnFlight != null) {
+            Object.assign(fareRequestData, { resultIndexInbound: selectedReturnFlight.resultIndex });
+        }
+
+        dispatch(fetchFareQuote(fareRequestData))
+            .unwrap()
+            .catch((error) => {
+                console.error("Failed to fetch fare quote:", error);
+                alert("flight prices have changed, kindly select your flight again");
+                navigate("/results");
+                dispatch(setCurrentStep("outbound"));
+            });
+
+        dispatch(fetchFareRules(fareRequestData)).catch((error) => {
+            console.error("Failed to fetch fare rules:", error);
+        });
+
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     // Show loading state while fare quote is being fetched
@@ -163,6 +176,7 @@ const Booking: React.FC = () => {
                             <Button
                                 startIcon={<ArrowBackIcon />}
                                 onClick={handleBack}
+                                color="secondary"
                                 sx={{ mb: 2, textTransform: "none" }}
                             >
                                 {activeStep === 0 ? t("bookingPage.backToResults") : t("bookingPage.back")}
@@ -194,7 +208,7 @@ const Booking: React.FC = () => {
                                             "& .MuiStepLabel-label": {
                                                 fontSize: "0.875rem",
                                                 fontWeight: activeStep === index ? 600 : 400,
-                                                color: activeStep === index ? "primary.main" : "inherit",
+                                                color: activeStep === index ? "primary.main" : "secondary.main",
                                             },
                                             "& .MuiStepIcon-root": {
                                                 "&.Mui-active": {

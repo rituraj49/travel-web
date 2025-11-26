@@ -232,7 +232,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onNext, onBack }: PaymentForm
         <Typography variant="h6" color="error">
           No flight selected. Please go back and select a flight.
         </Typography>
-        <Button onClick={onBack} sx={{ mt: 2 }}>
+        <Button variant="outlined" color="secondary" onClick={onBack} sx={{ mt: 2 }}>
           Go Back
         </Button>
       </Paper>
@@ -530,6 +530,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onNext, onBack }: PaymentForm
       <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
         <Button
           variant="outlined"
+          color="secondary"
           onClick={onBack}
           disabled={isProcessing}
           sx={{ textTransform: "none", px: 4, py: 1.5 }}
