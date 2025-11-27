@@ -3,12 +3,12 @@ import { config } from "./api.config";
 import keycloak from "../keycloak.config";
 
 const axiosInstance = axios.create({
-    // baseURL: config.api_url
-    baseURL: "http://localhost:8080"
+    baseURL: config.api_url
+    // baseURL: "http://localhost:8080"
 });
 
 axiosInstance.interceptors.request.use(config => {
-    if(keycloak.authenticated) {
+    if (keycloak.authenticated) {
         config.headers.Authorization = `Bearer ${keycloak.token}`;
     }
 
