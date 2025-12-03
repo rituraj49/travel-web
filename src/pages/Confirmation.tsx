@@ -22,7 +22,9 @@ function Confirmation() {
 
     return (
         // <BookingConfirmationPage bookingData={flightBooking} />
-        <BookingSummary bookingData={[flightBooking]} />
+        <Box sx={{ maxWidth: 900, mx: "auto", p: 3 }}>
+            <BookingSummary bookingData={flightBooking} />
+        </Box>
     );
 }
 

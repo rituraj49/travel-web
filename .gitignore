@@ -10,6 +10,7 @@ dist/
 .env
 .env.*
 *-lock.json
+*.zip
 
 # Compiled Java class files
 *.class
