@@ -11,6 +11,7 @@ import robotAnimation from "../../assets/RobotBotAnimation.json";
 import { setFrom, setTo, setDepartureDate, setReturnDate, setAdults, setChildren, setInfants, setCurrentStep, setOnwardFlights, setReturnFlights, setTraceId, setSelectedOutboundFlight } from "../../redux/slices/flightSearchSlice";
 import { useAppDispatch } from "../../redux/store/hooks";
 import { resetBooking, setSelectedFlight } from "../../redux/slices/bookingSlice";
+import { config } from "../../config/api/api.config";
 
 // Types
 interface FlightParams {
@@ -118,7 +119,8 @@ interface Message {
 
 // Constants
 const DEFAULT_COORDS = { latitude: 51.5074, longitude: -0.1278 }; // London
-const FLIGHT_API_BASE_URL = "http://localhost:8080/tbo/flights/search";
+// const FLIGHT_API_BASE_URL = `http://localhost:8080/tbo/flights/search`;
+const FLIGHT_API_BASE_URL = `${config.api_url}/tbo/flights/search`;
 
 // Hardcoded activities for testing
 const activitiesMap = [
@@ -379,7 +381,8 @@ const ChatBot: React.FC = () => {
       }));
       const apiUserMessage = { role: userMessage.role, content: userMessage.text };
 
-      const response = await fetch("http://localhost:8000", {
+      // const response = await fetch("http://localhost:8000", {
+      const response = await fetch(config.chatbot_url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -571,7 +574,7 @@ const ChatBot: React.FC = () => {
     const passengers = (flightParams.adults || 0) + (flightParams.children || 0);
 
     dispatch(setCurrentStep('summary'));
-    
+
     // Transform TBO flight data to match expected booking structure
     const transformedFlight = {
       trips: [{
@@ -584,7 +587,7 @@ const ChatBot: React.FC = () => {
       totalPrice: flight.publishedFare,
       currencyCode: flight.currency,
       seatsAvailable: flight.flightLegs[0]?.seatsAvailable || 0,
-      totalTravelers: flightParams.adults + (flightParams.children || 0)+ (flightParams.infants || 0),
+      totalTravelers: flightParams.adults + (flightParams.children || 0) + (flightParams.infants || 0),
       adults: flightParams.adults,
       children: flightParams.children,
       infants: flightParams.infants,
@@ -596,7 +599,7 @@ const ChatBot: React.FC = () => {
     // Set both flights for booking
     dispatch(setSelectedFlight(transformedFlight));
     navigate("/booking");
-    
+
     // navigate("/passenger-details", {
     //   state: {
     //     flight: flight,
@@ -660,17 +663,17 @@ const ChatBot: React.FC = () => {
           elevation={0}
           sx={{
             position: "fixed",
-            top: 0,
-            right: 0,
+            bottom: 20,
+            right: 10,
             width: { xs: "100vw", sm: "min(90vw, 400px)" },
-            height: "100vh",
+            height: "80vh",
             bgcolor: "white",
             display: "flex",
             flexDirection: "column",
             zIndex: 2000,
             boxShadow: "none",
-            borderLeft: { xs: "none", sm: "1px solid" },
-            borderColor: { xs: "transparent", sm: "grey.300" },
+            // borderLeft: { xs: "none", sm: "1px solid" },
+            // borderColor: { xs: "transparent", sm: "grey.300" },
           }}
         >
           <Box
@@ -715,23 +718,49 @@ const ChatBot: React.FC = () => {
               gap: 1,
             }}
           >
-            <Button
-              onClick={() => handleSend("show me activities near me")}
-              variant="outlined"
-              size="small"
-              sx={{
-                alignSelf: "flex-start",
-                borderColor: "grey.300",
-                color: "text.primary",
-                "&:hover": {
-                  borderColor: "primary.main",
-                  bgcolor: "primary.light",
-                  color: "white",
-                },
-              }}
+            <Box
+              sx={{ display: 'flex', justifyContent: "flex-start", }}
             >
-              Activities near me
-            </Button>
+              <Button
+                onClick={() => handleSend("show me activities near me")}
+                variant="contained"
+                size="small"
+                sx={{
+                  alignSelf: "flex-start",
+                  borderColor: "grey.300",
+                  backgroundColor: "primary.dark",
+                  mr: 2,
+                  color: "text.primary",
+                  "&:hover": {
+                    borderColor: "primary.main",
+                    bgcolor: "primary.light",
+                    color: "white",
+                  },
+                }}
+              >
+                Activities near me
+              </Button>
+
+              <Button
+                onClick={() => navigate("/check-booking")}
+                variant="contained"
+                size="small"
+                sx={{
+                  alignSelf: "flex-start",
+                  borderColor: "grey.300",
+                  backgroundColor: "primary.dark",
+                  color: "text.primary",
+                  mr: 2,
+                  "&:hover": {
+                    borderColor: "primary.main",
+                    bgcolor: "primary.light",
+                    color: "white",
+                  },
+                }}
+              >
+                My Bookings
+              </Button>
+            </Box>
 
             {messages.map((msg, idx) => (
               <Stack

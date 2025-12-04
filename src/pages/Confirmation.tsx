@@ -1,10 +1,11 @@
 import { useAppSelector } from "../redux/store/hooks";
 import BookingConfirmationPage from "../components/booking/BookingConfirmationPage";
 import { Box, Button, Typography } from "@mui/material";
+import BookingSummary from "../components/booking/BookingSummary";
 
 function Confirmation() {
     const { flightBooking } = useAppSelector((state) => state.booking);
-    
+
     // If no booking data, show a message
     if (!flightBooking) {
         return (
@@ -20,7 +21,10 @@ function Confirmation() {
     }
 
     return (
-        <BookingConfirmationPage bookingData={flightBooking} />
+        // <BookingConfirmationPage bookingData={flightBooking} />
+        <Box sx={{ maxWidth: 900, mx: "auto", p: 3 }}>
+            <BookingSummary bookingData={flightBooking} />
+        </Box>
     );
 }
 

@@ -11,10 +11,9 @@ import {
   FormControlLabel,
   Stack,
   Divider,
-  Chip,
-  Grid,
   Alert,
 } from "@mui/material";
+import Grid from "@mui/material/Grid";
 import {
   Restaurant as RestaurantIcon,
   FlightTakeoff as FlightIcon,
@@ -44,7 +43,7 @@ interface AddOn {
 
 const AddOns: React.FC<AddOnsProps> = ({ onNext, onBack }) => {
   const { selectedFlight, passengersCount } = useAppSelector((state) => state.booking);
-  
+
   // Mock add-ons data - in a real app, this would come from an API
   const [addOns, setAddOns] = useState<AddOn[]>([
     // Meals
@@ -78,7 +77,7 @@ const AddOns: React.FC<AddOnsProps> = ({ onNext, onBack }) => {
       selected: false,
       maxQuantity: passengersCount,
     },
-    
+
     // Baggage
     {
       id: "extra_baggage_15kg",
@@ -100,7 +99,7 @@ const AddOns: React.FC<AddOnsProps> = ({ onNext, onBack }) => {
       selected: false,
       maxQuantity: passengersCount,
     },
-    
+
     // Insurance
     {
       id: "travel_insurance",
@@ -112,7 +111,7 @@ const AddOns: React.FC<AddOnsProps> = ({ onNext, onBack }) => {
       selected: false,
       maxQuantity: passengersCount,
     },
-    
+
     // Comfort
     {
       id: "wifi_access",
@@ -140,8 +139,8 @@ const AddOns: React.FC<AddOnsProps> = ({ onNext, onBack }) => {
 
   // Handle add-on selection
   const handleAddOnToggle = (addOnId: string, checked: boolean) => {
-    setAddOns(prev => 
-      prev.map(addOn => 
+    setAddOns(prev =>
+      prev.map(addOn =>
         addOn.id === addOnId ? { ...addOn, selected: checked } : addOn
       )
     );
@@ -227,12 +226,12 @@ const AddOns: React.FC<AddOnsProps> = ({ onNext, onBack }) => {
   return (
     <Box sx={{ maxWidth: 1200, mx: "auto", p: 3 }}>
       {/* Header */}
-      <Paper 
+      <Paper
         elevation={8}
-        sx={{ 
-          p: 3, 
-          mb: 3, 
-          borderRadius: 2, 
+        sx={{
+          p: 3,
+          mb: 3,
+          borderRadius: 2,
           bgcolor: "background",
           boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
           width: "100%"
@@ -244,7 +243,7 @@ const AddOns: React.FC<AddOnsProps> = ({ onNext, onBack }) => {
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
           Enhance your travel experience with our premium services
         </Typography>
-        
+
         {!hasSelectedAddOns && (
           <Alert severity="info" sx={{ mb: 2 }}>
             You can skip this step if you don't need any add-ons. All add-ons can be purchased later.
@@ -258,13 +257,13 @@ const AddOns: React.FC<AddOnsProps> = ({ onNext, onBack }) => {
         if (categoryAddOns.length === 0) return null;
 
         return (
-          <Paper 
+          <Paper
             key={category}
             elevation={8}
-            sx={{ 
-              p: 3, 
-              mb: 3, 
-              borderRadius: 2, 
+            sx={{
+              p: 3,
+              mb: 3,
+              borderRadius: 2,
               bgcolor: "background",
               boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
               width: "100%"
@@ -279,9 +278,10 @@ const AddOns: React.FC<AddOnsProps> = ({ onNext, onBack }) => {
 
             <Grid container spacing={2}>
               {categoryAddOns.map((addOn) => (
-                <Grid item xs={12} sm={6} md={4} key={addOn.id}>
-                  <Card 
-                    sx={{ 
+                // <Grid item xs={12} sm={6} md={4} key={addOn.id}>
+                <Grid key={addOn.id} size={{ xs: 12, sm: 6, md: 4 }}>
+                  <Card
+                    sx={{
                       height: "100%",
                       border: addOn.selected ? 2 : 1,
                       borderColor: addOn.selected ? "#EF7722" : "divider",
@@ -305,7 +305,7 @@ const AddOns: React.FC<AddOnsProps> = ({ onNext, onBack }) => {
                           {selectedFlight.currencyCode} {addOn.price}
                         </Typography>
                       </Box>
-                      
+
                       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                         {addOn.description}
                       </Typography>
@@ -341,7 +341,7 @@ const AddOns: React.FC<AddOnsProps> = ({ onNext, onBack }) => {
                         </Box>
                       )}
                     </CardContent>
-                    
+
                     <CardActions sx={{ pt: 0 }}>
                       <FormControlLabel
                         control={
@@ -365,12 +365,12 @@ const AddOns: React.FC<AddOnsProps> = ({ onNext, onBack }) => {
 
       {/* Selected Add-ons Summary */}
       {hasSelectedAddOns && (
-        <Paper 
+        <Paper
           elevation={8}
-          sx={{ 
-            p: 3, 
-            mb: 3, 
-            borderRadius: 2, 
+          sx={{
+            p: 3,
+            mb: 3,
+            borderRadius: 2,
             bgcolor: "background",
             boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
             width: "100%"
@@ -379,14 +379,14 @@ const AddOns: React.FC<AddOnsProps> = ({ onNext, onBack }) => {
           <Typography variant="h6" sx={{ fontWeight: 500, mb: 2 }}>
             Selected Add-ons
           </Typography>
-          
+
           <Stack spacing={2}>
             {Object.entries(selectedAddOns).map(([addOnId, quantity]) => {
               const addOn = addOns.find(a => a.id === addOnId);
               if (!addOn) return null;
-              
+
               const totalPrice = addOn.price * quantity;
-              
+
               return (
                 <Box key={addOnId} sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <Box sx={{ display: "flex", alignItems: "center" }}>
@@ -408,7 +408,7 @@ const AddOns: React.FC<AddOnsProps> = ({ onNext, onBack }) => {
                 </Box>
               );
             })}
-            
+
             <Divider />
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <Typography variant="h6" fontWeight={600}>
@@ -423,12 +423,12 @@ const AddOns: React.FC<AddOnsProps> = ({ onNext, onBack }) => {
       )}
 
       {/* Flight Summary */}
-      <Paper 
+      <Paper
         elevation={8}
-        sx={{ 
-          p: 3, 
-          mb: 3, 
-          borderRadius: 2, 
+        sx={{
+          p: 3,
+          mb: 3,
+          borderRadius: 2,
           bgcolor: "background",
           boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
           width: "100%"
@@ -437,7 +437,7 @@ const AddOns: React.FC<AddOnsProps> = ({ onNext, onBack }) => {
         <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
           Booking Summary
         </Typography>
-        
+
         <Stack spacing={2}>
           <Box sx={{ display: "flex", justifyContent: "space-between" }}>
             <Typography variant="body2" color="text.secondary">
@@ -447,7 +447,7 @@ const AddOns: React.FC<AddOnsProps> = ({ onNext, onBack }) => {
               {selectedFlight.currencyCode} {selectedFlight.totalPrice}
             </Typography>
           </Box>
-          
+
           {hasSelectedAddOns && (
             <Box sx={{ display: "flex", justifyContent: "space-between" }}>
               <Typography variant="body2" color="text.secondary">
@@ -482,7 +482,7 @@ const AddOns: React.FC<AddOnsProps> = ({ onNext, onBack }) => {
         >
           Back to Seat Selection
         </Button>
-        
+
         <Button
           variant="contained"
           onClick={onNext}

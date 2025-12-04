@@ -14,6 +14,7 @@ interface Destination {
 function PopularDestinations() {
   const { t } = useTranslation();
 
+
   const destinations: Destination[] = [
     {
       id: 1,

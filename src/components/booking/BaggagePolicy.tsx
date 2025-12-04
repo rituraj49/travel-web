@@ -8,16 +8,16 @@ interface BaggagePolicyProps {
 }
 
 const BaggagePolicy: React.FC<BaggagePolicyProps> = ({ flight }) => {
-  const {selectedOutboundFlight, selectedReturnFlight } = useAppSelector(state => state.flightSearch);
+  const { selectedOutboundFlight, selectedReturnFlight } = useAppSelector(state => state.flightSearch);
   const airline = flight.trips[0].legs[0].carrierName || "Airline";
 
   return (
-    <Paper 
+    <Paper
       elevation={8}
-      sx={{ 
-        p: 3, 
-        mb: 3, 
-        borderRadius: 2, 
+      sx={{
+        p: 3,
+        mb: 3,
+        borderRadius: 2,
         bgcolor: "background",
         boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
         width: "100%"
@@ -31,7 +31,7 @@ const BaggagePolicy: React.FC<BaggagePolicyProps> = ({ flight }) => {
       </Typography>
 
       <Stack spacing={2}>
-        
+
         {selectedOutboundFlight?.flightLegs.map((leg: any, index: number) => (
           <>
             <Box display="flex" alignItems="center">
@@ -40,7 +40,7 @@ const BaggagePolicy: React.FC<BaggagePolicyProps> = ({ flight }) => {
                 <Typography variant="body2" fontWeight={500}>Cabin baggage ({leg.departureAirport} - {leg.arrivalAirport})</Typography>
                 <Typography variant="body2" color="text.secondary">
                   {leg.cabinBaggage}
-                  1 piece (max 8 kg) • Dimensions: 55cm x 40cm x 20cm
+                  {/* 1 piece (max 8 kg) • Dimensions: 55cm x 40cm x 20cm */}
                 </Typography>
               </Box>
             </Box>
@@ -60,7 +60,7 @@ const BaggagePolicy: React.FC<BaggagePolicyProps> = ({ flight }) => {
 
       <Box mt={3} p={2} bgcolor="#f5f5f5" borderRadius={1}>
         <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
-          <strong>Note:</strong> Baggage allowance may vary by fare type and route. Additional baggage can be purchased at the airport or online. 
+          <strong>Note:</strong> Baggage allowance may vary by fare type and route. Additional baggage can be purchased at the airport or online.
           Please check with {airline} for specific baggage policies for your route.
         </Typography>
       </Box>
