@@ -1,5 +1,5 @@
-import { Box, Typography, Container, Card, CardContent, CardMedia, Button } from "@mui/material";
-import LocationOnIcon from '@mui/icons-material/LocationOn';
+import { Box, Typography, Container, Card, CardContent, CardMedia } from "@mui/material";
+import FlightIcon from '@mui/icons-material/Flight';
 import { useTranslation } from 'react-i18next';
 
 interface Destination {
@@ -13,7 +13,7 @@ interface Destination {
 
 function PopularDestinations() {
   const { t } = useTranslation();
-  
+
   const destinations: Destination[] = [
     {
       id: 1,
@@ -66,88 +66,149 @@ function PopularDestinations() {
   ];
 
   return (
-    <Container maxWidth="lg" sx={{ py: 0, mt: 5, border: 2, borderColor: 'secondary.main', borderRadius: 10, boxShadow: 1, p: 4 }}>
-      <Box sx={{ textAlign: 'center', mb: 4 }}>
-        <Typography 
-          variant="h4" 
-          sx={{ 
-            fontWeight: 'bold', 
-            color: 'text.primary', 
-            mb: 1,
-            fontFamily: '"Playfair Display", serif'
-          }}
-        >
-          {t('destinations.popularDestinations')}
-        </Typography>
-        <Typography variant="body1" color="text.secondary">
-          {t('destinations.discoverPlaces')}
-        </Typography>
-      </Box>
-
-      <Box sx={{ 
-        display: 'grid', 
-        gridTemplateColumns: { 
-          xs: 'repeat(2, 1fr)', 
-          sm: 'repeat(3, 1fr)', 
-          md: 'repeat(4, 1fr)',
-          lg: 'repeat(6, 1fr)'
-        }, 
-        gap: 2
-      }}>
-        {destinations.map((destination) => (
-          <Card 
-            key={destination.id}
-            sx={{ 
-              height: '100%', 
-              cursor: 'pointer',
-              borderRadius: 4,
-              transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
-              '&:hover': {
-                transform: 'translateY(-2px)',
-                boxShadow: 2,
-                borderRadius: 4
-              }
+    <Box sx={{ bgcolor: 'white', py: { xs: 6, md: 10 } }}>
+      <Container maxWidth="xl">
+        {/* Section Header */}
+        <Box sx={{ textAlign: 'center', mb: 6 }}>
+          <Typography
+            variant="overline"
+            sx={{
+              color: '#6366f1',
+              fontWeight: 700,
+              letterSpacing: '0.1em',
+              fontSize: '0.875rem',
+              mb: 1,
+              display: 'block'
             }}
           >
-            <CardMedia
-              component="img"
-              height="120"
-              image={destination.image}
-              alt={destination.name}
-              sx={{ objectFit: 'cover' }}
-            />
-            <CardContent sx={{ p: 1.5 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
-                <LocationOnIcon sx={{ color: 'secondary.main', fontSize: '14px', mr: 0.25 }} />
-                <Typography 
-                  variant="subtitle1" 
-                  sx={{ 
-                    fontWeight: 'bold', 
-                    color: 'text.primary',
-                    fontFamily: '"Playfair Display", serif',
-                    fontSize: '0.9rem'
+            EXPLORE THE WORLD
+          </Typography>
+          <Typography
+            variant="h3"
+            sx={{
+              fontWeight: 800,
+              color: '#1e293b',
+              mb: 2,
+              fontSize: { xs: '2rem', md: '2.5rem' }
+            }}
+          >
+            {t('destinations.popularDestinations')}
+          </Typography>
+          <Typography
+            variant="body1"
+            sx={{
+              color: '#64748b',
+              maxWidth: '600px',
+              mx: 'auto',
+              fontSize: '1.1rem'
+            }}
+          >
+            {t('destinations.discoverPlaces')}
+          </Typography>
+        </Box>
+
+        {/* Destinations Grid - New Horizontal Card Layout */}
+        <Box sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: '1fr',
+            sm: 'repeat(2, 1fr)',
+            md: 'repeat(3, 1fr)'
+          },
+          gap: 3
+        }}>
+          {destinations.map((destination) => (
+            <Card
+              key={destination.id}
+              sx={{
+                height: '100%',
+                cursor: 'pointer',
+                borderRadius: 3,
+                overflow: 'hidden',
+                border: '1px solid #e2e8f0',
+                transition: 'all 0.3s ease',
+                '&:hover': {
+                  transform: 'translateY(-8px)',
+                  boxShadow: '0 20px 40px rgba(99, 102, 241, 0.15)',
+                  '& .destination-image': {
+                    transform: 'scale(1.1)',
+                  }
+                }
+              }}
+            >
+              <Box sx={{ position: 'relative', overflow: 'hidden', height: 200 }}>
+                <CardMedia
+                  component="img"
+                  height="200"
+                  image={destination.image}
+                  alt={destination.name}
+                  className="destination-image"
+                  sx={{
+                    objectFit: 'cover',
+                    transition: 'transform 0.5s ease'
+                  }}
+                />
+                {/* Overlay Badge */}
+                <Box sx={{
+                  position: 'absolute',
+                  top: 16,
+                  right: 16,
+                  bgcolor: 'rgba(255,255,255,0.95)',
+                  backdropFilter: 'blur(10px)',
+                  px: 2,
+                  py: 0.75,
+                  borderRadius: 50,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 0.5
+                }}>
+                  <FlightIcon sx={{ fontSize: 14, color: '#6366f1' }} />
+                  <Typography variant="caption" sx={{ fontWeight: 700, color: '#6366f1', fontSize: '0.75rem' }}>
+                    {destination.price}
+                  </Typography>
+                </Box>
+              </Box>
+
+              <CardContent sx={{ p: 3 }}>
+                <Typography
+                  variant="h6"
+                  sx={{
+                    fontWeight: 700,
+                    color: '#1e293b',
+                    mb: 0.5,
+                    fontSize: '1.25rem'
                   }}
                 >
                   {t(`destinations.${destination.name.toLowerCase().replace(' ', '')}.name`)}
                 </Typography>
-              </Box>
-              
-              <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, display: 'block' }}>
-                {t(`destinations.${destination.name.toLowerCase().replace(' ', '')}.country`)}
-              </Typography>
-              
-              <Typography variant="caption" sx={{ mb: 1, color: 'text.secondary', display: 'block', fontSize: '0.7rem' }}>
-                {t(`destinations.${destination.name.toLowerCase().replace(' ', '')}.description`)}
-              </Typography>
-              
-              <Typography variant="subtitle2" sx={{ color: 'secondary.main', fontWeight: 'bold', fontSize: '0.8rem' }}>
-                {t('destinations.from')} {destination.price}
-              </Typography>
-            </CardContent>
-          </Card>
-        ))}
-      </Box>
-    </Container>
+
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: '#94a3b8',
+                    mb: 1.5,
+                    fontWeight: 600,
+                    fontSize: '0.875rem'
+                  }}
+                >
+                  {t(`destinations.${destination.name.toLowerCase().replace(' ', '')}.country`)}
+                </Typography>
+
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: '#64748b',
+                    lineHeight: 1.6
+                  }}
+                >
+                  {t(`destinations.${destination.name.toLowerCase().replace(' ', '')}.description`)}
+                </Typography>
+              </CardContent>
+            </Card>
+          ))}
+        </Box>
+      </Container>
+    </Box>
   );
 }
 

@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { Box, Button, Typography, RadioGroup, FormControlLabel, Radio, Paper, CircularProgress, IconButton, TextField, useMediaQuery, useTheme, Popover } from "@mui/material";
+import { Box, Button, Typography, Paper, CircularProgress, IconButton, TextField, useMediaQuery, useTheme, Popover, Divider } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -31,8 +31,8 @@ import TravelerAndClassSelector from "./TravelerAndClassSelector";
 import { useTranslation } from "react-i18next";
 import { DateCalendar } from "@mui/x-date-pickers";
 import { locations } from "../../config/api/endpoints";
-import { resetBooking } from "../../redux/slices/bookingSlice";
 import { SwapHoriz } from "@mui/icons-material";
+import TripTypeSelector from "./TripTypeSelector";
 
 interface MultiCitySegment {
   id: number;
@@ -56,7 +56,7 @@ interface MultiCitySegment {
 function FlightSearchBar() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const isSmallScreen = useMediaQuery(theme.breakpoints.down('sm'));
+  const isSmallScreen = useMediaQuery(theme.breakpoints.down('md'));
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { params, loading, fromInput, fromSuggestions, fromLoading, toInput, toSuggestions, toLoading } =
@@ -69,7 +69,7 @@ function FlightSearchBar() {
   const [selectedDateIndex, setSelectedDateIndex] = useState<number | null>(null);
   const [buttonLoading, setButtonLoading] = useState(false);
   const dateFieldRefs = useRef<{ [key: number]: HTMLElement | null }>({});
-  const inputFontSize = "0.75rem";
+  const inputFontSize = "0.95rem"; // Slightly larger for better readability
 
   // Fast debounced API calls (100ms) to prevent too many requests
   const debouncedFromSearch = createDebouncedFetcher((keyword: string) => {
@@ -132,7 +132,6 @@ function FlightSearchBar() {
       // Call API on every keystroke with fast debouncing
       if (newVal && newVal.length >= 2) {
         debouncedFromSearch(newVal);
-        // fetchSuggestions(newVal, setFromSuggestions, setFromLoading);
       } else {
         dispatch(setFromSuggestions([]));
       }
@@ -149,7 +148,6 @@ function FlightSearchBar() {
       // Call API on every keystroke with fast debouncing
       if (newVal && newVal.length >= 2) {
         debouncedToSearch(newVal);
-        // fetchSuggestions(newVal, setToSuggestions, setToLoading);
       } else {
         dispatch(setToSuggestions([]));
       }
@@ -344,10 +342,10 @@ function FlightSearchBar() {
       max: '5',
       nonStop: "false"
     };
-    
+
     // Navigate immediately
     navigate("/results");
-    
+
     // Start search in background
     dispatch(searchFlights(searchParams)).unwrap()
       .then(() => {
@@ -361,118 +359,100 @@ function FlightSearchBar() {
       });
   };
 
+  // Common styles for input wrappers
+  const inputWrapperStyle = {
+    position: 'relative' as const,
+    p: 1.5,
+    borderRadius: 2,
+    transition: 'all 0.2s',
+    '&:hover': {
+      bgcolor: 'rgba(0,0,0,0.03)',
+    },
+    display: 'flex',
+    flexDirection: 'column' as const,
+    justifyContent: 'center',
+    cursor: 'pointer'
+  };
+
+  const inputLabelStyle = {
+    fontSize: '0.75rem',
+    fontWeight: 600,
+    color: 'text.secondary',
+    mb: 0.5,
+    ml: 0.5
+  };
+
+  // Style to remove borders from inner TextFields
+  const noBorderStyle = {
+    '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+    '& .MuiOutlinedInput-root': { p: 0 },
+    '& .MuiInputBase-input': { p: '0 !important', fontWeight: 500 }
+  };
+
   return (
-    <>
+    <Box sx={{ width: '100%', maxWidth: '1200px', mx: 'auto' }}>
+
+      {/* Top Bar: Trip Type & Travelers */}
+      <Box sx={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        mb: 2,
+        px: 1
+      }}>
+        <TripTypeSelector tripType={tripType} onTripTypeChange={setTripType} />
+
+        <Box sx={{
+          display: 'flex',
+          alignItems: 'center',
+          bgcolor: 'white',
+          borderRadius: 2,
+          px: 1,
+          py: 0.5,
+          boxShadow: '0 2px 8px rgba(0,0,0,0.05)'
+        }}>
+          <TravelerAndClassSelector fontSize="0.875rem" />
+        </Box>
+      </Box>
+
+      {/* Main Search Bar */}
       <Paper
         elevation={0}
         sx={{
-          p: { xs: 0.75, sm: 3, md: 4 },
-          borderRadius: { xs: 1.5, sm: 3 },
+          p: { xs: 1, md: 1 },
+          borderRadius: { xs: 3, md: 4 },
           bgcolor: "white",
-          maxWidth: "1400px",
-          width: "100%",
-          boxShadow: 'none',
-          border: '1px solid',
-          borderColor: 'grey.300',
+          boxShadow: "0 16px 48px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05)",
+          border: "1px solid rgba(0,0,0,0.05)",
+          position: 'relative',
+          display: 'flex',
+          flexDirection: { xs: 'column', md: 'row' },
+          alignItems: { xs: 'stretch', md: 'center' },
+          gap: { xs: 1, md: 0 }
         }}
       >
-        {/* Trip Type Selection - Left aligned */}
-        <Box sx={{
-          mb: { xs: 0.75, sm: 3, md: 4 },
-          display: "flex",
-          justifyContent: "flex-start",
-          flexWrap: 'wrap',
-          gap: { xs: 0.25, sm: 2 }
-        }}>
-          <RadioGroup
-            row
-            value={tripType}
-            onChange={(e) => {
-              if (e.target.value === "oneway") dispatch(setReturnDate(null));
-              setTripType(e.target.value)
-            }}
-            sx={{ gap: { xs: 0, sm: 2 }, flexWrap: 'wrap', margin: 0 }}
-          >
-            <FormControlLabel
-              value="roundtrip"
-              control={<Radio size="small" sx={{ padding: { xs: '3px', sm: '9px' } }} />}
-              label={t("fsForm.roundTrip")}
-              sx={{
-                mr: { xs: 2 },
-                fontSize: { xs: '0.6rem', sm: '0.875rem' },
-                '& .MuiFormControlLabel-label': {
-                  fontSize: { xs: '0.6rem', sm: '0.875rem' },
-                  paddingLeft: { xs: '1px', sm: '4px' },
-                  lineHeight: { xs: 1.2, sm: 1.5 }
-                }
-              }}
-            />
-            <FormControlLabel
-              value="oneway"
-              control={<Radio size="small" sx={{ padding: { xs: '3px', sm: '9px' } }} />}
-              label={t("fsForm.oneWay")}
-              sx={{
-                mr: { xs: 2 },
-                fontSize: { xs: '0.6rem', sm: '0.875rem' },
-                '& .MuiFormControlLabel-label': {
-                  fontSize: { xs: '0.6rem', sm: '0.875rem' },
-                  paddingLeft: { xs: '1px', sm: '4px' },
-                  lineHeight: { xs: 1.2, sm: 1.5 }
-                }
-              }}
-            />
-            <FormControlLabel
-              value="multicity"
-              control={<Radio size="small" sx={{ padding: { xs: '3px', sm: '9px' } }} />}
-              label={t("fsForm.multiCity")}
-              sx={{
-                fontSize: { xs: '0.6rem', sm: '0.875rem' },
-                '& .MuiFormControlLabel-label': {
-                  fontSize: { xs: '0.6rem', sm: '0.875rem' },
-                  paddingLeft: { xs: '1px', sm: '4px' },
-                  lineHeight: { xs: 1.2, sm: 1.5 }
-                }
-              }}
-            />
-          </RadioGroup>
-        </Box>
-
-        {/* Multi-city UI */}
-        {tripType === "multicity" && (
-          <Box sx={{ mb: { xs: 1, sm: 0 } }}>
+        {tripType === "multicity" ? (
+          // Multicity Layout
+          <Box sx={{ width: '100%', p: 2 }}>
             {multiCitySegments.map((segment, index) => (
               <Box
                 key={segment.id}
                 sx={{
-                  mb: { xs: 0.75, sm: 1 },
-                  p: { xs: 0.75, sm: 0 },
-                  // border: "1px solid", 
-                  // borderColor: "grey.300", 
-                  borderRadius: { xs: 1.25, sm: 2 },
-                  bgcolor: 'white',
-                  position: "relative"
+                  mb: 2,
+                  p: 2,
+                  borderRadius: 3,
+                  bgcolor: 'grey.50',
+                  position: "relative",
+                  border: '1px solid',
+                  borderColor: 'divider'
                 }}
               >
-                <Box sx={{ display: "flex", gap: { xs: 0.75, sm: 2 }, mb: { xs: 0.75, sm: 2 } }}>
-                  <Typography variant="caption" sx={{ fontWeight: 600, color: "secondary.main", fontSize: { xs: '0.6rem', sm: '0.75rem' } }}>
-                    {t("fsForm.trip")} {index + 1}
-                  </Typography>
-                </Box>
+                <Typography variant="subtitle2" sx={{ mb: 2, color: "primary.main" }}>
+                  {t("fsForm.trip")} {index + 1}
+                </Typography>
 
-                <Box sx={{
-                  mb: 0.5, mt: -1, display: "flex",
-                  gap: { xs: 0.75, sm: 2 },
-                  flexWrap: "wrap",
-                  alignItems: "flex-end"
-                }}>
-                  {/* From */}
-                  <Box sx={{
-                    flex: { xs: "1 1 100%", sm: "1 1 calc(50% - 8px)", md: "1 1 200px" },
-                    minWidth: { xs: "100%", sm: "200px" }
-                  }}>
-                    <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                      {t('fsForm.origin')}
-                    </Typography>
+                <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
+                  <Box sx={{ flex: 1, minWidth: '200px' }}>
                     <LocationAutocomplete
                       options={segment.fromSuggestions}
                       onChange={(_: React.SyntheticEvent, newVal: any) =>
@@ -484,21 +464,12 @@ function FlightSearchBar() {
                       inputValue={segment.fromInput}
                       value={segment.fromSuggestions.find((s: any) => s.iata === segment.from) || null}
                       loading={segment.fromLoading || false}
-                      inputLabel=""
+                      inputLabel={t("fsForm.origin")}
                       placeholder={t("fsForm.fromPlaceholder")}
-                      size="small"
-                      fontSize={inputFontSize}
+                      size="medium"
                     />
                   </Box>
-
-                  {/* To */}
-                  <Box sx={{
-                    flex: { xs: "1 1 100%", sm: "1 1 calc(50% - 8px)", md: "1 1 200px" },
-                    minWidth: { xs: "100%", sm: "200px" }
-                  }}>
-                    <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                      {t("fsForm.destination")}
-                    </Typography>
+                  <Box sx={{ flex: 1, minWidth: '200px' }}>
                     <LocationAutocomplete
                       options={segment.toSuggestions}
                       onChange={(_: React.SyntheticEvent, newVal: any) =>
@@ -510,332 +481,207 @@ function FlightSearchBar() {
                       inputValue={segment.toInput}
                       value={segment.toSuggestions.find((s: any) => s.iata === segment.to) || null}
                       loading={segment.toLoading || false}
-                      inputLabel=""
+                      inputLabel={t("fsForm.destination")}
                       placeholder={t("fsForm.toPlaceholder")}
-                      size="small"
-                      fontSize={inputFontSize}
+                      size="medium"
                     />
                   </Box>
-
-                  {/* Date */}
-                  <Box sx={{
-                    flex: { xs: "1 1 100%", sm: "1 1 calc(50% - 8px)", md: "0 0 150px" },
-                    minWidth: { xs: "100%", sm: "150px" },
-                    position: 'relative'
-                  }}>
-                    <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                      {t("fsForm.departure")}
-                    </Typography>
+                  <Box sx={{ width: '200px' }}>
                     <Box
                       ref={(el: HTMLDivElement | null) => {
                         dateFieldRefs.current[index] = el;
                       }}
-                      sx={{ width: '100%' }}
                     >
                       <TextField
-                        value={segment.date ? segment.date.toLocaleDateString() : t("fsForm.selectDate")}
+                        label={t("fsForm.departure")}
+                        value={segment.date ? segment.date.toLocaleDateString() : ""}
                         onClick={() => setSelectedDateIndex(index)}
-                        size="small"
+                        size="medium"
                         fullWidth
-                        sx={{
-                          width: "100%",
-                          '& .MuiInputBase-root': {
-                            height: { xs: '32px', sm: '40px' }
-                          },
-                          '& .MuiInputBase-input': {
-                            fontSize: inputFontSize || { xs: '0.65rem', sm: '1rem' },
-                            padding: { xs: '5px 8px', sm: '10px 14px' },
-                            cursor: 'pointer'
-                          }
-                        }}
+                        placeholder={t("fsForm.selectDate")}
+                        InputLabelProps={{ shrink: true }}
                       />
                     </Box>
                     <Popover
                       open={selectedDateIndex === index}
                       anchorEl={dateFieldRefs.current[index]}
                       onClose={() => setSelectedDateIndex(null)}
-                      anchorOrigin={{
-                        vertical: 'bottom',
-                        horizontal: 'left',
-                      }}
-                      transformOrigin={{
-                        vertical: 'top',
-                        horizontal: 'left',
-                      }}
-                      slotProps={{
-                        paper: {
-                          sx: {
-                            mt: 0.5,
-                            borderRadius: 2,
-                            boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
-                            overflow: 'hidden',
-                            maxWidth: { xs: 'calc(100vw - 32px)', sm: '320px' },
-                            maxHeight: { xs: 'calc(100vh - 100px)', sm: '400px' },
-                            '& .MuiPickersCalendarHeader-root': {
-                              px: 2,
-                              pt: 1.5
-                            },
-                            '& .MuiDayCalendar-root': {
-                              px: 1,
-                              pb: 1.5
-                            }
-                          }
-                        }
-                      }}
-                      disablePortal={false}
-                      style={{
-                        zIndex: 1300
-                      }}
+                      anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
                     >
                       <DateCalendar
                         value={segment.date}
-                        onChange={(newDate: Date | null) => {
-                          console.log("Date selected: ", newDate);
-                          handleSegmentDateChange(newDate, segment.id);
-                        }}
+                        onChange={(newDate: Date | null) => handleSegmentDateChange(newDate, segment.id)}
                         minDate={multiCitySegments.length > 1 && index > 0 ? segment.minDate ?? undefined : new Date()}
                         disablePast
                       />
                     </Popover>
                   </Box>
                   {multiCitySegments.length > 1 && (
-                    <IconButton
-                      size="small"
-                      onClick={() => handleRemoveSegment(segment.id)}
-                      sx={{ ml: "auto", color: "error.main" }}
-                    >
-                      <DeleteIcon fontSize="small" />
+                    <IconButton onClick={() => handleRemoveSegment(segment.id)} color="error">
+                      <DeleteIcon />
                     </IconButton>
                   )}
                 </Box>
               </Box>
             ))}
-
-            {/* Add Segment Button */}
-            <Button
-              variant="outlined"
-              color="secondary"
-              size="small"
-              startIcon={<AddIcon sx={{ fontSize: { xs: 14, sm: 20 } }} />}
-              onClick={handleAddSegment}
-              sx={{
-                mt: { xs: 0.25, sm: 1 },
-                fontSize: { xs: '0.65rem', sm: '0.875rem' },
-                py: { xs: 0.4, sm: 0.75 },
-                px: { xs: 0.75, sm: 1.5 },
-                height: { xs: '30px', sm: 'auto' },
-                minHeight: { xs: '30px', sm: 'auto' }
-              }}
-            >
-              {t("fsForm.addAnotherTrip")}
-            </Button>
-          </Box>
-        )}
-
-        {/* Main Search Row - Evenly spaced */}
-        {tripType !== "multicity" && (
-          <Box sx={{
-            display: "flex",
-            gap: { xs: 0.75, sm: 2, md: 3 },
-            alignItems: "flex-end",
-            flexWrap: "wrap",
-          }}>
-            {/* From */}
-            <Box sx={{
-              flex: { xs: "1 1 100%", sm: "1 1 calc(50% - 8px)", md: "1.70 1 0" },
-              minWidth: { xs: "100%", sm: "200px" },
-              maxWidth: { xs: "100%", sm: "none" }
-            }}>
-              <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                {t('fsForm.origin')}
-              </Typography>
-              <LocationAutocomplete
-                options={fromSuggestions}
-                onChange={(_: React.SyntheticEvent, newVal: any) => handleLocationChange(newVal, "from")}
-                onInputChange={handleFromInputChange}
-                inputValue={fromInput}
-                value={fromSuggestions.find((s: any) => s.iata === params.from) || null}
-                loading={fromLoading}
-                inputLabel=""
-                placeholder="New York (NYC)"
-                size="small"
-                fontSize={inputFontSize}
-              />
-            </Box>
-
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                minWidth: 40,
-              }}
-            >
-              <IconButton
-                onClick={handleSwap}
-                sx={{
-                  border: "1px solid",
-                  borderColor: "secondary.main",
-                  borderRadius: "50%",
-                  width: 36,
-                  height: 36,
-                  background: "#fff",
-                  color: "secondary.main",
-                  "&:hover": { 
-                    background: "secondary.light",
-                    opacity: 0.1,
-                    borderColor: "secondary.dark"
-                  },
-                }}
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2 }}>
+              <Button
+                startIcon={<AddIcon />}
+                onClick={handleAddSegment}
+                variant="outlined"
               >
-                <SwapHoriz sx={{ fontSize: 20 }} />
-              </IconButton>
+                {t("fsForm.addAnotherTrip")}
+              </Button>
+              <Button
+                variant="contained"
+                size="large"
+                onClick={handleSearch}
+                disabled={buttonLoading}
+                sx={{ px: 4, borderRadius: 2 }}
+              >
+                {buttonLoading ? <CircularProgress size={24} color="inherit" /> : t("Search Flights")}
+              </Button>
             </Box>
+          </Box>
+        ) : (
+          // One Way / Round Trip Layout
+          <>
+            {/* From */}
+            <Box sx={{ ...inputWrapperStyle, flex: 1.2, zIndex: 10 }}>
+              <Typography sx={inputLabelStyle}>{t('fsForm.origin')}</Typography>
+              <Box sx={noBorderStyle}>
+                <LocationAutocomplete
+                  options={fromSuggestions}
+                  onChange={(_: React.SyntheticEvent, newVal: any) => handleLocationChange(newVal, "from")}
+                  onInputChange={handleFromInputChange}
+                  inputValue={fromInput}
+                  value={fromSuggestions.find((s: any) => s.iata === params.from) || null}
+                  loading={fromLoading}
+                  inputLabel=""
+                  placeholder="Where from?"
+                  size="small"
+                  fontSize={inputFontSize}
+                />
+              </Box>
+            </Box>
+
+            {/* Mobile Swap */}
+            {isSmallScreen && (
+              <Box sx={{ display: 'flex', justifyContent: 'center', my: -1.5, zIndex: 20, position: 'relative' }}>
+                <IconButton
+                  onClick={handleSwap}
+                  size="small"
+                  sx={{
+                    bgcolor: 'white',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
+                    '&:hover': { bgcolor: 'grey.50' }
+                  }}
+                >
+                  <SwapHoriz fontSize="small" />
+                </IconButton>
+              </Box>
+            )}
+
+            {/* Divider / Swap */}
+            {!isSmallScreen && (
+              <Box sx={{ position: 'relative', width: '1px', height: '40px', bgcolor: 'divider', mx: 0.5 }}>
+                <IconButton
+                  onClick={handleSwap}
+                  size="small"
+                  sx={{
+                    position: 'absolute',
+                    top: '50%',
+                    left: '50%',
+                    transform: 'translate(-50%, -50%)',
+                    bgcolor: 'white',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    width: 28,
+                    height: 28,
+                    zIndex: 20,
+                    '&:hover': { bgcolor: 'grey.50' }
+                  }}
+                >
+                  <SwapHoriz fontSize="small" />
+                </IconButton>
+              </Box>
+            )}
 
             {/* To */}
-            <Box sx={{
-              flex: { xs: "1 1 100%", sm: "1 1 calc(50% - 8px)", md: "1.70 1 0" },
-              minWidth: { xs: "100%", sm: "200px" },
-              maxWidth: { xs: "100%", sm: "none" }
-            }}>
-              <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                {t("fsForm.destination")}
-              </Typography>
-              <LocationAutocomplete
-                options={toSuggestions}
-                onChange={(_: React.SyntheticEvent, newVal: any) => handleLocationChange(newVal, "to")}
-                onInputChange={handleToInputChange}
-                inputValue={toInput}
-                value={toSuggestions.find((s: any) => s.iata === params.to) || null}
-                loading={toLoading}
-                inputLabel=""
-                placeholder="Los Angeles (LA)"
-                size="small"
-                fontSize={inputFontSize}
-              />
+            <Box sx={{ ...inputWrapperStyle, flex: 1.2, zIndex: 10 }}>
+              <Typography sx={inputLabelStyle}>{t("fsForm.destination")}</Typography>
+              <Box sx={noBorderStyle}>
+                <LocationAutocomplete
+                  options={toSuggestions}
+                  onChange={(_: React.SyntheticEvent, newVal: any) => handleLocationChange(newVal, "to")}
+                  onInputChange={handleToInputChange}
+                  inputValue={toInput}
+                  value={toSuggestions.find((s: any) => s.iata === params.to) || null}
+                  loading={toLoading}
+                  inputLabel=""
+                  placeholder="Where to?"
+                  size="small"
+                  fontSize={inputFontSize}
+                />
+              </Box>
             </Box>
 
-            {/* Departure/Return Date */}
-            <Box sx={{
-              flex: { xs: "1 1 100%", sm: "1 1 calc(50% - 8px)", md: "0.30 1 0" },
-              minWidth: { xs: "100%", sm: "150px" },
-              maxWidth: { xs: "100%", sm: "none" }
-            }}>
-              <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                {tripType === "oneway" ? t("fsForm.departure") : `${t("fsForm.departure")} - ${t("fsForm.return")}`}
+            {!isSmallScreen && <Divider orientation="vertical" flexItem sx={{ my: 1.5 }} />}
+
+            {/* Dates */}
+            <Box sx={{ ...inputWrapperStyle, flex: 1 }}>
+              <Typography sx={inputLabelStyle}>
+                {tripType === "oneway" ? t("fsForm.departure") : "Dates"}
               </Typography>
-              <DateRangePicker
-                startDate={params.departureDate}
-                setStartDate={(e) => dispatch(setDepartureDate(e))}
-                endDate={params.returnDate}
-                setEndDate={(e) => {
-                  if (e) setTripType("roundtrip");
-                  return dispatch(setReturnDate(e));
+              <Box sx={noBorderStyle}>
+                <DateRangePicker
+                  startDate={params.departureDate}
+                  setStartDate={(e) => dispatch(setDepartureDate(e))}
+                  endDate={params.returnDate}
+                  setEndDate={(e) => {
+                    if (e) setTripType("roundtrip");
+                    return dispatch(setReturnDate(e));
+                  }}
+                  fontSize={inputFontSize}
+                  oneWay={tripType === "oneway"}
+                />
+              </Box>
+            </Box>
+
+            {/* Search Button */}
+            <Box sx={{ p: 1 }}>
+              <Button
+                variant="contained"
+                onClick={handleSearch}
+                disabled={!params.from || !params.to || !params.departureDate || buttonLoading}
+                sx={{
+                  minWidth: { xs: '100%', md: '60px' },
+                  width: { xs: '100%', md: '60px' },
+                  height: { xs: '48px', md: '60px' },
+                  borderRadius: { xs: 2, md: '50%' }, // Circle on desktop
+                  background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
+                  boxShadow: '0 8px 16px rgba(33, 150, 243, 0.3)',
+                  transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                  '&:hover': {
+                    transform: 'scale(1.05)',
+                    boxShadow: '0 12px 20px rgba(33, 150, 243, 0.4)',
+                  }
                 }}
-                fontSize={inputFontSize}
-                oneWay={tripType === "oneway"}
-              />
-            </Box>
-
-            {/* Travelers and Cabin class */}
-            <Box sx={{
-              flex: { xs: "1 1 100%", sm: "1 1 calc(50% - 8px)", md: "0.75 1 0" },
-              minWidth: { xs: "100%", sm: "180px" },
-              maxWidth: { xs: "100%", sm: "none" }
-            }}>
-              <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                {t("fsForm.travelersAndClass")}
-              </Typography>
-              <TravelerAndClassSelector fontSize={inputFontSize} />
-            </Box>
-
-            {/* Search Button */}
-            <Button
-              variant="contained"
-              size="small"
-              onClick={handleSearch}
-              disabled={!params.from || !params.to || !params.departureDate || buttonLoading}
-              fullWidth={isSmallScreen}
-              sx={{
-                minWidth: { xs: "100%", sm: "120px" },
-                width: { xs: "100%", sm: "auto" },
-                height: { xs: "34px", sm: "40px" },
-                borderRadius: { xs: 1.25, sm: 2 },
-                textTransform: "none",
-                fontSize: { xs: "0.7rem", sm: "0.875rem" },
-                fontWeight: 600,
-                flex: { xs: "1 1 100%", sm: "0 0 auto" },
-                mt: { xs: 0.25, sm: 0 },
-                px: { xs: 1.25, sm: 2 },
-                py: { xs: 0.25, sm: 0.5 }
-              }}
-              startIcon={
-                buttonLoading ? (
-                  <CircularProgress size={isSmallScreen ? 12 : 16} color="inherit" />
+              >
+                {buttonLoading ? (
+                  <CircularProgress size={24} color="inherit" />
                 ) : (
-                  <SearchIcon sx={{ fontSize: { xs: 14, sm: 18 } }} />
-                )
-              }
-            >
-              {buttonLoading ? t("Searching...") : t("Search Flights")}
-            </Button>
-          </Box>
-        )}
-
-        {/* Search Button and Travelers for Multicity */}
-        {tripType === "multicity" && (
-          <Box sx={{
-            display: "flex",
-            gap: { xs: 1, sm: 3 },
-            alignItems: "flex-end",
-            flexWrap: "wrap",
-            justifyContent: { xs: "stretch", sm: "flex-end" },
-            mt: { xs: 1, sm: 0 }
-          }}>
-            {/* Travelers and Cabin class */}
-            <Box sx={{
-              flex: { xs: "1 1 100%", sm: "0 0 250px" },
-              minWidth: { xs: "100%", sm: "250px" }
-            }}>
-              <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                {t("fsForm.travelersAndClass")}
-              </Typography>
-              <TravelerAndClassSelector fontSize={inputFontSize} />
+                  <SearchIcon sx={{ fontSize: 28 }} />
+                )}
+              </Button>
             </Box>
-
-            {/* Search Button */}
-            <Button
-              variant="contained"
-              size="small"
-              onClick={handleSearch}
-              disabled={buttonLoading || multiCitySegments.some(seg => !seg.from || !seg.to || !seg.date)}
-              fullWidth={isSmallScreen}
-              sx={{
-                minWidth: { xs: "100%", sm: "120px" },
-                width: { xs: "100%", sm: "auto" },
-                height: { xs: "34px", sm: "40px" },
-                borderRadius: { xs: 1.25, sm: 2 },
-                textTransform: "none",
-                fontSize: { xs: "0.7rem", sm: "0.875rem" },
-                fontWeight: 600,
-                flex: { xs: "1 1 100%", sm: "0 0 auto" },
-                px: { xs: 1.25, sm: 2 },
-                py: { xs: 0.25, sm: 0.5 }
-              }}
-              startIcon={
-                buttonLoading ? (
-                  <CircularProgress size={isSmallScreen ? 12 : 16} color="inherit" />
-                ) : (
-                  <SearchIcon sx={{ fontSize: { xs: 14, sm: 18 } }} />
-                )
-              }
-            >
-              {buttonLoading ? t("Searching...") : t("Search Flights")}
-            </Button>
-          </Box>
+          </>
         )}
       </Paper>
-    </>
-  )
+    </Box>
+  );
 }
+
 export default FlightSearchBar;
