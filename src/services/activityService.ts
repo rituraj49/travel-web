@@ -1,38 +1,41 @@
-import axios from 'axios';
-import type { Activity, ActivitySearchParams, LocationSearchResult } from '../types/activityTypes';
+// src/services/activityService.ts
 
-const ACTIVITIES_BASE_URL = 'http://localhost:8080';
-const NOMINATIM_BASE_URL = 'https://nominatim.openstreetmap.org';
+import axios from "axios";
+import type {
+  Activity,
+  ActivitySearchParams,
+  LocationSearchResult,
+} from "../types/activityTypes";
+
+import { activities } from "../config/api/endpoints"; 
+
+const NOMINATIM_BASE_URL = "https://nominatim.openstreetmap.org";
 
 export const activityService = {
-  // Fetch activities by coordinates
+
   async fetchActivities(params: ActivitySearchParams): Promise<Activity[]> {
     try {
-      const response = await axios.get<Activity[]>(
-        `${ACTIVITIES_BASE_URL}/activities`,
-        {
-          params: {
-            latitude: params.latitude,
-            longitude: params.longitude,
-            radius: params.radius,
-          },
-        }
-      );
+      const response = await activities.getActivities({
+        latitude: params.latitude,
+        longitude: params.longitude,
+        radius: params.radius,
+      });
+
       return Array.isArray(response.data) ? response.data : [];
     } catch (error) {
-      console.error('Error fetching activities:', error);
-      throw new Error('Failed to fetch activities');
+      console.error("Error fetching activities:", error);
+      throw new Error("Failed to fetch activities");
     }
   },
 
-  // Search locations using Nominatim
+
   async searchLocations(query: string): Promise<LocationSearchResult[]> {
     try {
       const response = await axios.get<LocationSearchResult[]>(
         `${NOMINATIM_BASE_URL}/search`,
         {
           params: {
-            format: 'json',
+            format: "json",
             q: query,
             limit: 5,
           },
@@ -40,16 +43,16 @@ export const activityService = {
       );
       return response.data;
     } catch (error) {
-      console.error('Error searching locations:', error);
-      throw new Error('Failed to search locations');
+      console.error("Error searching locations:", error);
+      throw new Error("Failed to search locations");
     }
   },
 
-  // Get current user location
+
   async getCurrentLocation(): Promise<{ latitude: number; longitude: number }> {
     return new Promise((resolve, reject) => {
       if (!navigator.geolocation) {
-        reject(new Error('Geolocation is not supported by this browser'));
+        reject(new Error("Geolocation is not supported by this browser"));
         return;
       }
 
@@ -72,4 +75,3 @@ export const activityService = {
     });
   },
 };
-

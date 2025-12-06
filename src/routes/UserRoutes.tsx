@@ -17,7 +17,8 @@ function UserRoutes() {
     <>
       <Routes>
         <Route element={<Layout />}>
-          <Route path="/" index element={<Home />} />
+          <Route path="/" index element={<Home searchType="flights" />} />
+          <Route path="hotels" element={<Home searchType="hotels" />} />
           <Route path="results" element={<Results />} />
           <Route path="booking" element={<Booking />} />
           <Route path="confirmation" element={<Confirmation />} />

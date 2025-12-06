@@ -15,6 +15,7 @@ interface LocationAutocompleteProps {
     placeholder?: string;
     size?: "small" | "medium";
     fontSize?: string;
+    icon?: React.ReactNode;
 }
 
 function LocationAutocomplete({
@@ -28,21 +29,22 @@ function LocationAutocomplete({
     placeholder,
     size = "medium",
     fontSize,
+    icon,
 }: LocationAutocompleteProps) {
     const [isOpen, setIsOpen] = useState(false);
-    
+
     return (
-         <Autocomplete
+        <Autocomplete
             fullWidth
             freeSolo
             options={options}
             open={isOpen}
             onOpen={() => setIsOpen(true)}
             onClose={() => setIsOpen(false)}
-            getOptionLabel={(option) => 
-                !option ? "" 
-                : typeof option === "string" ? option 
-                : `${option?.iata} - ${option?.name?.split(',')[0]}`
+            getOptionLabel={(option) =>
+                !option ? ""
+                    : typeof option === "string" ? option
+                        : `${option?.iata} - ${option?.name?.split(',')[0]}`
             }
             filterOptions={(x) => x}
             inputValue={inputValue}
@@ -88,14 +90,14 @@ function LocationAutocomplete({
             renderOption={(props, option) => {
                 const isParentCity = option.subType === "CITY" && option.groupData && option.groupData.length > 0;
                 const isChildAirport = option.subType === "AIRPORT";
-                
+
                 const { key, ...restProps } = props;
-                
+
                 return (
-                    <li 
+                    <li
                         key={key}
-                        {...restProps} 
-                        style={{ 
+                        {...restProps}
+                        style={{
                             paddingLeft: isChildAirport ? '20px' : '12px',
                             paddingTop: '6px',
                             paddingBottom: '6px',
@@ -114,11 +116,11 @@ function LocationAutocomplete({
                                 <FlightTakeoffIcon sx={{ fontSize: '14px', color: '#1976d2' }} />
                             ) : null}
                         </Box>
-                        
+
                         {/* Compact Text */}
-                         <Tooltip title={`${option.name}`}>
+                        <Tooltip title={`${option.name}`}>
                             <Box sx={{ flex: 1, overflow: 'hidden' }}>
-                                <Typography variant="body2" sx={{ 
+                                <Typography variant="body2" sx={{
                                     fontSize: '0.875rem',
                                     fontWeight: isParentCity ? 'bold' : 'normal',
                                     color: isParentCity ? '#666' : 'inherit',
@@ -126,7 +128,7 @@ function LocationAutocomplete({
                                     overflow: 'hidden',
                                     textOverflow: 'ellipsis'
                                 }}>
-                                    {isParentCity 
+                                    {isParentCity
                                         ? `${option.name} (${option.iata})`
                                         : `${option.iata} - ${option.name?.split(',')[0]}`
                                     }
@@ -137,7 +139,7 @@ function LocationAutocomplete({
                 );
             }}
             renderInput={(params) => (
-                <TextField {...params} 
+                <TextField {...params}
                     label={inputLabel}
                     placeholder={placeholder}
                     required
@@ -152,7 +154,7 @@ function LocationAutocomplete({
                             height: size === 'small' ? { xs: '32px', sm: '40px' } : { xs: '36px', sm: '56px' },
                             '& .MuiInputBase-input': {
                                 fontSize: fontSize || { xs: '0.65rem', sm: '1rem' },
-                                padding: size === 'small' 
+                                padding: size === 'small'
                                     ? { xs: '5px 4px 5px 0', sm: '10px 4px 10px 0' }
                                     : { xs: '8px 4px 8px 0', sm: '16px 4px 16px 0' }
                             }
@@ -161,19 +163,19 @@ function LocationAutocomplete({
                     slotProps={{
                         input: {
                             ...params.InputProps,
-                            startAdornment: <FlightTakeoffIcon sx={{ 
-                                mr: { xs: 0.25, sm: 0.5 }, 
-                                color: "action.active", 
-                                fontSize: { xs: 16, sm: 18 } 
+                            startAdornment: icon ? icon : <FlightTakeoffIcon sx={{
+                                mr: { xs: 0.25, sm: 0.5 },
+                                color: "action.active",
+                                fontSize: { xs: 16, sm: 18 }
                             }} />,
                             endAdornment: (
                                 <>
-                                {loading ? <CircularProgress size={size === 'small' ? 14 : 16} /> : null}
-                                {params.InputProps.endAdornment}
+                                    {loading ? <CircularProgress size={size === 'small' ? 14 : 16} /> : null}
+                                    {params.InputProps.endAdornment}
                                 </>
                             ),
                         }
-                    }}         
+                    }}
                 />
             )}
         />
