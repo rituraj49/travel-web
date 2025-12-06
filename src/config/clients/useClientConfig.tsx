@@ -6,7 +6,7 @@ type ClientConfig = typeof CLIENT_CONFIG;
 type ClientId = keyof ClientConfig;
 
 export default function useClientConfig() {
-  const activeClientId = (import.meta.env.VITE_ACTIVE_CLIENT_ID || "skyhub") as ClientId;
+  const activeClientId = (import.meta.env.VITE_ACTIVE_CLIENT_ID) as ClientId;
   const clientConfig = useMemo(() => {
     return CLIENT_CONFIG[activeClientId]
   }, [activeClientId]);
@@ -24,7 +24,7 @@ export default function useClientConfig() {
     >
       <Box
         component="img"
-        src={clientConfig.logoImage || "/assets/skyhub/logo.png"}
+        src={clientConfig.logoImage}
         alt="Logo"
         sx={{
           height: 'auto',

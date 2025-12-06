@@ -10,7 +10,7 @@ import { TrendingUp, Security, SupportAgent } from "@mui/icons-material"
 
 function Home() {
   const { t } = useTranslation();
-  const { backgroundImage } = useClientConfig();
+  const { name, backgroundImage } = useClientConfig();
   const theme = useTheme();
   const dispatch = useAppDispatch();
 
@@ -25,7 +25,7 @@ function Home() {
       <Box
         sx={{
           position: "relative",
-          minHeight: "50vh",
+          minHeight: "20vh",
           display: "flex",
           alignItems: "center",
           overflow: "hidden",
@@ -50,19 +50,26 @@ function Home() {
           }}
         />
 
-        {/* Subtle Grid Pattern Overlay */}
-        <Box
-          sx={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundImage: `linear-gradient(${alpha(theme.palette.common.white, 0.03)} 1px, transparent 1px), linear-gradient(90deg, ${alpha(theme.palette.common.white, 0.03)} 1px, transparent 1px)`,
-            backgroundSize: "50px 50px",
-            zIndex: 1,
-          }}
-        />
+        {
+          name === 'zenath' && (
+            <>
+              {/* Subtle Grid Pattern Overlay */}
+              <Box
+                sx={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  backgroundImage: `linear-gradient(${alpha(theme.palette.common.white, 0.03)} 1px, transparent 1px), linear-gradient(90deg, ${alpha(theme.palette.common.white, 0.03)} 1px, transparent 1px)`,
+                  backgroundSize: "50px 50px",
+                  zIndex: 1,
+                }}
+              />
+
+            </>
+          )
+        }
 
         {/* Floating Gradient Orbs */}
         <Box
@@ -180,13 +187,16 @@ function Home() {
             sx={{
               maxWidth: "1400px",
               mx: "auto",
-              mb: { xs: 6, md: 8 },
+              mb: { xs: 2, md: 4 },
+              // border: "2px solid",
+              // borderRadius: 10,
               animation: "fadeInUp 1s ease-out 0.4s both",
               "& > *": {
-                boxShadow: `0 20px 60px ${alpha(theme.palette.common.black, 0.25)}, 0 0 0 1px ${alpha(theme.palette.common.white, 0.05)}`,
+                boxShadow: `0 20px 60px ${alpha(theme.palette.common.black, 0.25)}, 0 0 0 3px ${alpha(theme.palette.common.white, 0.05)}`,
                 transition: "all 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
+                borderRadius: 4,
                 "&:hover": {
-                  boxShadow: `0 30px 80px ${alpha(theme.palette.common.black, 0.3)}, 0 0 0 1px ${alpha(theme.palette.common.white, 0.1)}`,
+                  boxShadow: `0 30px 80px ${alpha(theme.palette.common.black, 0.3)}, 0 0 0 3px ${alpha(theme.palette.common.white, 0.1)}`,
                   transform: "translateY(-4px)",
                 },
               },

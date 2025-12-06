@@ -11,6 +11,7 @@ import Layout from "../pages/Layout"
 import PaymentRedirect from "../pages/payment/PaymentRedirect"
 import PaymentReturn from "../pages/payment/PaymentReturn"
 import PaymentFailure from "../pages/payment/PaymentFailure"
+import HotelSearchResults from "../pages/hotel/HotelSearchResults"
 
 function UserRoutes() {
   return (
@@ -23,6 +24,9 @@ function UserRoutes() {
           <Route path="confirmation" element={<Confirmation />} />
           <Route path="activities" element={<Activities />} />
           <Route path="check-booking" element={<CheckBooking />} />
+          <Route path="hotel">
+            <Route path="results" element={<HotelSearchResults />} />
+          </Route>
           <Route path="payment">
             <Route path="redirect" element={<PaymentRedirect />} />
             <Route path="return" element={<PaymentReturn />} />
