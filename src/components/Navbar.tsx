@@ -111,15 +111,15 @@ const Navbar: React.FC = () => {
           <Box sx={{ display: 'flex', justifyContent: 'center', mb: 1 }}>
             <LanguageCurrencySelector />
           </Box>
-          <Button 
-            onClick={handleLoginLogout} 
-            variant="text" 
-            fullWidth 
-            sx={{ 
-              py: 1.5, 
+          <Button
+            onClick={handleLoginLogout}
+            variant="text"
+            fullWidth
+            sx={{
+              py: 1.5,
               px: 2,
-              fontSize: '16px', 
-              fontWeight: 500, 
+              fontSize: '16px',
+              fontWeight: 500,
               border: 'none',
               minWidth: 'auto',
               whiteSpace: 'nowrap'
@@ -128,15 +128,15 @@ const Navbar: React.FC = () => {
             {keycloak?.authenticated ? t("navbar.signOut") : t("navbar.signIn")}
           </Button>
           {!keycloak?.authenticated && (
-            <Button 
-              onClick={handleSignup} 
-              variant="contained" 
-              fullWidth 
-              sx={{ 
-                py: 1.5, 
+            <Button
+              onClick={handleSignup}
+              variant="contained"
+              fullWidth
+              sx={{
+                py: 1.5,
                 px: 2,
-                fontSize: '16px', 
-                fontWeight: 500, 
+                fontSize: '16px',
+                fontWeight: 500,
                 border: 'none',
                 minWidth: 'auto',
                 whiteSpace: 'nowrap'
@@ -161,10 +161,10 @@ const Navbar: React.FC = () => {
           right: 0,
           zIndex: 1000,
           backgroundColor: theme.palette.background.default,
-          borderBottom: `1px solid ${theme.palette.divider}`,
+          // borderBottom: `1px solid ${theme.palette.divider}`,
           backdropFilter: 'blur(20px)',
           WebkitBackdropFilter: 'blur(20px)',
-          px: { xs: 2, md: 4 },
+          // px: { xs: 2, md: 4 },
           boxShadow: '0 2px 20px rgba(0, 0, 0, 0.08)',
           borderBottomLeftRadius: 16,
           borderBottomRightRadius: 16,
@@ -172,7 +172,7 @@ const Navbar: React.FC = () => {
       >
         <Toolbar disableGutters sx={{ justifyContent: "space-between", minHeight: '72px !important' }}>
           {/* Logo */}
-          <Logo onClick={() => navigate("/")}/>
+          <Logo onClick={() => navigate("/")} />
 
           {/* Center nav for desktop */}
           {!isMobile && (
@@ -217,7 +217,7 @@ const Navbar: React.FC = () => {
               </Stack>
             </Box>
           )}
-{/* <Button onClick={()=>console.log(keycloak.tokenParsed)}>keycloak</Button>
+          {/* <Button onClick={()=>console.log(keycloak.tokenParsed)}>keycloak</Button>
 <Button onClick={()=>console.log(keycloak.token)}>keycloak</Button> */}
           {/* Sign In / Sign Up desktop buttons */}
           {!isMobile && (

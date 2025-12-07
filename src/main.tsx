@@ -10,8 +10,7 @@ import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { BrowserRouter } from 'react-router-dom';
 import { ReactKeycloakProvider } from "@react-keycloak/web";
 import keycloak from "./config/keycloak.config.ts";
-
-import { theme } from './theme.ts';
+import { activeTheme } from './config/clients/activeTheme.ts'
 import "./config/i18n";
 
 createRoot(document.getElementById('root')!).render(
@@ -26,7 +25,7 @@ createRoot(document.getElementById('root')!).render(
       authClient={keycloak}
     >
       <Provider store={store}>
-        <ThemeProvider theme={theme}>
+        <ThemeProvider theme={activeTheme}>
           <CssBaseline />
           <LocalizationProvider dateAdapter={AdapterDateFns}>
             <BrowserRouter>

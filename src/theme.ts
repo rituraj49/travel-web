@@ -4,15 +4,15 @@ export const theme = createTheme({
 
   palette: {
     primary: { 
-      main: '#EF7722', 
-      light: '#FAA533', 
-      dark: '#D65A0A',
+      main: '#1c170bff', 
+      light: '#2a2826ff', 
+      dark: '#000000ff',
       contrastText: '#FFFFFF',
     },
     secondary: { 
-      main: '#0066CC', // Deep blue - complementary to orange
-      light: '#3399FF', 
-      dark: '#004499',
+      main: '#cc0000ff', // Deep blue - complementary to orange
+      light: '#ff3333ff', 
+      dark: '#990000ff',
       contrastText: '#FFFFFF',
     },
     background: { 
@@ -115,9 +115,9 @@ export const theme = createTheme({
         },
         contained: {
           '&.MuiButton-containedPrimary': {
-            background: 'linear-gradient(135deg, #EF7722 0%, #D65A0A 100%)',
+            background: 'linear-gradient(135deg, #050200ff 0%, #827d7bff 100%)',
             '&:hover': {
-              background: 'linear-gradient(135deg, #D65A0A 0%, #C04A08 100%)',
+              background: 'linear-gradient(135deg, #474442ff 0%, #090401ff 100%)',
               boxShadow: '0 6px 16px rgba(239, 119, 34, 0.4)',
             },
           },
@@ -151,7 +151,7 @@ export const theme = createTheme({
         },
         text: {
           '&.MuiButton-textPrimary': {
-            color: '#EF7722',
+            color: '#4d4845ff',
             '&:hover': {
               backgroundColor: 'rgba(239, 119, 34, 0.08)',
             },
@@ -209,7 +209,7 @@ export const theme = createTheme({
         },
         colorPrimary: {
           backgroundColor: 'rgba(239, 119, 34, 0.1)',
-          color: '#EF7722',
+          color: '#5d5955ff',
           border: '1px solid rgba(239, 119, 34, 0.3)',
         },
         colorSecondary: {
