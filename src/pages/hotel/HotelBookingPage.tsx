@@ -92,7 +92,7 @@ const bookingData = {
                 "paymentCard": {
                     "paymentCardInfo": {
                         "vendorCode": "VI",
-                        "cardNumber": "415128XXXXXX1370",
+                        "cardNumber": "4111111111111111",
                         "expiryDate": "0826",
                         "holderName": "BOB SMITH"
                     }

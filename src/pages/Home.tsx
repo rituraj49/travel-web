@@ -1,5 +1,6 @@
-import { Box, Container, Typography, useTheme, alpha, Stack, Chip } from "@mui/material"
+import { Box, Container, Typography, useTheme, alpha, Stack } from "@mui/material"
 import FlightSearchBar from "../components/flights/FlightSearchBar"
+import HotelSearchBar from "../components/hotels/HotelSearchBar"
 import PopularDestinations from "../components/PopularDestinations"
 import { useTranslation } from "react-i18next"
 import useClientConfig from "../config/clients/useClientConfig"
@@ -8,7 +9,11 @@ import { useAppDispatch } from "../redux/store/hooks"
 import { resetBooking } from "../redux/slices/bookingSlice"
 import { TrendingUp, Security, SupportAgent } from "@mui/icons-material"
 
-function Home() {
+interface HomeProps {
+  searchType?: 'flights' | 'hotels';
+}
+
+function Home({ searchType = 'flights' }: HomeProps) {
   const { t } = useTranslation();
   const { name, backgroundImage } = useClientConfig();
   const theme = useTheme();
@@ -18,6 +23,8 @@ function Home() {
     // reset previous booking data
     dispatch(resetBooking());
   }, []);
+
+  const headerText = searchType === 'flights' ? t("headerHome") : t("headerHomeHotel");
 
   return (
     <>
@@ -155,31 +162,14 @@ function Home() {
                 },
               }}
             >
-              {t("headerHome").split(" ").map((word, index) => (
-                index === t("headerHome").split(" ").length - 1 ? (
+              {headerText.split(" ").map((word, index) => (
+                index === headerText.split(" ").length - 1 ? (
                   <strong key={index}>{word}</strong>
                 ) : (
                   <span key={index}>{word} </span>
                 )
               ))}
             </Typography>
-
-            {/* Refined Subtitle */}
-            {/* <Typography
-              variant="h6"
-              sx={{
-                color: alpha(theme.palette.common.white, 0.85),
-                fontSize: { xs: "1rem", sm: "1.125rem", md: "1.25rem" },
-                fontWeight: 400,
-                lineHeight: 1.7,
-                maxWidth: "650px",
-                mx: "auto",
-                mb: 0,
-                letterSpacing: "0.01em",
-              }}
-            >
-              Experience seamless travel booking with exclusive deals and 24/7 support
-            </Typography> */}
           </Box>
 
           {/* Search Bar Container with Enhanced Shadow */}
@@ -202,7 +192,7 @@ function Home() {
               },
             }}
           >
-            <FlightSearchBar />
+            {searchType === 'flights' ? <FlightSearchBar /> : <HotelSearchBar />}
           </Box>
 
           {/* Feature Pills - Minimal Icons */}

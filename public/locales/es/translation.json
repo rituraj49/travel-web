@@ -13,6 +13,7 @@
         "guest": "Invitado"
     },
     "headerHome": "Encuentra Tu Vuelo Perfecto",
+    "headerHomeHotel": "Encuentra Tu Hotel Perfecto",
     "fsForm": {
         "roundTrip": "Ida y Vuelta",
         "oneWay": "Solo Ida",
@@ -272,4 +273,3 @@
         "clear": "Limpiar"
     }
 }
-

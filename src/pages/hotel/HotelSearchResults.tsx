@@ -17,222 +17,17 @@ import SortAndFilter, { type FilterOption } from "../../components/SortAndFilter
 import { useTranslation } from "react-i18next";
 import axiosInstance from "../../config/api/axios.config";
 import { useState } from "react";
-
-const hotelOffers = [
-    {
-        "type": "hotel-offers",
-        "hotel": {
-            "type": "hotel",
-            "hotelId": "ALNYC647",
-            "chainCode": "AL",
-            "brandCode": null,
-            "dupeId": "501447323",
-            "name": "Aloft Manhattan Downtown Financial District",
-            "cityCode": "NYC",
-            "latitude": 40.71041,
-            "longitude": -74.00666
-        },
-        "available": true,
-        "offers": [
-            {
-                "type": null,
-                "id": "EO0URNNJGX",
-                "checkInDate": "2025-12-10",
-                "checkOutDate": "2025-12-15",
-                "roomQuantity": null,
-                "rateCode": "RAC",
-                "rateFamilyEstimated": null,
-                "category": null,
-                "description": null,
-                "commission": null,
-                "boardType": null,
-                "room": {
-                    "type": "LDB",
-                    "typeEstimated": {
-                        "category": null,
-                        "beds": 1,
-                        "bedType": "KING"
-                    },
-                    "description": {
-                        "text": "Long Term Stay rate\nSleeps 2, Fast & free WiFi throughout the\nhotel, 1 King, 210sqft/19sqm-230sqft/21sqm,",
-                        "lang": "EN"
-                    }
-                },
-                "guests": {
-                    "adults": 2
-                },
-                "price": {
-                    "currency": "USD",
-                    "base": "2152.50",
-                    "total": "2487.50",
-                    "variations": {
-                        "average": {
-                            "base": "430.50"
-                        },
-                        "changes": [
-                            {
-                                "startDate": "2025-12-10",
-                                "endDate": "2025-12-11",
-                                "total": null
-                            },
-                            {
-                                "startDate": "2025-12-11",
-                                "endDate": "2025-12-12",
-                                "total": null
-                            },
-                            {
-                                "startDate": "2025-12-12",
-                                "endDate": "2025-12-13",
-                                "total": null
-                            },
-                            {
-                                "startDate": "2025-12-13",
-                                "endDate": "2025-12-14",
-                                "total": null
-                            },
-                            {
-                                "startDate": "2025-12-14",
-                                "endDate": "2025-12-15",
-                                "total": null
-                            }
-                        ]
-                    }
-                },
-                "policies": {
-                    "paymentType": "guarantee",
-                    "cancellation": null,
-                    "guarantee": null,
-                    "deposit": null,
-                    "prepay": null,
-                    "holdTime": null,
-                    "checkInOut": null
-                },
-                "self": "https://test.api.amadeus.com/v3/shopping/hotel-offers/EO0URNNJGX?lang=en"
-            }
-        ],
-        "self": "https://test.api.amadeus.com/v3/shopping/hotel-offers?hotelIds=ALNYC647&adults=2&checkInDate=2025-12-10&checkOutDate=2025-12-15&countryOfResidence=US&currency=USD&lang=en&roomQuantity=1"
-    },
-    {
-        "type": "hotel-offers",
-        "hotel": {
-            "type": "hotel",
-            "hotelId": "FNNYCLMF",
-            "chainCode": "FN",
-            "brandCode": null,
-            "dupeId": "700222829",
-            "name": "Fairfield Inn by Marriott New York Manhattan Financial District",
-            "cityCode": "NYC",
-            "latitude": 40.70604,
-            "longitude": -74.00502
-        },
-        "available": true,
-        "offers": [
-            {
-                "type": null,
-                "id": "H2HQ01CT02",
-                "checkInDate": "2025-12-10",
-                "checkOutDate": "2025-12-15",
-                "roomQuantity": null,
-                "rateCode": "RAC",
-                "rateFamilyEstimated": null,
-                "category": null,
-                "description": null,
-                "commission": null,
-                "boardType": null,
-                "room": {
-                    "type": "LDE",
-                    "typeEstimated": {
-                        "category": null,
-                        "beds": 2,
-                        "bedType": "TWIN"
-                    },
-                    "description": {
-                        "text": "Stay more Save more, Grab and Go breakfast daily, WiFi\n2 Twin, Mini fridge, Wireless internet,\ncomplimentary, Wired internet, complimentary,",
-                        "lang": "EN"
-                    }
-                },
-                "guests": {
-                    "adults": 2
-                },
-                "price": {
-                    "currency": "USD",
-                    "base": "1988.00",
-                    "total": "2298.72",
-                    "variations": {
-                        "average": {
-                            "base": "397.60"
-                        },
-                        "changes": [
-                            {
-                                "startDate": "2025-12-10",
-                                "endDate": "2025-12-11",
-                                "total": null
-                            },
-                            {
-                                "startDate": "2025-12-11",
-                                "endDate": "2025-12-12",
-                                "total": null
-                            },
-                            {
-                                "startDate": "2025-12-12",
-                                "endDate": "2025-12-13",
-                                "total": null
-                            },
-                            {
-                                "startDate": "2025-12-13",
-                                "endDate": "2025-12-14",
-                                "total": null
-                            },
-                            {
-                                "startDate": "2025-12-14",
-                                "endDate": "2025-12-15",
-                                "total": null
-                            }
-                        ]
-                    }
-                },
-                "policies": {
-                    "paymentType": "guarantee",
-                    "cancellation": null,
-                    "guarantee": null,
-                    "deposit": null,
-                    "prepay": null,
-                    "holdTime": null,
-                    "checkInOut": null
-                },
-                "self": "https://test.api.amadeus.com/v3/shopping/hotel-offers/H2HQ01CT02?lang=en"
-            }
-        ],
-        "self": "https://test.api.amadeus.com/v3/shopping/hotel-offers?hotelIds=FNNYCLMF&adults=2&checkInDate=2025-12-10&checkOutDate=2025-12-15&countryOfResidence=US&currency=USD&lang=en&roomQuantity=1"
-    },
-]
+import { useNavigate } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "../../redux/store/hooks";
+import { setSelectedHotel } from "../../redux/slices/hotelBookingSlice";
+import HotelSortAndFilter from "../../components/hotels/HotelSortAndFilter";
 
 function HotelSearchResults() {
     const { t } = useTranslation();
-    const sortOptions: any = [
-        {
-            key: 'publishedFare',
-            label: t('sortFilter.priceLowHigh'),
-            direction: 'asc'
-        },
-        {
-            key: 'publishedFare',
-            label: t('sortFilter.priceHighLow'),
-            direction: 'desc'
-        }
-    ];
+    const dispatch = useAppDispatch();
+    const { hotels } = useAppSelector((state) => state.hotelSearch);
 
-    const filterOptions: FilterOption[] = [
-        {
-            key: 'publishedFare',
-            label: t('sortFilter.priceRange'),
-            type: 'slider',
-            min: 100,
-            max: 100000,
-            step: 10
-        },
-    ];
-
+    const navigate = useNavigate();
     const [selectedHotelItem, setSelectedHotelItem] = useState(null);
     const [open, setOpen] = useState<string>("");
 
@@ -258,6 +53,11 @@ function HotelSearchResults() {
         setOpen("");
     }
 
+    const handleBookNow = (hotelItem: any) => {
+        console.log("Booking hotel item: ", hotelItem);
+        dispatch(setSelectedHotel(hotelItem));
+        navigate("/hotels/booking");
+    }
     return (
         <Box sx={{ mt: 2, display: "flex", flexDirection: "row", gap: 2 }}>
             <Box
@@ -278,8 +78,8 @@ function HotelSearchResults() {
                     // display: { sm: 'none', md: 'block'}
                 }}
             >
-                <SortAndFilter
-                    data={hotelOffers}
+                {/* <SortAndFilter
+                    data={hotels}
                     onFilteredDataChange={(filteredData) => {
                         console.log("Filtered Data:", filteredData);
                     }}
@@ -292,11 +92,14 @@ function HotelSearchResults() {
                 //     direction: 'asc'
                 // }}
                 // customFilterLogic={customFilterLogic}
+                /> */}
+                <HotelSortAndFilter
+                    hotels={hotels}
                 />
             </Box>
 
             <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, mb: 4 }}>
-                {hotelOffers.map((hotelItem, index) => {
+                {hotels.map((hotelItem, index) => {
                     const offer = hotelItem.offers?.[0]; // Using first available offer
                     const nights = offer ? getNights(offer) : 0;
 
@@ -476,7 +279,7 @@ function HotelSearchResults() {
                         <Button
                             variant="contained"
                             color="primary"
-                            onClick={() => console.log(selectedHotelItem)}
+                            onClick={() => handleBookNow(selectedHotelItem)}
                         >
                             Book Now
                         </Button>
