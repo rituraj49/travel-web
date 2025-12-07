@@ -271,5 +271,16 @@
         "reset": "Restablecer",
         "apply": "Aplicar",
         "clear": "Limpiar"
+    },
+    "hotelSearch": {
+        "city": "Ciudad",
+        "cityPlaceholder": "Buscar ciudad (ej. PAR)",
+        "radius": "Radio",
+        "unit": "Unidad",
+        "amenities": "Servicios",
+        "searchHotels": "Buscar hoteles",
+        "searching": "Buscando...",
+        "km": "KM",
+        "mile": "MILLA"
     }
 }

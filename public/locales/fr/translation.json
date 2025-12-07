@@ -280,6 +280,17 @@
         "noActivities": "Aucune activité trouvée",
         "error": "Erreur lors du chargement des activités"
     },
+    "hotelSearch": {
+        "city": "Ville",
+        "cityPlaceholder": "Rechercher ville (ex. PAR)",
+        "radius": "Rayon",
+        "unit": "Unité",
+        "amenities": "Commodités",
+        "searchHotels": "Rechercher hôtels",
+        "searching": "Recherche...",
+        "km": "KM",
+        "mile": "MILE"
+    },
     "common": {
         "loading": "Chargement...",
         "error": "Erreur",

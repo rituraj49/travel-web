@@ -315,6 +315,17 @@
         "noActivities": "ਕੋਈ ਗਤਿਵਿਧੀਆਂ ਨਹੀਂ ਮਿਲੀਆਂ",
         "error": "ਗਤਿਵਿਧੀਆਂ ਲੋਡ ਕਰਨ ਵਿੱਚ ਤਰੁੱਟੀ"
     },
+    "hotelSearch": {
+        "city": "ਸ਼ਹਿਰ",
+        "cityPlaceholder": "ਸ਼ਹਿਰ ਖੋਜੋ (ਜਿਵੇਂ PAR)",
+        "radius": "ਰੇਡੀਅਸ",
+        "unit": "ਯੂਨਿਟ",
+        "amenities": "ਸੁਵਿਧਾਵਾਂ",
+        "searchHotels": "ਹੋਟਲ ਖੋਜੋ",
+        "searching": "ਖੋਜ ਰਿਹਾ ਹੈ...",
+        "km": "ਕਿ.ਮੀ.",
+        "mile": "ਮੀਲ"
+    },
     "common": {
         "loading": "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ...",
         "error": "ਤਰੁੱਟੀ",

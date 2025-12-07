@@ -135,7 +135,7 @@ function HotelSearchBar() {
                     minWidth: { xs: "100%", sm: "200px" }
                 }}>
                     <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                        {t("City")}
+                        {t("hotelSearch.city")}
                     </Typography>
                     <LocationAutocomplete
                         options={citySuggestions}
@@ -145,7 +145,7 @@ function HotelSearchBar() {
                         value={citySuggestions.find((s: any) => s.iata === params.cityCode) || null}
                         loading={cityLoading}
                         inputLabel=""
-                        placeholder="Search City (e.g. PAR)"
+                        placeholder={t("hotelSearch.cityPlaceholder")}
                         size="small"
                         fontSize={inputFontSize}
                         icon={<LocationCityIcon sx={{ mr: { xs: 0.25, sm: 0.5 }, color: "action.active", fontSize: { xs: 16, sm: 18 } }} />}
@@ -158,7 +158,7 @@ function HotelSearchBar() {
                     minWidth: { xs: "45%", sm: "100px" }
                 }}>
                     <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                        {t("Radius")}
+                        {t("hotelSearch.radius")}
                     </Typography>
                     <TextField
                         type="number"
@@ -181,7 +181,7 @@ function HotelSearchBar() {
                     minWidth: { xs: "45%", sm: "100px" }
                 }}>
                     <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                        {t("Unit")}
+                        {t("hotelSearch.unit")}
                     </Typography>
                     <Select
                         value={params.radiusUnit}
@@ -205,8 +205,8 @@ function HotelSearchBar() {
                     flex: { xs: "1 1 100%", sm: "1 1 300px" },
                     minWidth: { xs: "100%", sm: "200px" }
                 }}>
-                    <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 1.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                        {t("Amenities")}
+                    <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
+                        {t("hotelSearch.amenities")}
                     </Typography>
 
                     <Autocomplete
@@ -254,7 +254,7 @@ function HotelSearchBar() {
                     minWidth: { xs: "100%", sm: "200px" }
                 }}>
                     <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                        {t("Check-In / Check-Out")}
+                        {t("hotelSearch.checkIn")} / {t("hotelSearch.checkOut")}
                     </Typography>
                     <DateRangePicker
                         startDate={params.checkInDate ? new Date(params.checkInDate) : null}
@@ -278,7 +278,7 @@ function HotelSearchBar() {
                 }}>
                     <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
                         {/* {t("Guests")} */}
-                        {t("Guests")}
+                        {t("hotelSearch.guests")}
                     </Typography>
                     <TextField
                         type="number"
@@ -301,7 +301,7 @@ function HotelSearchBar() {
                 }}>
                     <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
                         {/* {t("Guests")} */}
-                        {t("Rooms Quantity")}
+                        {t("hotelSearch.rooms")}
                     </Typography>
                     <TextField
                         type="number"
@@ -345,7 +345,7 @@ function HotelSearchBar() {
                         )
                     }
                 >
-                    {buttonLoading ? t("Searching...") : t("Search Hotels")}
+                    {buttonLoading ? t("hotelSearch.searching") : t("hotelSearch.searchHotels")}
                 </Button>
             </Box>
         </Paper>

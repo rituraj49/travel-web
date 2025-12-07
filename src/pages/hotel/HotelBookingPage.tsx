@@ -31,8 +31,8 @@ const bookingData = {
                 "id": "******",
                 "type": "hotel-offer",
                 "category": "TYPE_CONDITIONAL",
-                "checkInDate": "2024-06-07",
-                "checkOutDate": "2024-06-08",
+                "checkInDate": "2025-12-28",
+                "checkOutDate": "2025-12-30",
                 "guests": {
                     "adults": 1
                 },
@@ -40,7 +40,7 @@ const bookingData = {
                     "cancellations": [
                         {
                             "amount": "215.05",
-                            "deadline": "2024-06-06T23:59:00+02:00"
+                            "deadline": "2025-12-26T23:59:00+02:00"
                         }
                     ],
                     "paymentType": "GUARANTEE"
@@ -63,8 +63,8 @@ const bookingData = {
                     "variations": {
                         "changes": [
                             {
-                                "endDate": "2024-06-08",
-                                "startDate": "2024-06-07",
+                                "endDate": "2025-12-28",
+                                "startDate": "2025-12-30",
                                 "base": "195.50",
                                 "currency": "EUR"
                             }
