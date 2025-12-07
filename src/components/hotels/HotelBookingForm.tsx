@@ -27,6 +27,7 @@ import {
     CalendarMonth,
     CheckCircle,
 } from '@mui/icons-material';
+import { useTranslation } from 'react-i18next';
 import type { HotelBookingRequest, Guest, Payment } from '../../types/hotelBookingTypes';
 
 interface HotelBookingFormProps {
@@ -41,19 +42,20 @@ const titleOptions = [
     { value: 'DR', label: 'Dr.' },
 ];
 
-const cardVendors = [
-    { value: 'VI', label: 'Visa', icon: '💳' },
-    { value: 'MC', label: 'Mastercard', icon: '💳' },
-    { value: 'AX', label: 'American Express', icon: '💳' },
-    { value: 'DC', label: 'Diners Club', icon: '💳' },
-];
-
-const steps = ['Guest Information', 'Payment Details', 'Review & Confirm'];
-
 export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
     hotelOfferId = '4L8PRJPEN7',
     onSubmit,
 }) => {
+    const { t } = useTranslation();
+
+    const cardVendors = [
+        { value: 'VI', label: t('hotelBooking.visa'), icon: '💳' },
+        { value: 'MC', label: t('hotelBooking.mastercard'), icon: '💳' },
+        { value: 'AX', label: t('hotelBooking.amex'), icon: '💳' },
+        { value: 'DC', label: t('hotelBooking.dinersClub'), icon: '💳' },
+    ];
+
+    const steps = [t('hotelBooking.guestInformation'), t('hotelBooking.paymentDetails'), t('hotelBooking.reviewConfirm')];
     const [activeStep, setActiveStep] = useState(0);
     const [showSuccess, setShowSuccess] = useState(false);
 
@@ -212,13 +214,13 @@ export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
         <Fade in={activeStep === 0}>
             <Box>
                 <Typography variant="h5" gutterBottom sx={{ fontWeight: 600, mb: 3, color: 'primary.main' }}>
-                    Guest Information
+                    {t('hotelBooking.guestInfo')}
                 </Typography>
                 <Stack spacing={3}>
                     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
                         <TextField
                             select
-                            label="Title"
+                            label={t('booking.title')}
                             value={guestInfo.title}
                             onChange={(e) => handleGuestChange('title', e.target.value)}
                             variant="outlined"
@@ -237,7 +239,7 @@ export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
                         </TextField>
                         <TextField
                             fullWidth
-                            label="First Name"
+                            label={t('booking.firstName')}
                             value={guestInfo.firstName}
                             onChange={(e) => handleGuestChange('firstName', e.target.value.toUpperCase())}
                             error={!!errors.firstName}
@@ -259,7 +261,7 @@ export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
                         />
                         <TextField
                             fullWidth
-                            label="Last Name"
+                            label={t('booking.lastName')}
                             value={guestInfo.lastName}
                             onChange={(e) => handleGuestChange('lastName', e.target.value.toUpperCase())}
                             error={!!errors.lastName}
@@ -283,7 +285,7 @@ export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
                     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
                         <TextField
                             fullWidth
-                            label="Email Address"
+                            label={t('booking.emailAddress')}
                             type="email"
                             value={guestInfo.email}
                             onChange={(e) => handleGuestChange('email', e.target.value)}
@@ -306,7 +308,7 @@ export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
                         />
                         <TextField
                             fullWidth
-                            label="Phone Number"
+                            label={t('booking.phoneNumber')}
                             placeholder="+33679278416"
                             value={guestInfo.phone}
                             onChange={(e) => handleGuestChange('phone', e.target.value)}
@@ -337,13 +339,13 @@ export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
         <Fade in={activeStep === 1}>
             <Box>
                 <Typography variant="h5" gutterBottom sx={{ fontWeight: 600, mb: 3, color: 'primary.main' }}>
-                    Payment Details
+                    {t('hotelBooking.paymentInfo')}
                 </Typography>
                 <Stack spacing={3}>
                     <TextField
                         select
                         fullWidth
-                        label="Card Type"
+                        label={t('hotelBooking.cardType')}
                         value={paymentInfo.paymentCard.paymentCardInfo.vendorCode}
                         onChange={(e) => handlePaymentChange('vendorCode', e.target.value)}
                         variant="outlined"
@@ -364,7 +366,7 @@ export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
                     </TextField>
                     <TextField
                         fullWidth
-                        label="Cardholder Name"
+                        label={t('hotelBooking.cardholderName')}
                         value={paymentInfo.paymentCard.paymentCardInfo.holderName}
                         onChange={(e) => handlePaymentChange('holderName', e.target.value.toUpperCase())}
                         error={!!errors.holderName}
@@ -388,7 +390,7 @@ export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
                     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
                         <TextField
                             fullWidth
-                            label="Card Number"
+                            label={t('hotelBooking.cardNumber')}
                             value={formatCardNumber(paymentInfo.paymentCard.paymentCardInfo.cardNumber)}
                             onChange={(e) => {
                                 const cleaned = e.target.value.replace(/\s/g, '');
@@ -414,12 +416,12 @@ export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
                             }}
                         />
                         <TextField
-                            label="Expiry Date"
+                            label={t('hotelBooking.expiryDate')}
                             placeholder="2026-08"
                             value={paymentInfo.paymentCard.paymentCardInfo.expiryDate}
                             onChange={(e) => handlePaymentChange('expiryDate', e.target.value)}
                             error={!!errors.expiryDate}
-                            helperText={errors.expiryDate || 'Format: YYYY-MM'}
+                            helperText={errors.expiryDate || t('hotelBooking.expiryFormat')}
                             sx={{
                                 flex: '0 0 200px',
                                 '& .MuiOutlinedInput-root': {
@@ -439,7 +441,7 @@ export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
                     </Stack>
                 </Stack>
                 <Alert severity="info" sx={{ mt: 3, borderRadius: 2 }}>
-                    Your payment information is secured with industry-standard encryption
+                    {t('hotelBooking.securityInfo')}
                 </Alert>
             </Box>
         </Fade>
@@ -449,18 +451,18 @@ export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
         <Fade in={activeStep === 2}>
             <Box>
                 <Typography variant="h5" gutterBottom sx={{ fontWeight: 600, mb: 3, color: 'primary.main' }}>
-                    Review & Confirm
+                    {t('hotelBooking.reviewConfirm')}
                 </Typography>
 
                 <Paper elevation={0} sx={{ p: 3, mb: 3, bgcolor: 'background.default', borderRadius: 3 }}>
                     <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, mb: 2 }}>
-                        Guest Information
+                        {t('hotelBooking.guestInfo')}
                     </Typography>
                     <Stack spacing={2}>
                         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
                             <Box sx={{ flex: 1 }}>
                                 <Typography variant="body2" color="text.secondary">
-                                    Name
+                                    {t('hotelBooking.name')}
                                 </Typography>
                                 <Typography variant="body1" sx={{ fontWeight: 500 }}>
                                     {guestInfo.title}. {guestInfo.firstName} {guestInfo.lastName}
@@ -468,7 +470,7 @@ export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
                             </Box>
                             <Box sx={{ flex: 1 }}>
                                 <Typography variant="body2" color="text.secondary">
-                                    Email
+                                    {t('hotelBooking.email')}
                                 </Typography>
                                 <Typography variant="body1" sx={{ fontWeight: 500 }}>
                                     {guestInfo.email}
@@ -477,7 +479,7 @@ export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
                         </Stack>
                         <Box>
                             <Typography variant="body2" color="text.secondary">
-                                Phone
+                                {t('hotelBooking.phone')}
                             </Typography>
                             <Typography variant="body1" sx={{ fontWeight: 500 }}>
                                 {guestInfo.phone}
@@ -488,13 +490,13 @@ export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
 
                 <Paper elevation={0} sx={{ p: 3, mb: 3, bgcolor: 'background.default', borderRadius: 3 }}>
                     <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, mb: 2 }}>
-                        Payment Information
+                        {t('hotelBooking.paymentInfo')}
                     </Typography>
                     <Stack spacing={2}>
                         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
                             <Box sx={{ flex: 1 }}>
                                 <Typography variant="body2" color="text.secondary">
-                                    Card Type
+                                    {t('hotelBooking.cardType')}
                                 </Typography>
                                 <Typography variant="body1" sx={{ fontWeight: 500 }}>
                                     {cardVendors.find((v) => v.value === paymentInfo.paymentCard.paymentCardInfo.vendorCode)?.label}
@@ -502,7 +504,7 @@ export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
                             </Box>
                             <Box sx={{ flex: 1 }}>
                                 <Typography variant="body2" color="text.secondary">
-                                    Cardholder
+                                    {t('hotelBooking.cardholderName')}
                                 </Typography>
                                 <Typography variant="body1" sx={{ fontWeight: 500 }}>
                                     {paymentInfo.paymentCard.paymentCardInfo.holderName}
@@ -512,7 +514,7 @@ export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
                         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
                             <Box sx={{ flex: 1 }}>
                                 <Typography variant="body2" color="text.secondary">
-                                    Card Number
+                                    {t('hotelBooking.cardNumber')}
                                 </Typography>
                                 <Typography variant="body1" sx={{ fontWeight: 500 }}>
                                     **** **** **** {paymentInfo.paymentCard.paymentCardInfo.cardNumber.slice(-4)}
@@ -520,7 +522,7 @@ export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
                             </Box>
                             <Box sx={{ flex: 1 }}>
                                 <Typography variant="body2" color="text.secondary">
-                                    Expiry Date
+                                    {t('hotelBooking.expiryDate')}
                                 </Typography>
                                 <Typography variant="body1" sx={{ fontWeight: 500 }}>
                                     {paymentInfo.paymentCard.paymentCardInfo.expiryDate}
@@ -531,7 +533,7 @@ export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
                 </Paper>
 
                 <Alert severity="success" icon={<CheckCircle />} sx={{ borderRadius: 2 }}>
-                    Please review all information carefully before confirming your booking
+                    {t('hotelBooking.reviewInfo')}
                 </Alert>
             </Box>
         </Fade>
@@ -559,10 +561,10 @@ export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
                     }}
                 >
                     <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
-                        Hotel Booking
+                        {t('hotelBooking.title')}
                     </Typography>
                     <Typography variant="body1" sx={{ opacity: 0.9 }}>
-                        Complete your reservation in just a few steps
+                        {t('hotelBooking.subtitle')}
                     </Typography>
                 </Box>
 
@@ -596,7 +598,7 @@ export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
                                 fontSize: '1rem',
                             }}
                         >
-                            Back
+                            {t('hotelBooking.back')}
                         </Button>
                         {activeStep === steps.length - 1 ? (
                             <Button
@@ -615,7 +617,7 @@ export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
                                     },
                                 }}
                             >
-                                Confirm Booking
+                                {t('hotelBooking.confirmBooking')}
                             </Button>
                         ) : (
                             <Button
@@ -634,7 +636,7 @@ export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
                                     },
                                 }}
                             >
-                                Next
+                                {t('hotelBooking.next')}
                             </Button>
                         )}
                     </Box>
@@ -653,7 +655,7 @@ export const HotelBookingForm: React.FC<HotelBookingFormProps> = ({
                     variant="filled"
                     sx={{ width: '100%', borderRadius: 2 }}
                 >
-                    Booking submitted successfully! Check console for booking data.
+                    {t('hotelBooking.bookingSuccess')}
                 </Alert>
             </Snackbar>
         </Container>

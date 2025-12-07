@@ -120,7 +120,7 @@ function HotelSearchBar() {
                     minWidth: { xs: "100%", sm: "200px" }
                 }}>
                     <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                        {t("City")}
+                        {t("hotelSearch.city")}
                     </Typography>
                     <LocationAutocomplete
                         options={citySuggestions}
@@ -130,7 +130,7 @@ function HotelSearchBar() {
                         value={citySuggestions.find((s: any) => s.iata === params.cityCode) || null}
                         loading={cityLoading}
                         inputLabel=""
-                        placeholder="Search City (e.g. PAR)"
+                        placeholder={t("hotelSearch.cityPlaceholder")}
                         size="small"
                         fontSize={inputFontSize}
                         icon={<LocationCityIcon sx={{ mr: { xs: 0.25, sm: 0.5 }, color: "action.active", fontSize: { xs: 16, sm: 18 } }} />}
@@ -143,7 +143,7 @@ function HotelSearchBar() {
                     minWidth: { xs: "45%", sm: "100px" }
                 }}>
                     <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                        {t("Radius")}
+                        {t("hotelSearch.radius")}
                     </Typography>
                     <TextField
                         type="number"
@@ -166,7 +166,7 @@ function HotelSearchBar() {
                     minWidth: { xs: "45%", sm: "100px" }
                 }}>
                     <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                        {t("Unit")}
+                        {t("hotelSearch.unit")}
                     </Typography>
                     <Select
                         value={params.radiusUnit}
@@ -191,7 +191,7 @@ function HotelSearchBar() {
                     minWidth: { xs: "100%", sm: "200px" }
                 }}>
                     <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                        {t("Amenities")}
+                        {t("hotelSearch.amenities")}
                     </Typography>
 
 
@@ -269,7 +269,7 @@ function HotelSearchBar() {
                         )
                     }
                 >
-                    {buttonLoading ? t("Searching...") : t("Search Hotels")}
+                    {buttonLoading ? t("hotelSearch.searching") : t("hotelSearch.searchHotels")}
                 </Button>
             </Box>
         </Paper>
