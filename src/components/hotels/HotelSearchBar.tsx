@@ -123,231 +123,208 @@ function HotelSearchBar() {
                 borderColor: 'grey.300',
             }}
         >
-            <Box sx={{
-                display: "flex",
-                gap: { xs: 0.75, sm: 2, md: 3 },
-                alignItems: "flex-end",
-                flexWrap: "wrap",
-            }}>
-                {/* City Search */}
+            <form onSubmit={handleSearch}>
                 <Box sx={{
-                    flex: { xs: "1 1 100%", sm: "1 1 300px" },
-                    minWidth: { xs: "100%", sm: "200px" }
+                    display: "flex",
+                    gap: { xs: 0.75, sm: 1, md: 2 },
+                    alignItems: "flex-end",
+                    flexWrap: "wrap",
                 }}>
-                    <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                        {t("hotelSearch.city")}
-                    </Typography>
-                    <LocationAutocomplete
-                        options={citySuggestions}
-                        onChange={handleCityChange}
-                        onInputChange={handleCityInputChange}
-                        inputValue={cityInput}
-                        value={citySuggestions.find((s: any) => s.iata === params.cityCode) || null}
-                        loading={cityLoading}
-                        inputLabel=""
-                        placeholder={t("hotelSearch.cityPlaceholder")}
-                        size="small"
-                        fontSize={inputFontSize}
-                        icon={<LocationCityIcon sx={{ mr: { xs: 0.25, sm: 0.5 }, color: "action.active", fontSize: { xs: 16, sm: 18 } }} />}
-                    />
-                </Box>
+                    <Box sx={{
+                        flex: { xs: "1 1 100%", sm: "1 1 100px" },
+                        minWidth: { xs: "100%", sm: "200px" }
+                    }}>
+                        <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
+                            {t("hotelSearch.city")}
+                        </Typography>
+                        <LocationAutocomplete
+                            options={citySuggestions}
+                            onChange={handleCityChange}
+                            onInputChange={handleCityInputChange}
+                            inputValue={cityInput}
+                            value={citySuggestions.find((s: any) => s.iata === params.cityCode) || null}
+                            loading={cityLoading}
+                            inputLabel=""
+                            placeholder={t("hotelSearch.cityPlaceholder")}
+                            size="small"
+                            fontSize={inputFontSize}
+                            icon={<LocationCityIcon sx={{ mr: { xs: 0.25, sm: 0.5 }, color: "action.active", fontSize: { xs: 16, sm: 18 } }} />}
+                        />
+                    </Box>
 
-                {/* Radius */}
-                <Box sx={{
-                    flex: { xs: "1 1 45%", sm: "0 0 100px" },
-                    minWidth: { xs: "45%", sm: "100px" }
-                }}>
-                    <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                        {t("hotelSearch.radius")}
-                    </Typography>
-                    <TextField
-                        type="number"
-                        value={params.radius}
-                        onChange={(e) => dispatch(setRadius(Number(e.target.value)))}
-                        size="small"
-                        fullWidth
-                        sx={{
-                            '& .MuiInputBase-input': {
-                                fontSize: inputFontSize,
-                                padding: { xs: '5px 8px', sm: '10px 14px' }
+                    {/* Radius */}
+                    <Box sx={{
+                        flex: { xs: "1 1 45%", sm: "0 0 100px" },
+                        minWidth: { xs: "45%", sm: "100px" }
+                    }}>
+                        <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
+                            {t("hotelSearch.radius")}
+                        </Typography>
+                        <TextField
+                            type="number"
+                            value={params.radius}
+                            onChange={(e) => dispatch(setRadius(Number(e.target.value)))}
+                            size="small"
+                            fullWidth
+                            sx={{
+                                '& .MuiInputBase-input': {
+                                    fontSize: inputFontSize,
+                                    padding: { xs: '5px 8px', sm: '10px 14px' }
+                                }
+                            }}
+                        />
+                    </Box>
+                    {/* Amenities */}
+                    <Box sx={{
+                        flex: { xs: "1 1 100%", sm: "1 1 50px" },
+                        minWidth: { xs: "100%", sm: "200px" }
+                    }}>
+                        <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 1.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
+                            {t("hotelSearch.amenities")}
+                        </Typography>
+
+                        <Autocomplete
+                            multiple
+                            options={AMENITIES_LIST}
+                            disableCloseOnSelect
+                            value={params.amenities}
+                            onChange={(e, newValue) => dispatch(setAmenities(newValue))}
+                            getOptionLabel={(option) => option}
+                            renderOption={(props, option, { selected }) => (
+                                <li {...props}>
+                                    <Checkbox
+                                        icon={<CheckBoxOutlineBlankIcon fontSize="small" />}
+                                        checkedIcon={<CheckBoxIcon fontSize="small" />}
+                                        checked={selected}
+                                        sx={{ mr: 1 }}
+                                    />
+                                    {option}
+                                </li>
+                            )}
+                            renderTags={(selected, getTagProps) =>
+                                selected.map((option, index) => (
+                                    <Chip
+                                        variant="outlined"
+                                        label={option}
+                                        {...getTagProps({ index })}
+                                        size="small"
+                                    />
+                                ))
                             }
-                        }}
-                    />
-                </Box>
-
-                {/* Radius Unit */}
-                <Box sx={{
-                    flex: { xs: "1 1 45%", sm: "0 0 100px" },
-                    minWidth: { xs: "45%", sm: "100px" }
-                }}>
-                    <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                        {t("hotelSearch.unit")}
-                    </Typography>
-                    <Select
-                        value={params.radiusUnit}
-                        onChange={(e) => dispatch(setRadiusUnit(e.target.value as 'KM' | 'MILE'))}
-                        size="small"
-                        fullWidth
-                        sx={{
-                            fontSize: inputFontSize,
-                            '& .MuiSelect-select': {
-                                padding: { xs: '5px 8px', sm: '10px 14px' }
-                            }
-                        }}
-                    >
-                        <MenuItem value="KM">KM</MenuItem>
-                        <MenuItem value="MILE">MILE</MenuItem>
-                    </Select>
-                </Box>
-
-                {/* Amenities */}
-                <Box sx={{
-                    flex: { xs: "1 1 100%", sm: "1 1 300px" },
-                    minWidth: { xs: "100%", sm: "200px" }
-                }}>
-                    <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                        {t("hotelSearch.amenities")}
-                    </Typography>
-
-                    <Autocomplete
-                        multiple
-                        options={AMENITIES_LIST}
-                        disableCloseOnSelect
-                        value={params.amenities}
-                        onChange={(e, newValue) => dispatch(setAmenities(newValue))}
-                        getOptionLabel={(option) => option}
-                        renderOption={(props, option, { selected }) => (
-                            <li {...props}>
-                                <Checkbox
-                                    icon={<CheckBoxOutlineBlankIcon fontSize="small" />}
-                                    checkedIcon={<CheckBoxIcon fontSize="small" />}
-                                    checked={selected}
-                                    sx={{ mr: 1 }}
-                                />
-                                {option}
-                            </li>
-                        )}
-                        renderTags={(selected, getTagProps) =>
-                            selected.map((option, index) => (
-                                <Chip
-                                    variant="outlined"
-                                    label={option}
-                                    {...getTagProps({ index })}
+                            renderInput={(params) => (
+                                <TextField
+                                    {...params}
                                     size="small"
+                                    // label="Amenities"
+                                    placeholder="Select amenities"
                                 />
-                            ))
+                            )}
+                            sx={{ width: "100%" }}
+                        />
+                    </Box>
+
+                    <Box sx={{
+                        flex: { xs: "1 1 100%", sm: "1 1 50px" },
+                        minWidth: { xs: "100%", sm: "200px" }
+                    }}>
+                        <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
+                            {t("hotelSearch.checkIn")} / {t("hotelSearch.checkOut")}
+                        </Typography>
+                        <DateRangePicker
+                            startDate={params.checkInDate ? new Date(params.checkInDate) : null}
+                            setStartDate={(e) => {
+                                console.log("set check-in date: ", e);
+                                return dispatch(setCheckInDate(e ? format(e, "yyyy-MM-dd") : null));
+                            }}
+                            endDate={params.checkOutDate ? new Date(params.checkOutDate) : null}
+                            setEndDate={(e) => {
+                                console.log("end date: ", e);
+                                return dispatch(setCheckOutDate(e ? format(e, "yyyy-MM-dd") : null));
+                            }}
+                            fontSize={inputFontSize}
+                        // oneWay={false}
+                        />
+                    </Box>
+
+                    <Box sx={{
+                        flex: { xs: "1 1 45%", sm: "0 0 100px" },
+                        minWidth: { xs: "45%", sm: "100px" }
+                    }}>
+                        <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
+                            {/* {t("Guests")} */}
+                            {t("hotelSearch.guests")}
+                        </Typography>
+                        <TextField
+                            type="number"
+                            value={params.guests}
+                            onChange={(e) => dispatch(setGuests(Number(e.target.value)))}
+                            size="small"
+                            fullWidth
+                            sx={{
+                                '& .MuiInputBase-input': {
+                                    fontSize: inputFontSize,
+                                    padding: { xs: '5px 8px', sm: '10px 14px' }
+                                }
+                            }}
+                        />
+                    </Box>
+
+                    <Box sx={{
+                        flex: { xs: "1 1 45%", sm: "0 0 100px" },
+                        minWidth: { xs: "45%", sm: "100px" }
+                    }}>
+                        <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
+                            {/* {t("Guests")} */}
+                            {t("hotelSearch.rooms")}
+                        </Typography>
+                        <TextField
+                            type="number"
+                            value={params.roomsQuantity}
+                            onChange={(e) => dispatch(setRoomsQuantity(Number(e.target.value)))}
+                            size="small"
+                            fullWidth
+                            sx={{
+                                '& .MuiInputBase-input': {
+                                    fontSize: inputFontSize,
+                                    padding: { xs: '5px 8px', sm: '10px 14px' }
+                                }
+                            }}
+                        />
+                    </Box>
+
+                    <Button
+                        variant="contained"
+                        size="small"
+                        type="submit"
+                        // onClick={handleSearch}
+                        disabled={!params.cityCode || !params.checkInDate || !params.checkOutDate || buttonLoading}
+                        fullWidth={isSmallScreen}
+                        sx={{
+                            minWidth: { xs: "100%", sm: "120px" },
+                            width: { xs: "100%", sm: "auto" },
+                            height: { xs: "34px", sm: "40px" },
+                            borderRadius: { xs: 1.25, sm: 2 },
+                            textTransform: "none",
+                            fontSize: { xs: "0.7rem", sm: "0.875rem" },
+                            fontWeight: 600,
+                            color: { ":disabled": "red" },
+                            flex: { xs: "1 1 100%", sm: "0 0 auto" },
+                            mt: { xs: 0.25, sm: 0 },
+                            px: { xs: 1.25, sm: 2 },
+                            py: { xs: 0.25, sm: 0.5 }
+                        }}
+                        startIcon={
+                            buttonLoading ? (
+                                <CircularProgress size={isSmallScreen ? 12 : 16} color="inherit" />
+                            ) : (
+                                <SearchIcon sx={{ fontSize: { xs: 14, sm: 18 } }} />
+                            )
                         }
-                        renderInput={(params) => (
-                            <TextField
-                                {...params}
-                                size="small"
-                                // label="Amenities"
-                                placeholder="Select amenities"
-                            />
-                        )}
-                        sx={{ width: "100%" }}
-                    />
+                    >
+                        {buttonLoading ? t("hotelSearch.searching") : t("hotelSearch.searchHotels")}
+                    </Button>
                 </Box>
-
-                <Box sx={{
-                    flex: { xs: "1 1 100%", sm: "1 1 300px" },
-                    minWidth: { xs: "100%", sm: "200px" }
-                }}>
-                    <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                        {t("hotelSearch.checkIn")} / {t("hotelSearch.checkOut")}
-                    </Typography>
-                    <DateRangePicker
-                        startDate={params.checkInDate ? new Date(params.checkInDate) : null}
-                        setStartDate={(e) => {
-                            console.log("set check-in date: ", e);
-                            return dispatch(setCheckInDate(e ? format(e, "yyyy-MM-dd") : null));
-                        }}
-                        endDate={params.checkOutDate ? new Date(params.checkOutDate) : null}
-                        setEndDate={(e) => {
-                            console.log("end date: ", e);
-                            return dispatch(setCheckOutDate(e ? format(e, "yyyy-MM-dd") : null));
-                        }}
-                        fontSize={inputFontSize}
-                    // oneWay={false}
-                    />
-                </Box>
-
-                <Box sx={{
-                    flex: { xs: "1 1 45%", sm: "0 0 100px" },
-                    minWidth: { xs: "45%", sm: "100px" }
-                }}>
-                    <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                        {/* {t("Guests")} */}
-                        {t("hotelSearch.guests")}
-                    </Typography>
-                    <TextField
-                        type="number"
-                        value={params.guests}
-                        onChange={(e) => dispatch(setGuests(Number(e.target.value)))}
-                        size="small"
-                        fullWidth
-                        sx={{
-                            '& .MuiInputBase-input': {
-                                fontSize: inputFontSize,
-                                padding: { xs: '5px 8px', sm: '10px 14px' }
-                            }
-                        }}
-                    />
-                </Box>
-
-                <Box sx={{
-                    flex: { xs: "1 1 45%", sm: "0 0 100px" },
-                    minWidth: { xs: "45%", sm: "100px" }
-                }}>
-                    <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                        {/* {t("Guests")} */}
-                        {t("hotelSearch.rooms")}
-                    </Typography>
-                    <TextField
-                        type="number"
-                        value={params.roomsQuantity}
-                        onChange={(e) => dispatch(setRoomsQuantity(Number(e.target.value)))}
-                        size="small"
-                        fullWidth
-                        sx={{
-                            '& .MuiInputBase-input': {
-                                fontSize: inputFontSize,
-                                padding: { xs: '5px 8px', sm: '10px 14px' }
-                            }
-                        }}
-                    />
-                </Box>
-
-                <Button
-                    variant="contained"
-                    size="small"
-                    onClick={handleSearch}
-                    disabled={!params.cityCode || !params.checkInDate || !params.checkOutDate || buttonLoading}
-                    fullWidth={isSmallScreen}
-                    sx={{
-                        minWidth: { xs: "100%", sm: "120px" },
-                        width: { xs: "100%", sm: "auto" },
-                        height: { xs: "34px", sm: "40px" },
-                        borderRadius: { xs: 1.25, sm: 2 },
-                        textTransform: "none",
-                        fontSize: { xs: "0.7rem", sm: "0.875rem" },
-                        fontWeight: 600,
-                        flex: { xs: "1 1 100%", sm: "0 0 auto" },
-                        mt: { xs: 0.25, sm: 0 },
-                        px: { xs: 1.25, sm: 2 },
-                        py: { xs: 0.25, sm: 0.5 }
-                    }}
-                    startIcon={
-                        buttonLoading ? (
-                            <CircularProgress size={isSmallScreen ? 12 : 16} color="inherit" />
-                        ) : (
-                            <SearchIcon sx={{ fontSize: { xs: 14, sm: 18 } }} />
-                        )
-                    }
-                >
-                    {buttonLoading ? t("hotelSearch.searching") : t("hotelSearch.searchHotels")}
-                </Button>
-            </Box>
+            </form>
         </Paper>
     );
 }

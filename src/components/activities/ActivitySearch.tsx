@@ -112,13 +112,15 @@ function ActivitySearch({ onLocationSelect }: ActivitySearchProps) {
                   <LocationOnIcon sx={{ mr: 1, color: 'secondary.main' }} />
                   <ListItemText
                     primary={result.display_name}
-                    primaryTypographyProps={{
-                      variant: 'body2',
-                      sx: {
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      },
+                    slotProps={{
+                      primary: {
+                        variant: 'body2',
+                        sx: {
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        },
+                      }
                     }}
                   />
                 </ListItemButton>

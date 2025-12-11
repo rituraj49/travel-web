@@ -16,7 +16,7 @@ function HotelBookingConfirmation({ booking }: { booking: any }) {
     const hotelBooking = booking.hotelBookings[0];
     const offer = hotelBooking.hotelOffer;
     const guest = booking.guests[0];
-    const provider = hotelBooking.hotelProviderInformation[0];
+    const provider = hotelBooking.hotelProviderInformation && hotelBooking.hotelProviderInformation[0];
 
     return (
         <Box sx={{ maxWidth: 900, mx: "auto", p: 3 }}>
@@ -41,7 +41,7 @@ function HotelBookingConfirmation({ booking }: { booking: any }) {
                                 Confirmation Number:
                             </Typography>
                             <Typography fontWeight={600}>
-                                {provider.confirmationNumber}
+                                {provider && provider.confirmationNumber}
                             </Typography>
                         </Grid>
 

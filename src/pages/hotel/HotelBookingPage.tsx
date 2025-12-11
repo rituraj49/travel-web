@@ -1,9 +1,9 @@
-import React from 'react'
 import HotelBookingConfirmation from '../../components/hotels/HotelBookingConfirmation'
 import { Box, Typography } from '@mui/material'
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import { useAppSelector } from '../../redux/store/hooks';
 
-const bookingData = {
+const bookingDataOffline = {
     "type": "hotel-order",
     "id": "V0g2VFJaLzIwMjQtMDYtMDc=",
     "hotelBookings": [
@@ -122,6 +122,7 @@ const bookingData = {
 }
 
 function HotelBookingPage() {
+    const { bookingData } = useAppSelector((state) => state.hotelBooking);
     return (
         <>
             {/* SUCCESS HEADER */}
@@ -140,7 +141,7 @@ function HotelBookingPage() {
                 </Typography>
             </Box>
             <HotelBookingConfirmation
-                booking={bookingData}
+                booking={bookingDataOffline}
             />
         </>
     )

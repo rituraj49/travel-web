@@ -1,9 +1,10 @@
-import React, { useMemo } from 'react'
+import React, { useEffect, useMemo } from 'react'
 import SortAndFilter, { type FilterOption, type SortOption } from '../SortAndFilter';
 import { useTranslation } from 'react-i18next';
 import type { Hotel } from '../../types/hotelTypes';
+import { result } from 'lodash';
 
-function HotelSortAndFilter({ hotels }: { hotels: any[] }) {
+function HotelSortAndFilter({ hotels, onFilteredHotelsChange }: { hotels: any[], onFilteredHotelsChange?: (filteredHotels: Hotel[]) => void }) {
   const { t } = useTranslation();
 
   const priceRange = useMemo(() => {
@@ -15,7 +16,7 @@ function HotelSortAndFilter({ hotels }: { hotels: any[] }) {
     };
   }, [hotels])
 
-  const sortOptions: SortOption<Hotel>[] = [
+  const sortOptions: any = [
     {
       key: 'offers[0].price.total',
       label: t('sortFilter.priceLowHigh'),
@@ -39,21 +40,36 @@ function HotelSortAndFilter({ hotels }: { hotels: any[] }) {
     },
   ];
 
+  const customFilterLogic = useMemo(() => {
+    return (hotels: Hotel[], filters: Record<string, any>) => {
+      let result = [...hotels];
+
+      if (filters['offers[0].price.total']) {
+        const { min, max } = filters['offers[0].price.total'];
+        result = result.filter(hotel => {
+          const price = parseFloat(hotel.offers[0]?.price?.total.toString());
+          return price >= min && price <= max;
+        })
+      }
+      return result;
+    }
+  }, []);
+
   return (
     <SortAndFilter
       data={hotels}
       onFilteredDataChange={(filteredData) => {
-        console.log("Filtered Data:", filteredData);
+        onFilteredHotelsChange(filteredData);
       }}
       sortOptions={sortOptions}
       filterOptions={filterOptions}
       title={t('sortFilter.title')}
-    // defaultSort={{
-    //     key: 'publishedFare',
-    //     label: t('sortFilter.priceLowHigh'),
-    //     direction: 'asc'
-    // }}
-    // customFilterLogic={customFilterLogic}
+      // defaultSort={{
+      //     key: 'publishedFare',
+      //     label: t('sortFilter.priceLowHigh'),
+      //     direction: 'asc'
+      // }}
+      customFilterLogic={customFilterLogic}
     />
   )
 }

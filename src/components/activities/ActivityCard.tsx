@@ -76,7 +76,8 @@ function ActivityCard({ activity }: ActivityCardProps) {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
               <Rating value={activity.rating} precision={0.1} size="small" readOnly />
               <Typography variant="body2" color="text.secondary">
-                {activity.rating.toFixed(1)}
+                {/* {activity.rating.toFixed(1)} */}
+                {activity.rating}
               </Typography>
             </Box>
           )}

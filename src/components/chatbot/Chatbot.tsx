@@ -12,6 +12,7 @@ import { setFrom, setTo, setDepartureDate, setReturnDate, setAdults, setChildren
 import { useAppDispatch } from "../../redux/store/hooks";
 import { resetBooking, setSelectedFlight } from "../../redux/slices/bookingSlice";
 import { config } from "../../config/api/api.config";
+import { activityService } from "../../services/activityService";
 
 // Types
 interface FlightParams {
@@ -119,7 +120,7 @@ interface Message {
 
 // Constants
 const DEFAULT_COORDS = { latitude: 51.5074, longitude: -0.1278 }; // London
-// const FLIGHT_API_BASE_URL = `http://localhost:8080/tbo/flights/search`;
+// const FLIGHT_API_BASE_URL = `http://localhopst:8080/tbo/flights/search`;
 const FLIGHT_API_BASE_URL = `${config.api_url}/tbo/flights/search`;
 
 // Hardcoded activities for testing
@@ -343,9 +344,13 @@ const ChatBot: React.FC = () => {
     } catch (error) {
       console.warn("Location detection failed, using default coords");
     }
-
+    const data = await activityService.fetchActivities({
+      latitude: coords.latitude,
+      longitude: coords.longitude,
+      radius: 1,
+    });
     // Map hardcoded activities to Activity interface
-    const activities: Activity[] = activitiesMap.map((act: any) => ({
+    const activities: Activity[] = data.length > 0 ? data : activitiesMap.map((act: any) => ({
       id: act.id,
       name: act.title,
       shortDescription: act.subtitle,

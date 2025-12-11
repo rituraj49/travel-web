@@ -128,6 +128,11 @@ export const zenathTheme = createTheme({
                             boxShadow: '0 6px 16px rgba(0, 102, 204, 0.4)',
                         },
                     },
+                    '&:disabled': {
+                        color: '#9E9E9E',
+                        // backgroundColor: '#F5F5F5',
+                        opacity: 0.6,
+                    },
                 },
                 outlined: {
                     '&.MuiButton-outlinedPrimary': {

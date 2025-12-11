@@ -30,6 +30,9 @@ function HotelSearchResults() {
     const navigate = useNavigate();
     const [selectedHotelItem, setSelectedHotelItem] = useState(null);
     const [open, setOpen] = useState<string>("");
+    const [filteredHotels, setFilteredHotels] = useState<any[]>(hotels);
+
+    if (!hotels || hotels.length === 0) navigate("/hotels");
 
     const getNights = (offer) => {
         const start: any = new Date(offer.checkInDate);
@@ -47,6 +50,10 @@ function HotelSearchResults() {
         // } catch (error) {
         //     console.error("Error selecting hotel item:", error);
         // }
+    }
+
+    const handleFilteredHotels = (filteredHotels: any[]) => {
+        setFilteredHotels(filteredHotels);
     }
 
     const handleClose = () => {
@@ -95,11 +102,14 @@ function HotelSearchResults() {
                 /> */}
                 <HotelSortAndFilter
                     hotels={hotels}
+                    onFilteredHotelsChange={(filteredHotels) => {
+                        handleFilteredHotels(filteredHotels);
+                    }}
                 />
             </Box>
 
             <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, mb: 4 }}>
-                {hotels.map((hotelItem, index) => {
+                {filteredHotels.map((hotelItem, index) => {
                     const offer = hotelItem.offers?.[0]; // Using first available offer
                     const nights = offer ? getNights(offer) : 0;
 

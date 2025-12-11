@@ -321,7 +321,7 @@
         "cityPlaceholder": "Search City (e.g. PAR)",
         "radius": "Radius",
         "unit": "Unit",
-        "amenities": "Amenities",
+        "amenities": "Amenities (optional)",
         "guests": "Guests",
         "rooms": "Rooms",
         "checkIn": "Check-In",

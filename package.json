@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:staging": "tsc -b && vite build --mode staging",
-    "build:s3": "tsc -b && vite build --mode s3",
+    "build:zenath": "tsc -b && vite build --mode zenath",
+    "build:skykhub": "tsc -b && vite build --mode skyhub",
     "lint": "eslint .",
     "preview": "vite preview"
   },
