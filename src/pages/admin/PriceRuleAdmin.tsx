@@ -8,7 +8,6 @@ import {
   Box,
   Button,
   TextField,
-  MenuItem,
   Checkbox,
   FormControlLabel,
   Typography,
@@ -24,7 +23,6 @@ function PriceRuleAdmin() {
   const [form, setForm] = useState({
     reason: "",
     percentage: "",
-    tripType: "",
     startDate: "",
     endDate: "",
     active: true,
@@ -61,7 +59,6 @@ function PriceRuleAdmin() {
     setForm({
       reason: row.reason,
       percentage: row.percentage,
-      tripType: row.tripType,
       startDate: row.startDate,
       endDate: row.endDate,
       active: row.active,
@@ -80,7 +77,6 @@ function PriceRuleAdmin() {
     setForm({
       reason: "",
       percentage: "",
-      tripType: "",
       startDate: "",
       endDate: "",
       active: true,
@@ -92,7 +88,6 @@ function PriceRuleAdmin() {
     { field: "id", headerName: "ID", width: 70 },
     { field: "reason", headerName: "Reason", width: 200 },
     { field: "percentage", headerName: "%", width: 80 },
-    { field: "tripType", headerName: "Trip", width: 140 },
     { field: "startDate", headerName: "Start", width: 140 },
     { field: "endDate", headerName: "End", width: 140 },
     {
@@ -174,20 +169,6 @@ function PriceRuleAdmin() {
             required
             sx={{ width: 120 }}
           />
-
-          <TextField
-            select
-            name="tripType"
-            label="Trip Type"
-            value={form.tripType}
-            onChange={handleChange}
-            size="small"
-            required
-            sx={{ width: 160 }}
-          >
-            <MenuItem value="DOMESTIC">DOMESTIC</MenuItem>
-            <MenuItem value="INTERNATIONAL">INTERNATIONAL</MenuItem>
-          </TextField>
 
           <LocalizationProvider dateAdapter={AdapterDayjs}>
             <DatePicker

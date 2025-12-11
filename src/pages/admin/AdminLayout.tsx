@@ -39,6 +39,7 @@ function AdminLayout() {
           { key: 'users', text: "Users", icon: <PeopleIcon /> },
           { key: 'settings', text: "Settings", icon: <SettingsIcon /> },
           { key: 'price-rules', text: "Price Rules", icon: <SettingsIcon /> },
+          { key: 'reservation-dashboard', text: "Reservation Dashboard", icon: <SettingsIcon /> },
         ].map((item) => (
           <ListItem
             key={item.text} 
