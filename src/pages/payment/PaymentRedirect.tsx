@@ -7,7 +7,8 @@ function PaymentRedirect() {
     useEffect(() => {
         const form = document.createElement("form");
         form.method = "POST";
-        form.action = "https://test.payu.in/_payment";
+        // form.action = "https://test.payu.in/_payment";
+        form.action = import.meta.env.VITE_PAYU_URL;
 
         Object.entries(paymentData).forEach(([key, value]) => {
             const input = document.createElement("input");

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Box, Button, Typography, Paper, CircularProgress, TextField, MenuItem, Select, Chip, OutlinedInput, useTheme, useMediaQuery, Autocomplete, Checkbox } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import LocationCityIcon from '@mui/icons-material/LocationCity';
@@ -57,6 +57,7 @@ function HotelSearchBar() {
         useAppSelector((state) => state.preferences);
 
     const [buttonLoading, setButtonLoading] = useState(false);
+    const [searchCompleted, setSearchCompleted] = useState(false);
     const inputFontSize = "0.75rem";
 
     const debouncedCitySearch = createDebouncedFetcher((keyword: string) => {
@@ -88,7 +89,8 @@ function HotelSearchBar() {
         dispatch(setResidenceCountry("US"));
     };
 
-    const handleSearch = async () => {
+    const handleSearch = async (e) => {
+        e.preventDefault();
         if (!params.cityCode) return;
 
         setButtonLoading(true);
@@ -98,16 +100,23 @@ function HotelSearchBar() {
         dispatch(searchHotels(params)).unwrap()
             .then(() => {
                 console.log('hotel search completed');
+                setButtonLoading(false);
             })
             .catch((err: any) => {
                 console.error("something went wrong with hotel search: ", err);
             })
             .finally(() => {
-                setButtonLoading(false);
                 dispatch(setLoading(false));
                 navigate("/hotels/results");
+                // setSearchCompleted(true);
             });
     };
+
+    // useEffect(() => {
+    //     if (searchCompleted) {
+    //         navigate("/hotels/results");
+    //     }
+    // }, [searchCompleted]);
 
     return (
         <Paper

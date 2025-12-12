@@ -72,6 +72,7 @@ export const searchHotels = createAsyncThunk(
             const response = await hotels.search(params);
             return response.data;
         } catch (err: any) {
+            console.error("error in hotel search thunk: ", err);
             return rejectWithValue(err.response?.data || "Failed to search hotels");
         }
     }
