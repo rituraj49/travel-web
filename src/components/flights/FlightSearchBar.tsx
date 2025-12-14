@@ -127,10 +127,11 @@ function FlightSearchBar() {
 
   // Handle input changes - called on every keystroke
   const handleFromInputChange = (_: React.SyntheticEvent, newVal: string, reason: string) => {
+    console.log("from input change reason: ", newVal, reason);
     if (reason === 'input') {
       dispatch(setFromInput(newVal));
       // Call API on every keystroke with fast debouncing
-      if (newVal && newVal.length >= 2) {
+      if (newVal && newVal.length > 2) {
         debouncedFromSearch(newVal);
       } else {
         dispatch(setFromSuggestions([]));
@@ -146,7 +147,7 @@ function FlightSearchBar() {
     if (reason === 'input') {
       dispatch(setToInput(newVal));
       // Call API on every keystroke with fast debouncing
-      if (newVal && newVal.length >= 2) {
+      if (newVal && newVal.length > 2) {
         debouncedToSearch(newVal);
       } else {
         dispatch(setToSuggestions([]));
