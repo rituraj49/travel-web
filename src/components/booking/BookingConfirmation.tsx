@@ -1,4 +1,8 @@
 import { useState } from "react";
+import PersonIcon from "@mui/icons-material/Person";
+import WcIcon from "@mui/icons-material/Wc";
+import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
+import DateRangeIcon from '@mui/icons-material/DateRange';
 import {
   Box,
   Typography,
@@ -601,97 +605,245 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
       </Paper> */}
 
       {/* Passenger Details */}
-      <Paper
-        sx={{
-          p: 3,
-          mb: 3,
-          borderRadius: 1,
-          border: 1,
-          borderColor: "divider"
-        }}
-      >
-        <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
-          Passenger Details
-        </Typography>
-        <Divider sx={{ mb: 3 }} />
+      {/* Combined Passenger + Contact Information Section */}
+<Paper
+  sx={{
+    p: 4,
+    mb: 5,
+    borderRadius: 4,
+    border: "1px solid",
+    borderColor: "divider",
+    background: "linear-gradient(180deg, #ffffff, #f8f9ff)",
+    boxShadow: "0 6px 22px rgba(0,0,0,0.08)",
+  }}
+>
 
-        <Grid container spacing={2}>
-          {passengers.slice(0, passengersCount).map((passenger, index) => (
-            // <Grid item xs={12} sm={6} md={4} key={index}>
-            <Grid size={{ xs: 12, sm: 6, md: 4 }} key={index}>
-              <Card variant="outlined">
-                <CardContent>
-                  <Typography variant="subtitle2" fontWeight={500} sx={{ mb: 1 }}>
-                    Passenger {index + 1} {index === 0 && "(Primary Contact)"}
+  {/* Passenger Header */}
+  <Typography variant="h6" sx={{ fontWeight: 800, mb: 2, letterSpacing: "0.5px" }}>
+    Passenger Details
+  </Typography>
+
+  <Divider sx={{ mb: 3 }} />
+
+  {/* Passenger Cards */}
+  <Grid container spacing={3} sx={{ mb: 5 }}>
+    {passengers.slice(0, passengersCount).map((passenger, index) => (
+      <Grid size={{ xs: 12, sm: 6, md: 4 }} key={index}>
+        <Card
+          sx={{
+            p: 2.5,
+            borderRadius: 4,
+            background: index === 0
+              ? "linear-gradient(180deg, #f0f4ff, #ffffff)"
+              : "#ffffff",
+            border: "1px solid",
+            borderColor: index === 0 ? "primary.main" : "divider",
+            boxShadow: "0 4px 16px rgba(0,0,0,0.07)",
+            transition: "0.26s",
+            height: "100%",
+            "&:hover": {
+              transform: "translateY(-6px)",
+              boxShadow: "0 10px 30px rgba(0,0,0,0.15)",
+            },
+          }}
+        >
+          <CardContent sx={{ p: 0 }}>
+            <Typography
+              variant="subtitle1"
+              fontWeight={700}
+              sx={{
+                mb: 1.5,
+                color: index === 0 ? "primary.main" : "text.primary",
+              }}
+            >
+              Passenger {index + 1}{" "}
+              {index === 0 && (
+                <Typography
+                  component="span"
+                  sx={{ color: "secondary.main", fontSize: "0.8rem" }}
+                >
+                  • Primary Contact
+                </Typography>
+              )}
+            </Typography>
+
+            <Stack spacing={1.8}>
+
+              <Stack direction="row" spacing={1.2} alignItems="center">
+                <Box
+                  sx={{
+                    p: 0.8,
+                    borderRadius: "50%",
+                    backgroundColor: "primary.light",
+                    boxShadow: "0 2px 6px rgba(0,0,0,0.12)",
+                  }}
+                >
+                  <PersonIcon sx={{ fontSize: 18, color: "primary.main" }} />
+                </Box>
+                <Typography variant="body2" fontWeight={600}>
+                  {passenger.title} {passenger.firstName} {passenger.lastName}
+                </Typography>
+              </Stack>
+
+              <Stack direction="row" spacing={1.2} alignItems="center">
+                <Box
+                  sx={{
+                    p: 0.7,
+                    borderRadius: "50%",
+                    backgroundColor: "rgba(0,0,0,0.05)",
+                  }}
+                >
+                  <WcIcon sx={{ fontSize: 17, color: "text.secondary" }} />
+                </Box>
+                <Typography variant="caption" color="text.secondary">
+                  {passenger.gender}
+                </Typography>
+              </Stack>
+
+              <Stack direction="row" spacing={1.2} alignItems="center">
+                <Box
+                  sx={{
+                    p: 0.7,
+                    borderRadius: "50%",
+                    backgroundColor: "rgba(0,0,0,0.05)",
+                  }}
+                >
+                  <CalendarMonthIcon sx={{ fontSize: 17, color: "text.secondary" }} />
+                </Box>
+                <Typography variant="caption" color="text.secondary">
+                  DOB: {formatDate(passenger.dob)}
+                </Typography>
+              </Stack>
+
+              {passenger.passport && (
+                <Stack direction="row" spacing={1.2} alignItems="center">
+                  <Box
+                    sx={{
+                      p: 0.7,
+                      borderRadius: "50%",
+                      backgroundColor: "rgba(0,0,0,0.05)",
+                    }}
+                  >
+                    <FlightTakeoffIcon
+                      sx={{ fontSize: 17, color: "text.secondary" }}
+                    />
+                  </Box>
+                  <Typography variant="caption" color="text.secondary">
+                    Passport: {passenger.passport}
                   </Typography>
+                </Stack>
+              )}
 
-                  <Stack spacing={1}>
-                    <Typography variant="body2">
-                      {passenger.title} {passenger.firstName} {passenger.lastName}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      {passenger.gender} • DOB: {formatDate(passenger.dob)}
-                    </Typography>
-                    {passenger.passport && (
-                      <Typography variant="caption" color="text.secondary">
-                        Passport: {passenger.passport}
-                      </Typography>
-                    )}
-                  </Stack>
-                </CardContent>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
-      </Paper>
+              {passenger.issuanceDate && (
+                <Stack direction="row" spacing={1.2} alignItems="center">
+                  <Box
+                    sx={{
+                      p: 0.7,
+                      borderRadius: "50%",
+                      backgroundColor: "rgba(0,0,0,0.05)",
+                    }}
+                  >
+                    <DateRangeIcon
+                      sx={{ fontSize: 17, color: "text.secondary" }}
+                    />
+                  </Box>
+                  <Typography variant="caption" color="text.secondary">
+                    Passport Issue Date: {passenger.issuanceDate}
+                  </Typography>
+                </Stack>
+              )}
 
-      {/* Contact Information */}
-      <Paper
+              {passenger.expiryDate && (
+                <Stack direction="row" spacing={1.2} alignItems="center">
+                  <Box
+                    sx={{
+                      p: 0.7,
+                      borderRadius: "50%",
+                      backgroundColor: "rgba(0,0,0,0.05)",
+                    }}
+                  >
+                    <DateRangeIcon
+                      sx={{ fontSize: 17, color: "text.secondary" }}
+                    />
+                  </Box>
+                  <Typography variant="caption" color="text.secondary">
+                    Passport Expiry Date: {passenger.expiryDate}
+                  </Typography>
+                </Stack>
+              )}
+
+            </Stack>
+          </CardContent>
+        </Card>
+      </Grid>
+    ))}
+  </Grid>
+
+  {/* Contact Information */}
+  <Typography variant="h6" sx={{ fontWeight: 800, mb: 2, letterSpacing: "0.5px" }}>
+    Contact Information
+  </Typography>
+
+  <Divider sx={{ mb: 3 }} />
+
+  <Grid container spacing={3}>
+    {/* Email Box */}
+    <Grid size={{ xs: 12, sm: 6 }}>
+      <Stack
+        direction="row"
+        spacing={3}
+        alignItems="center"
         sx={{
           p: 3,
-          mb: 3,
-          borderRadius: 1,
-          border: 1,
-          borderColor: "divider"
+          borderRadius: 4,
+          border: "1px solid",
+          borderColor: "divider",
+          background: "linear-gradient(180deg, #f0f6ff, #ffffff)",
+          boxShadow: "0 4px 16px rgba(0,0,0,0.07)",
         }}
       >
-        <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
-          Contact Information
-        </Typography>
-        <Divider sx={{ mb: 3 }} />
+        <EmailIcon sx={{ fontSize: 32, color: "primary.main" }} />
 
-        <Grid container spacing={3}>
-          {/* <Grid item xs={12} sm={6}> */}
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <Stack direction="row" spacing={2} alignItems="center">
-              <EmailIcon color="action" />
-              <Box>
-                <Typography variant="body2" color="text.secondary">
-                  Email
-                </Typography>
-                <Typography variant="body2" fontWeight={500}>
-                  {contact.email}
-                </Typography>
-              </Box>
-            </Stack>
-          </Grid>
+        <Box>
+          <Typography variant="body2" color="text.secondary">
+            Email
+          </Typography>
+          <Typography variant="body1" fontWeight={700}>
+            {contact.email}
+          </Typography>
+        </Box>
+      </Stack>
+    </Grid>
 
-          {/* <Grid item xs={12} sm={6}> */}
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <Stack direction="row" spacing={2} alignItems="center">
-              <PhoneIcon color="action" />
-              <Box>
-                <Typography variant="body2" color="text.secondary">
-                  Phone
-                </Typography>
-                <Typography variant="body2" fontWeight={500}>
-                  {contact.countryCode} {contact.phone}
-                </Typography>
-              </Box>
-            </Stack>
-          </Grid>
-        </Grid>
-      </Paper>
+    {/* Phone Box */}
+    <Grid size={{ xs: 12, sm: 6 }}>
+      <Stack
+        direction="row"
+        spacing={3}
+        alignItems="center"
+        sx={{
+          p: 3,
+          borderRadius: 4,
+          border: "1px solid",
+          borderColor: "divider",
+          background: "linear-gradient(180deg, #f0f6ff, #ffffff)",
+          boxShadow: "0 4px 16px rgba(0,0,0,0.07)",
+        }}
+      >
+        <PhoneIcon sx={{ fontSize: 32, color: "primary.main" }} />
+
+        <Box>
+          <Typography variant="body2" color="text.secondary">
+            Phone
+          </Typography>
+          <Typography variant="body1" fontWeight={700}>
+            {contact.countryCode} {contact.phone}
+          </Typography>
+        </Box>
+      </Stack>
+    </Grid>
+  </Grid>
+</Paper>
 
       {/* Important Information */}
       <Alert severity="info" sx={{ mb: 3, borderRadius: 1 }}>

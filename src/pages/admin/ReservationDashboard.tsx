@@ -30,28 +30,14 @@ const ReservationDashboard = () => {
     setLoading(true);
 
     const params = {
-      from: format(fromDate, "YYYY-MM-DD'T'00:00:00"),
-      to: format(toDate, "YYYY-MM-DD'T'23:59:59"),
+      from: format(fromDate, "yyyy-MM-dd'T'00:00:00"),
+      to: format(toDate, "yyyy-MM-dd'T'23:59:59"),
       status,
       page,
       size: pageSize,
     }
 
     const res = await tboBookings.getFilteredReservations(params);
-    // const res = await axios.get(
-    //   "http://localhost:8080/tbo/admin/filter",
-    //   {
-    //     params: {
-    //       from: format(fromDate, "YYYY-MM-DD'T'00:00:00"),
-    //       to: format(toDate, "YYYY-MM-DD'T'23:59:59"),
-    //       status,
-    //       page,
-    //       size: pageSize,
-    //     },
-
-    //   }
-    // );
-
     setRows(res.data.content);
     setTotalRecords(res.data.totalElements);
 

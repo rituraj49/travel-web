@@ -7,8 +7,8 @@ import PeopleIcon from "@mui/icons-material/People";
 import SettingsIcon from "@mui/icons-material/Settings";
 import { useState } from 'react';
 import { useKeycloak } from '@react-keycloak/web';
-//import PriceRuleAdmin from './price-rules/PriceRuleAdmin';
-
+import PriceChangeIcon from '@mui/icons-material/PriceChange';
+import DashboardCustomizeIcon from '@mui/icons-material/DashboardCustomize';
 const drawerWidth = 240;
 
 function AdminLayout() {
@@ -37,8 +37,8 @@ function AdminLayout() {
           { key: 'flights', text: "Flights", icon: <FlightTakeoffIcon /> },
           { key: 'users', text: "Users", icon: <PeopleIcon /> },
           { key: 'settings', text: "Settings", icon: <SettingsIcon /> },
-          { key: 'price-rules', text: "Price Rules", icon: <SettingsIcon /> },
-          { key: 'reservation-dashboard', text: "Reservation Dashboard", icon: <SettingsIcon /> },
+          { key: 'price-rules', text: "Price Rules", icon: <PriceChangeIcon /> },
+          { key: 'reservation-dashboard', text: "Reservation Dashboard", icon: <DashboardCustomizeIcon /> },
         ].map((item) => (
           <ListItem
             key={item.text}
