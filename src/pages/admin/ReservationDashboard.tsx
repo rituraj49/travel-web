@@ -11,7 +11,7 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DataGrid } from "@mui/x-data-grid";
 
 const ReservationDashboard = () => {
-   const startOfMonth = dayjs().startOf("month");
+  const startOfMonth = dayjs().startOf("month");
   const endOfMonth = dayjs().endOf("month");
 
   const [fromDate, setFromDate] = useState(startOfMonth);

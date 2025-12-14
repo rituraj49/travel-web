@@ -397,10 +397,20 @@ function FlightSearchBar() {
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
-        mb: 2,
-        px: 1
+        // mb: 2,
+        px: 1,
+        py: 2
       }}>
-        <TripTypeSelector tripType={tripType} onTripTypeChange={setTripType} />
+        <Box sx={{
+          // mb: { xs: 1.5, sm: 3, md: 3.5 },
+          // py: 1,
+          alignItems: "center",
+          display: "flex",
+          justifyContent: "flex-start",
+        }}>
+
+          <TripTypeSelector tripType={tripType} onTripTypeChange={setTripType} />
+        </Box>
 
         <Box sx={{
           display: 'flex',
@@ -408,7 +418,7 @@ function FlightSearchBar() {
           bgcolor: 'white',
           borderRadius: 2,
           px: 1,
-          py: 0.5,
+          // py: 0.5,
           boxShadow: '0 2px 8px rgba(0,0,0,0.05)'
         }}>
           <TravelerAndClassSelector fontSize="0.875rem" />
@@ -680,7 +690,7 @@ function FlightSearchBar() {
           </>
         )}
       </Paper>
-    </Box>
+    </Box >
   );
 }
 

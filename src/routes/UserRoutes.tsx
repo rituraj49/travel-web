@@ -11,18 +11,27 @@ import Layout from "../pages/Layout"
 import PaymentRedirect from "../pages/payment/PaymentRedirect"
 import PaymentReturn from "../pages/payment/PaymentReturn"
 import PaymentFailure from "../pages/payment/PaymentFailure"
+import HotelSearchResults from "../pages/hotel/HotelSearchResults"
+import HotelBookingPage from "../pages/hotel/HotelBookingPage"
+import HotelBooking from "../pages/hotel/HotelBooking"
 
 function UserRoutes() {
   return (
     <>
       <Routes>
         <Route element={<Layout />}>
-          <Route path="/" index element={<Home />} />
+          <Route path="/" index element={<Home searchType="flights" />} />
+          <Route path="hotels" element={<Home searchType="hotels" />} />
           <Route path="results" element={<Results />} />
           <Route path="booking" element={<Booking />} />
           <Route path="confirmation" element={<Confirmation />} />
           <Route path="activities" element={<Activities />} />
           <Route path="check-booking" element={<CheckBooking />} />
+          <Route path="hotels">
+            <Route path="results" element={<HotelSearchResults />} />
+            <Route path="confirmation" element={<HotelBookingPage />} />
+            <Route path="booking" element={<HotelBooking />} />
+          </Route>
           <Route path="payment">
             <Route path="redirect" element={<PaymentRedirect />} />
             <Route path="return" element={<PaymentReturn />} />

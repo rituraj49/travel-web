@@ -8,6 +8,7 @@
         "fetchBooking": "Bookings"
     },
     "headerHome": "Find Your Perfect Flight",
+    "headerHomeHotel": "Find Your Perfect Hotel",
     "fsForm": {
         "roundTrip": "Round Trip",
         "oneWay": "One Way",

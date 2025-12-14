@@ -6,10 +6,9 @@ import FlightTakeoffIcon from "@mui/icons-material/FlightTakeoff";
 import PeopleIcon from "@mui/icons-material/People";
 import SettingsIcon from "@mui/icons-material/Settings";
 import { useState } from 'react';
-import { theme } from '../../theme';
 import { useKeycloak } from '@react-keycloak/web';
-//import PriceRuleAdmin from './price-rules/PriceRuleAdmin';
-
+import PriceChangeIcon from '@mui/icons-material/PriceChange';
+import DashboardCustomizeIcon from '@mui/icons-material/DashboardCustomize';
 const drawerWidth = 240;
 
 function AdminLayout() {
@@ -38,12 +37,12 @@ function AdminLayout() {
           { key: 'flights', text: "Flights", icon: <FlightTakeoffIcon /> },
           { key: 'users', text: "Users", icon: <PeopleIcon /> },
           { key: 'settings', text: "Settings", icon: <SettingsIcon /> },
-          { key: 'price-rules', text: "Price Rules", icon: <SettingsIcon /> },
-          { key: 'reservation-dashboard', text: "Reservation Dashboard", icon: <SettingsIcon /> },
+          { key: 'price-rules', text: "Price Rules", icon: <PriceChangeIcon /> },
+          { key: 'reservation-dashboard', text: "Reservation Dashboard", icon: <DashboardCustomizeIcon /> },
         ].map((item) => (
           <ListItem
-            key={item.text} 
-            disablePadding 
+            key={item.text}
+            disablePadding
             sx={{ backgroundColor: `${location.includes(item.key) ? 'primary.main' : 'inherit'}`, color: `${location.includes(item.key) ? 'white' : 'inherit'}` }}
             onClick={() => navigate(`/admin/${item.key}`)}
           >
@@ -74,7 +73,7 @@ function AdminLayout() {
               aria-label="open drawer"
               edge="start"
               onClick={handleDrawerToggle}
-              sx={{ mr: 2, display: {  } }}
+              sx={{ mr: 2, display: {} }}
             >
               <MenuIcon />
             </IconButton>
@@ -82,7 +81,7 @@ function AdminLayout() {
               Admin Dashboard
             </Typography>
           </Box>
-          <Box sx={{ flexGrow: 1}}>
+          <Box sx={{ flexGrow: 1 }}>
             {
               keycloak.authenticated ? (
                 <>
@@ -101,7 +100,7 @@ function AdminLayout() {
         sx={{ width: { sm: drawerWidth }, flexShrink: { sm: 0 } }}
         aria-label="admin sidebar"
       >
-      {/* Mobile View */}
+        {/* Mobile View */}
         <Drawer
           variant="temporary"
           open={mobileOpen}
@@ -118,7 +117,7 @@ function AdminLayout() {
           {drawer}
         </Drawer>
 
-      {/* Desktop View */}
+        {/* Desktop View */}
         {/* <Drawer
           variant="permanent"
           sx={{
@@ -133,17 +132,17 @@ function AdminLayout() {
           {drawer}
         </Drawer> */}
       </Box>
-        <Box
-          component="main"
-          sx={{
-            flexGrow: 1,
-            p: 3,
-            // width: { sm: `calc(100% - ${drawerWidth}px)` },
-            mt: 8,
-          }}
-        >
-            <Outlet />
-        </Box>
+      <Box
+        component="main"
+        sx={{
+          flexGrow: 1,
+          p: 3,
+          // width: { sm: `calc(100% - ${drawerWidth}px)` },
+          mt: 8,
+        }}
+      >
+        <Outlet />
+      </Box>
     </>
   )
 }

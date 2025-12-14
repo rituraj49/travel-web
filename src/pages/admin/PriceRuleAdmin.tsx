@@ -14,7 +14,7 @@ import {
 } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 
-const API_URL = "http://localhost:8080/api/admin/pricing";
+const API_URL = "http://localhost:8080/admin/pricing";
 
 function PriceRuleAdmin() {
   const [rules, setRules] = useState([]);

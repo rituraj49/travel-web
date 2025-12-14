@@ -13,6 +13,7 @@
         "guest": "ضيف"
     },
     "headerHome": "ابحث عن رحلتك المثالية",
+    "headerHomeHotel": "ابحث عن فندقك المثالي",
     "fsForm": {
         "roundTrip": "ذهاب وعودة",
         "oneWay": "ذهاب فقط",
@@ -286,6 +287,17 @@
         "loading": "تحميل الأنشطة...",
         "noActivities": "لم يتم العثور على أنشطة",
         "error": "خطأ في تحميل الأنشطة"
+    },
+    "hotelSearch": {
+        "city": "المدينة",
+        "cityPlaceholder": "ابحث عن مدينة (مثل PAR)",
+        "radius": "نصف القطر",
+        "unit": "وحدة",
+        "amenities": "المرافق",
+        "searchHotels": "ابحث عن فنادق",
+        "searching": "البحث...",
+        "km": "كم",
+        "mile": "ميل"
     },
     "common": {
         "loading": "جاري التحميل...",

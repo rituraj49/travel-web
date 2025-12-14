@@ -2,12 +2,16 @@ import { configureStore } from "@reduxjs/toolkit";
 import flightSearchReducer from "../slices/flightSearchSlice";
 import bookingReducer from "../slices/bookingSlice";
 import preferencesReducer from "../slices/preferencesSlice";
+import hotelSearchReducer from "../slices/hotelSearchSlice";
+import hotelBokingReducer from "../slices/hotelBookingSlice";
 
-export const store = configureStore ({
+export const store = configureStore({
     reducer: {
         flightSearch: flightSearchReducer,
         booking: bookingReducer,
         preferences: preferencesReducer,
+        hotelSearch: hotelSearchReducer,
+        hotelBooking: hotelBokingReducer
     },
     middleware: (getDefaultMiddleware) =>
         getDefaultMiddleware({
