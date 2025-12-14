@@ -2,6 +2,7 @@ import { useState } from "react";
 import PersonIcon from "@mui/icons-material/Person";
 import WcIcon from "@mui/icons-material/Wc";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
+import DateRangeIcon from '@mui/icons-material/DateRange';
 import {
   Box,
   Typography,
@@ -729,6 +730,44 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
                   </Box>
                   <Typography variant="caption" color="text.secondary">
                     Passport: {passenger.passport}
+                  </Typography>
+                </Stack>
+              )}
+
+              {passenger.issuanceDate && (
+                <Stack direction="row" spacing={1.2} alignItems="center">
+                  <Box
+                    sx={{
+                      p: 0.7,
+                      borderRadius: "50%",
+                      backgroundColor: "rgba(0,0,0,0.05)",
+                    }}
+                  >
+                    <DateRangeIcon
+                      sx={{ fontSize: 17, color: "text.secondary" }}
+                    />
+                  </Box>
+                  <Typography variant="caption" color="text.secondary">
+                    Passport Issue Date: {passenger.issuanceDate}
+                  </Typography>
+                </Stack>
+              )}
+
+              {passenger.expiryDate && (
+                <Stack direction="row" spacing={1.2} alignItems="center">
+                  <Box
+                    sx={{
+                      p: 0.7,
+                      borderRadius: "50%",
+                      backgroundColor: "rgba(0,0,0,0.05)",
+                    }}
+                  >
+                    <DateRangeIcon
+                      sx={{ fontSize: 17, color: "text.secondary" }}
+                    />
+                  </Box>
+                  <Typography variant="caption" color="text.secondary">
+                    Passport Expiry Date: {passenger.expiryDate}
                   </Typography>
                 </Stack>
               )}
