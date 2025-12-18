@@ -79,7 +79,8 @@ function PaymentReturn() {
                             clearInterval(bookingInterval);
                             console.error("booking poll error:", e);
                             setBookingLoading(false);
-                            setBookingErrorMessage(`Booking has failed from vendor side. Please contact support with txnid ${txnid}.`);
+                            navigate("/confirmation")
+                            // setBookingErrorMessage(`Booking has failed from vendor side. Please contact support with txnid ${txnid}.`);
                         }
                     }, 3000);
                 }
