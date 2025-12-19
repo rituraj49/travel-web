@@ -109,7 +109,7 @@ function ActivitySearch({ onLocationSelect }: ActivitySearchProps) {
             {searchResults.map((result) => (
               <ListItem key={result.place_id} disablePadding>
                 <ListItemButton onClick={() => handleLocationSelect(result)}>
-                  <LocationOnIcon sx={{ mr: 1, color: 'secondary.main' }} />
+                  <LocationOnIcon sx={{ mr: 1, color: 'primary.main' }} />
                   <ListItemText
                     primary={result.display_name}
                     primaryTypographyProps={{

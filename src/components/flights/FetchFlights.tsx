@@ -1,8 +1,6 @@
 import { Box, Typography, Container, CircularProgress, Alert, useMediaQuery, useTheme } from "@mui/material";
 import { useAppSelector } from "../../redux/store/hooks";
 import FlightCardNew from "./FlightCardNew";
-import Lottie from "lottie-react";
-import animationData from "../../assets/animation.json";
 
 interface FetchFlightsProps {
   filteredData?: any[];
@@ -29,14 +27,12 @@ function FetchFlights({ filteredData }: FetchFlightsProps) {
   if (loading) {
     return (
       <Container maxWidth="md" sx={{ py: { xs: 2, sm: 4 }, px: { xs: 1, sm: 2 }, textAlign: 'center' }}>
-        <Box sx={{ width: { xs: 300, sm: 400 }, height: { xs: 300, sm: 400 }, mx: 'auto', mb: 2 }}>
-          <Lottie animationData={animationData} loop={true} />
-        </Box>
-        <Typography variant="h6" sx={{ mt: 2, color: 'text.secondary', fontSize: { xs: '1rem', sm: '1.25rem' }, fontWeight: 500 }}>
+        <CircularProgress 
+          size={isSmallScreen ? 40 : 60}
+          sx={{ color: 'primary.main' }} 
+        />
+        <Typography variant="h6" sx={{ mt: 2, color: 'text.secondary', fontSize: { xs: '1rem', sm: '1.25rem' } }}>
           Searching for flights...
-        </Typography>
-        <Typography variant="body2" sx={{ mt: 1, color: 'text.secondary', fontSize: { xs: '0.875rem', sm: '1rem' } }}>
-          Please wait while we find the best flights for you
         </Typography>
       </Container>
     );

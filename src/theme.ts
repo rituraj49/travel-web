@@ -3,57 +3,28 @@ import { createTheme } from "@mui/material";
 export const theme = createTheme({
 
   palette: {
-    primary: { 
-      main: '#EF7722', 
-      light: '#FAA533', 
-      dark: '#D65A0A',
-      contrastText: '#FFFFFF',
-    },
-    secondary: { 
-      main: '#0066CC', // Deep blue - complementary to orange
-      light: '#3399FF', 
-      dark: '#004499',
-      contrastText: '#FFFFFF',
-    },
-    background: { 
-      default: '#FFFFFF', 
-      paper: '#F8F9FA', // Slightly warmer than pure white
-    },
+    primary: { main: '#EF7722', light: '#FAA533', dark: '#D65A0A' },
+    secondary: { main: '#c74c1bff' },
+    background: { default: '#FFFFFF', paper: '#EBEBEB' },
     error: { main: '#F44336' },
     warning: { main: '#FF9800' },
-    info: { 
-      main: '#0066CC', // Matching secondary for consistency
-      light: '#E3F2FD',
-      dark: '#004499',
-    },
+    info: { main: '#1976d2' }, // Updated to match #1976d2 used in components
     success: { main: '#4CAF50' },
-    divider: '#E0E0E0',
-    text: {
-      primary: '#1A1A1A', // Deep charcoal for better contrast
-      secondary: '#4A4A4A', // Medium grey
-      disabled: '#9E9E9E',
-    },
+    divider: '#EBEBEB',
     // Custom colors for commonly used shades
     grey: {
-      50: '#FAFAFA',
-      100: '#F5F5F5',
-      200: '#EEEEEE',
-      300: '#E0E0E0',
-      400: '#BDBDBD',
-      500: '#9E9E9E',
+      50: '#fafafa',
+      100: '#f5f5f5',
+      200: '#eeeeee',
+      300: '#e0e0e0',
+      400: '#bdbdbd',
+      500: '#9e9e9e',
       600: '#757575',
       700: '#616161',
       800: '#424242',
       900: '#212121',
     },
-    // Custom accent colors that work with orange
-    common: {
-      white: '#FFFFFF',
-      black: '#000000',
-    },
   },
-
-  
 
 
   typography: {
@@ -107,62 +78,12 @@ export const theme = createTheme({
           boxShadow: 'none',
           border: 'none !important',
           outline: 'none !important',
-          transition: 'all 0.3s ease',
           '&:hover': {
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-            transform: 'translateY(-1px)',
+            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
           },
         },
-        contained: {
-          '&.MuiButton-containedPrimary': {
-            background: 'linear-gradient(135deg, #EF7722 0%, #D65A0A 100%)',
-            '&:hover': {
-              background: 'linear-gradient(135deg, #D65A0A 0%, #C04A08 100%)',
-              boxShadow: '0 6px 16px rgba(239, 119, 34, 0.4)',
-            },
-          },
-          '&.MuiButton-containedSecondary': {
-            background: 'linear-gradient(135deg, #0066CC 0%, #004499 100%)',
-            '&:hover': {
-              background: 'linear-gradient(135deg, #004499 0%, #003366 100%)',
-              boxShadow: '0 6px 16px rgba(0, 102, 204, 0.4)',
-            },
-          },
-        },
-        outlined: {
-          '&.MuiButton-outlinedPrimary': {
-            borderColor: '#EF7722',
-            color: '#EF7722',
-            '&:hover': {
-              borderColor: '#D65A0A',
-              backgroundColor: 'rgba(239, 119, 34, 0.08)',
-              borderWidth: '2px',
-            },
-          },
-          '&.MuiButton-outlinedSecondary': {
-            borderColor: '#0066CC',
-            color: '#0066CC',
-            '&:hover': {
-              borderColor: '#004499',
-              backgroundColor: 'rgba(0, 102, 204, 0.08)',
-              borderWidth: '2px',
-            },
-          },
-        },
-        text: {
-          '&.MuiButton-textPrimary': {
-            color: '#EF7722',
-            '&:hover': {
-              backgroundColor: 'rgba(239, 119, 34, 0.08)',
-            },
-          },
-          '&.MuiButton-textSecondary': {
-            color: '#0066CC',
-            '&:hover': {
-              backgroundColor: 'rgba(0, 102, 204, 0.08)',
-            },
-          },
-        },
+        // Note: Material-UI will automatically use primary colors from palette
+        // These styles will work with the theme colors defined above
         sizeSmall: {
           padding: '6px 16px',
           fontSize: '0.75rem',
@@ -170,79 +91,6 @@ export const theme = createTheme({
         sizeLarge: {
           padding: '14px 28px',
           fontSize: '1rem',
-        },
-      },
-    },
-    MuiPaper: {
-      styleOverrides: {
-        root: {
-          backgroundImage: 'none',
-        },
-        elevation1: {
-          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
-        },
-        elevation2: {
-          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
-        },
-        elevation3: {
-          boxShadow: '0 6px 16px rgba(0, 0, 0, 0.12)',
-        },
-      },
-    },
-    MuiCard: {
-      styleOverrides: {
-        root: {
-          borderRadius: '12px',
-          border: '1px solid #E0E0E0',
-          transition: 'all 0.3s ease',
-          '&:hover': {
-            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)',
-            transform: 'translateY(-2px)',
-          },
-        },
-      },
-    },
-    MuiChip: {
-      styleOverrides: {
-        root: {
-          borderRadius: '6px',
-        },
-        colorPrimary: {
-          backgroundColor: 'rgba(239, 119, 34, 0.1)',
-          color: '#EF7722',
-          border: '1px solid rgba(239, 119, 34, 0.3)',
-        },
-        colorSecondary: {
-          backgroundColor: 'rgba(0, 102, 204, 0.1)',
-          color: '#0066CC',
-          border: '1px solid rgba(0, 102, 204, 0.3)',
-        },
-      },
-    },
-    MuiAlert: {
-      styleOverrides: {
-        root: {
-          borderRadius: '8px',
-        },
-        standardInfo: {
-          backgroundColor: 'rgba(0, 102, 204, 0.08)',
-          color: '#004499',
-          border: '1px solid rgba(0, 102, 204, 0.2)',
-          '& .MuiAlert-icon': {
-            color: '#0066CC',
-          },
-        },
-        standardSuccess: {
-          backgroundColor: 'rgba(76, 175, 80, 0.08)',
-          border: '1px solid rgba(76, 175, 80, 0.2)',
-        },
-        standardWarning: {
-          backgroundColor: 'rgba(255, 152, 0, 0.08)',
-          border: '1px solid rgba(255, 152, 0, 0.2)',
-        },
-        standardError: {
-          backgroundColor: 'rgba(244, 67, 54, 0.08)',
-          border: '1px solid rgba(244, 67, 54, 0.2)',
         },
       },
     },

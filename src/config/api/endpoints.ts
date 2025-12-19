@@ -1,5 +1,5 @@
 import type { ActivitySearchParams } from "../../types/activityTypes"
-import type { FlightOrderRequest, FlightPricingParams, FlightSearchApiParams, MulticitySearchApiParams, TBOFareQuoteRequest, TboFetchFlightBookingRequest, TBOFlightBookRequest, TBOFareRulesRequest } from "../../types/flightTypes"
+import type { FlightOrderRequest, FlightPricingParams, FlightSearchApiParams, MulticitySearchApiParams, PaymentInitiateRequest, TBOFareQuoteRequest, TboFetchFlightBookingRequest, TBOFlightBookRequest } from "../../types/flightTypes"
 import axiosInstance from "./axios.config"
 
 export const locations = {
@@ -17,9 +17,6 @@ export const flights = {
     },
     fareQuote: (params: TBOFareQuoteRequest) => {
         return axiosInstance.post("tbo/flights/fare-quote", params);
-    },
-    fareRules: (params: TBOFareRulesRequest) => {
-        return axiosInstance.post("tbo/flights/fare-rules", params);
     },
     confirmPrice: (params: FlightPricingParams) => {
         return axiosInstance.get("flights/price", { params });

@@ -79,7 +79,7 @@ const TimeSlider: React.FC<TimeSliderProps> = ({
           max={max}
           step={step}
           sx={{ 
-            color: 'secondary.main',
+            color: 'primary.main',
             width: '100%',
             maxWidth: '100%',
             height: 6,
@@ -90,7 +90,7 @@ const TimeSlider: React.FC<TimeSliderProps> = ({
               height: { xs: 18, sm: 20 },
               backgroundColor: 'white',
               border: '2px solid',
-              borderColor: 'secondary.main',
+              borderColor: 'primary.main',
               boxShadow: '0 2px 4px rgba(0,0,0,0.15)',
               transition: 'all 0.2s ease-in-out',
               '&:hover': {
@@ -109,7 +109,7 @@ const TimeSlider: React.FC<TimeSliderProps> = ({
               height: 6,
               borderRadius: '3px',
               border: 'none',
-              backgroundColor: 'secondary.main',
+              backgroundColor: 'primary.main',
               opacity: 1
             },
             '& .MuiSlider-rail': {

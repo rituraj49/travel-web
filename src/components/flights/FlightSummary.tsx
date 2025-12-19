@@ -74,7 +74,7 @@ function FlightSummary() {
     return (
         <Card variant="outlined" sx={{ borderRadius: 3, boxShadow: 2, bgcolor: "#FFF" }}>
             <CardContent>
-                <Typography variant="h6" gutterBottom color='secondary.main'>
+                <Typography variant="h6" gutterBottom color='primary.main'>
                     <AirplaneTicketIcon sx={{ mr: 1, verticalAlign: "middle" }} />
                     Flight Summary
                 </Typography>
@@ -86,9 +86,9 @@ function FlightSummary() {
                             {
                                 (selectedFlight.outbound.tripType === "RETURN" || idx === 0) ?
                                     "Outbound Flight" :
-                                selectedFlight.outbound.tripType === "MULTICITY" ?
-                                    `Trip ${tripNo}` :
-                                    ""
+                                    selectedFlight.outbound.tripType === "MULTICITY" ?
+                                        `Trip ${tripNo}` :
+                                        ""
                             }
                         </Typography>
                         {groupedTrips[tripNo].map((leg: any, index: number) => (
@@ -114,7 +114,7 @@ function FlightSummary() {
                                     <Chip
                                         size="small"
                                         label={leg.cabinClass.replace("_", " ")}
-                                        color="secondary"
+                                        color="primary"
                                         variant="outlined"
                                     />
                                 </Stack>
@@ -163,77 +163,77 @@ function FlightSummary() {
 
                 {groupedTripsInbound !== null && Object.keys(groupedTripsInbound).length > 0 &&
                     Object.keys(groupedTripsInbound).map((tripNo) => (
-                    <Box key={tripNo} sx={{ mb: 2 }}>
-                        <Typography variant="subtitle1" fontWeight={600} sx={{ mb: 1 }}>
-                            Return Flight
-                        </Typography>
+                        <Box key={tripNo} sx={{ mb: 2 }}>
+                            <Typography variant="subtitle1" fontWeight={600} sx={{ mb: 1 }}>
+                                Return Flight
+                            </Typography>
 
-                        {groupedTripsInbound[tripNo].map((leg: any, index: number) => (
-                            <Box
-                                key={index}
-                                sx={{
-                                    border: "1px solid #e0e0e0",
-                                    borderRadius: 2,
-                                    p: 2,
-                                    mb: 1.5,
-                                    backgroundColor: "#fafafa",
-                                }}
-                            >
-                                <Stack direction="row" spacing={1} alignItems="center" mb={1}>
-                                    <img
-                                        src={getAirlineLogo(leg.carrierCode)}
-                                        alt={leg.carrierName}
-                                        style={{ width: 30, height: 30 }}
-                                    />
-                                    <Typography variant="subtitle2">
-                                        {leg.carrierName} • {leg.flightNumber}
+                            {groupedTripsInbound[tripNo].map((leg: any, index: number) => (
+                                <Box
+                                    key={index}
+                                    sx={{
+                                        border: "1px solid #e0e0e0",
+                                        borderRadius: 2,
+                                        p: 2,
+                                        mb: 1.5,
+                                        backgroundColor: "#fafafa",
+                                    }}
+                                >
+                                    <Stack direction="row" spacing={1} alignItems="center" mb={1}>
+                                        <img
+                                            src={getAirlineLogo(leg.carrierCode)}
+                                            alt={leg.carrierName}
+                                            style={{ width: 30, height: 30 }}
+                                        />
+                                        <Typography variant="subtitle2">
+                                            {leg.carrierName} • {leg.flightNumber}
+                                        </Typography>
+                                        <Chip
+                                            size="small"
+                                            label={leg.cabinClass.replace("_", " ")}
+                                            color="primary"
+                                            variant="outlined"
+                                        />
+                                    </Stack>
+
+                                    <Grid container spacing={1}>
+                                        <Grid item xs={6}>
+                                            <Stack direction="row" spacing={1} alignItems="center">
+                                                <FlightTakeoffIcon fontSize="small" />
+                                                <Box>
+                                                    <Typography variant="body2" fontWeight={600}>
+                                                        {leg.departureCityName} ({leg.departureAirport})
+                                                    </Typography>
+                                                    <Typography variant="caption" color="text.secondary">
+                                                        {formatDateWithWeekday(leg.departureDateTime)}
+                                                    </Typography>
+                                                </Box>
+                                            </Stack>
+                                        </Grid>
+
+                                        <Grid item xs={6}>
+                                            <Stack direction="row" spacing={1} alignItems="center">
+                                                <FlightLandIcon fontSize="small" />
+                                                <Box>
+                                                    <Typography variant="body2" fontWeight={600}>
+                                                        {leg.arrivalCityName} ({leg.arrivalAirport})
+                                                    </Typography>
+                                                    <Typography variant="caption" color="text.secondary">
+                                                        {formatDateWithWeekday(leg.arrivalDateTime)}
+                                                    </Typography>
+                                                </Box>
+                                            </Stack>
+                                        </Grid>
+                                    </Grid>
+
+                                    <Typography variant="caption" color="text.secondary" mt={1}>
+                                        Duration: {leg.duration} • Baggage: {leg.baggage}
                                     </Typography>
-                                    <Chip
-                                        size="small"
-                                        label={leg.cabinClass.replace("_", " ")}
-                                        color="secondary"
-                                        variant="outlined"
-                                    />
-                                </Stack>
-
-                                <Grid container spacing={1}>
-                                    <Grid item xs={6}>
-                                        <Stack direction="row" spacing={1} alignItems="center">
-                                            <FlightTakeoffIcon fontSize="small" />
-                                            <Box>
-                                                <Typography variant="body2" fontWeight={600}>
-                                                    {leg.departureCityName} ({leg.departureAirport})
-                                                </Typography>
-                                                <Typography variant="caption" color="text.secondary">
-                                                    {formatDateWithWeekday(leg.departureDateTime)}
-                                                </Typography>
-                                            </Box>
-                                        </Stack>
-                                    </Grid>
-
-                                    <Grid item xs={6}>
-                                        <Stack direction="row" spacing={1} alignItems="center">
-                                            <FlightLandIcon fontSize="small" />
-                                            <Box>
-                                                <Typography variant="body2" fontWeight={600}>
-                                                    {leg.arrivalCityName} ({leg.arrivalAirport})
-                                                </Typography>
-                                                <Typography variant="caption" color="text.secondary">
-                                                    {formatDateWithWeekday(leg.arrivalDateTime)}
-                                                </Typography>
-                                            </Box>
-                                        </Stack>
-                                    </Grid>
-                                </Grid>
-
-                                <Typography variant="caption" color="text.secondary" mt={1}>
-                                    Duration: {leg.duration} • Baggage: {leg.baggage}
-                                </Typography>
-                            </Box>
-                        ))}
-                        <FareSummary flightDetails={selectedFlight.return} />
-                    </Box>
-                ))}
+                                </Box>
+                            ))}
+                            <FareSummary flightDetails={selectedFlight.return} />
+                        </Box>
+                    ))}
             </CardContent>
         </Card>
     )

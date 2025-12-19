@@ -168,7 +168,7 @@ const BookingConfirmationPage = ({
         <Typography variant="h6" color="error">
           No booking data available.
         </Typography>
-        <Button variant="outlined" color="secondary" onClick={onBack || (() => navigate("/"))} sx={{ mt: 2 }}>
+        <Button onClick={onBack || (() => navigate("/"))} sx={{ mt: 2 }}>
           Go Back
         </Button>
       </Paper>
@@ -293,8 +293,8 @@ const BookingConfirmationPage = ({
                 width: 48,
                 height: 48,
                 borderRadius: "50%",
-                bgcolor: "secondary.light",
-                color: "secondary.main",
+                bgcolor: "primary.light",
+                color: "primary.main",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -315,7 +315,7 @@ const BookingConfirmationPage = ({
                         <Chip
                           label={leg.cabinClass}
                           size="small"
-              sx={{ bgcolor: "secondary.light", color: "secondary.main", fontWeight: 600 }}
+              sx={{ bgcolor: "primary.light", color: "primary.main", fontWeight: 600 }}
             />
           )}
         </Stack>
@@ -329,7 +329,7 @@ const BookingConfirmationPage = ({
         >
           <Stack spacing={0.5}>
             <Stack direction="row" spacing={1} alignItems="center">
-              <FlightTakeoffIcon fontSize="small" color="secondary" />
+              <FlightTakeoffIcon fontSize="small" color="primary" />
                               <Typography variant="caption" color="text.secondary" fontWeight={600}>
                 Departure
                               </Typography>
@@ -360,7 +360,7 @@ const BookingConfirmationPage = ({
                 justifyContent: "center",
               }}
             >
-              <AccessTimeIcon color="secondary" />
+              <AccessTimeIcon color="primary" />
                             </Box>
                             <Typography variant="body2" fontWeight={600} color="text.secondary">
                               {formatDuration(leg.duration)}
@@ -369,7 +369,7 @@ const BookingConfirmationPage = ({
 
           <Stack spacing={0.5} alignItems={{ xs: "flex-start", md: "flex-end" }}>
             <Stack direction="row" spacing={1} alignItems="center">
-              <FlightLandIcon fontSize="small" color="secondary" />
+              <FlightLandIcon fontSize="small" color="primary" />
                               <Typography variant="caption" color="text.secondary" fontWeight={600}>
                 Arrival
                               </Typography>
@@ -416,8 +416,8 @@ const BookingConfirmationPage = ({
                               width: 36,
                               height: 36,
               borderRadius: "50%",
-              bgcolor: "secondary.light",
-              color: "secondary.main",
+              bgcolor: "primary.light",
+              color: "primary.main",
                               fontWeight: 700,
               display: "flex",
               alignItems: "center",
@@ -480,12 +480,12 @@ const BookingConfirmationPage = ({
                               sx={{
                                 p: 1.5,
                 borderRadius: 1.5,
-                bgcolor: "secondary.light",
+                bgcolor: "primary.light",
                 border: "1px solid",
-                borderColor: "secondary.main",
+                borderColor: "primary.main",
               }}
             >
-              <Typography variant="caption" fontWeight={600} color="secondary.main">
+              <Typography variant="caption" fontWeight={600} color="primary.main">
                                 Ticket Number
                               </Typography>
               <Typography variant="body2" fontWeight={700} sx={{ fontFamily: "monospace" }}>
@@ -569,7 +569,7 @@ const BookingConfirmationPage = ({
             <Paper variant="outlined" sx={{ borderRadius: 3 }}>
               <Stack spacing={1.5} direction={{ xs: "column", md: "row" }} alignItems="center" px={3} py={2}>
                 <Stack direction="row" spacing={1.5} alignItems="center">
-                  <LocalAirportIcon color="secondary" />
+                  <LocalAirportIcon color="primary" />
                   <Box>
                     <Typography variant="subtitle2" color="text.secondary">
                       Route
@@ -581,7 +581,7 @@ const BookingConfirmationPage = ({
                 </Stack>
                 <Divider orientation="vertical" flexItem sx={{ display: { xs: "none", md: "block" } }} />
                 <Stack direction="row" spacing={1.5} alignItems="center">
-                  <CalendarTodayIcon color="secondary" />
+                  <CalendarTodayIcon color="primary" />
                   <Box>
                     <Typography variant="subtitle2" color="text.secondary">
                       Trip type
@@ -655,7 +655,7 @@ const BookingConfirmationPage = ({
           <AnimatedSection delay={320 + index * 120} disableMotion={prefersReducedMotion}>
             <Paper variant="outlined" sx={{ borderRadius: 3, p: { xs: 2, md: 3 } }}>
               <Stack direction="row" spacing={1.5} alignItems="center" mb={2}>
-                <PersonIcon color="secondary" />
+                <PersonIcon color="primary" />
                 <Typography variant="h6" fontWeight={700}>
                   Traveler details
                 </Typography>
@@ -677,7 +677,7 @@ const BookingConfirmationPage = ({
           <AnimatedSection delay={360 + index * 120} disableMotion={prefersReducedMotion}>
             <Paper variant="outlined" sx={{ borderRadius: 3, p: { xs: 2, md: 3 } }}>
               <Stack direction="row" spacing={1.5} alignItems="center" mb={2}>
-                <EmailIcon color="secondary" />
+                <EmailIcon color="primary" />
                 <Typography variant="h6" fontWeight={700}>
                   Contact
                 </Typography>
@@ -697,8 +697,8 @@ const BookingConfirmationPage = ({
                             width: 40,
                             height: 40,
                           borderRadius: "50%",
-                          bgcolor: "secondary.light",
-                          color: "secondary.main",
+                          bgcolor: "primary.light",
+                          color: "primary.main",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
@@ -723,8 +723,8 @@ const BookingConfirmationPage = ({
                             width: 40,
                             height: 40,
                           borderRadius: "50%",
-                          bgcolor: "secondary.light",
-                          color: "secondary.main",
+                          bgcolor: "primary.light",
+                          color: "primary.main",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
@@ -761,7 +761,7 @@ const BookingConfirmationPage = ({
       >
         <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ md: "center" }}>
           {onBack && (
-            <Button variant="text" color="secondary" onClick={onBack} size="large" sx={{ textTransform: "none" }}>
+            <Button variant="text" onClick={onBack} size="large" sx={{ textTransform: "none" }}>
               Back
             </Button>
           )}
@@ -776,7 +776,6 @@ const BookingConfirmationPage = ({
             </Button>
             <Button
               variant="outlined"
-              color="secondary"
               startIcon={<DownloadIcon />}
               onClick={handleDownload}
               size="large"
@@ -786,7 +785,6 @@ const BookingConfirmationPage = ({
             </Button>
             <Button
               variant="outlined"
-              color="secondary"
               startIcon={<PrintIcon />}
               onClick={handlePrint}
               size="large"

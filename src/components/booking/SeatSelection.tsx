@@ -144,7 +144,7 @@ const SeatSelection: React.FC<SeatSelectionProps> = ({ onNext, onBack }: SeatSel
         <Typography variant="h6" color="error">
           No flight selected. Please go back and select a flight.
         </Typography>
-        <Button variant="outlined" color="secondary" onClick={onBack} sx={{ mt: 2 }}>
+        <Button onClick={onBack} sx={{ mt: 2 }}>
           Go Back
         </Button>
       </Paper>
@@ -340,7 +340,6 @@ const SeatSelection: React.FC<SeatSelectionProps> = ({ onNext, onBack }: SeatSel
       <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
         <Button
           variant="outlined"
-          color="secondary"
           onClick={onBack}
           sx={{ textTransform: "none", px: 4, py: 1.5 }}
         >

@@ -73,17 +73,17 @@ const LanguageCurrencySelector: React.FC = () => {
         sx={{
           p: 1.5,
           borderRadius: 2,
-          backgroundColor: open ? alpha(theme.palette.secondary.main, 0.15) : alpha(theme.palette.secondary.main, 0.08),
-          border: `1px solid ${alpha(theme.palette.secondary.main, 0.2)}`,
+          backgroundColor: open ? alpha(theme.palette.primary.main, 0.15) : alpha(theme.palette.primary.main, 0.08),
+          border: `1px solid ${alpha(theme.palette.primary.main, 0.2)}`,
           transition: 'all 0.2s ease',
           "&:hover": {
-            backgroundColor: alpha(theme.palette.secondary.main, 0.15),
+            backgroundColor: alpha(theme.palette.primary.main, 0.15),
             transform: 'scale(1.05)',
           },
         }}
       >
         <Stack direction="row" spacing={0.5} alignItems="center">
-          <LanguageIcon sx={{ fontSize: 20, color: theme.palette.secondary.main }} />
+          <LanguageIcon sx={{ fontSize: 20, color: theme.palette.primary.main }} />
           <Typography
             variant="body2"
             sx={{
@@ -148,9 +148,9 @@ const LanguageCurrencySelector: React.FC = () => {
             sx={{
               px: 2,
               py: 1.2,
-              backgroundColor: language === lang.code ? alpha(theme.palette.secondary.main, 0.08) : 'transparent',
+              backgroundColor: language === lang.code ? alpha(theme.palette.primary.main, 0.08) : 'transparent',
               "&:hover": {
-                backgroundColor: alpha(theme.palette.secondary.main, 0.12),
+                backgroundColor: alpha(theme.palette.primary.main, 0.12),
               },
             }}
           >
@@ -160,7 +160,7 @@ const LanguageCurrencySelector: React.FC = () => {
                 variant="body2"
                 sx={{
                   fontWeight: language === lang.code ? 600 : 400,
-                  color: language === lang.code ? theme.palette.secondary.main : theme.palette.text.primary,
+                  color: language === lang.code ? theme.palette.primary.main : theme.palette.text.primary,
                 }}
               >
                 {lang.name}
@@ -191,9 +191,9 @@ const LanguageCurrencySelector: React.FC = () => {
             sx={{
               px: 2,
               py: 1.2,
-              backgroundColor: currency === curr.code ? alpha(theme.palette.secondary.main, 0.08) : 'transparent',
+              backgroundColor: currency === curr.code ? alpha(theme.palette.primary.main, 0.08) : 'transparent',
               "&:hover": {
-                backgroundColor: alpha(theme.palette.secondary.main, 0.12),
+                backgroundColor: alpha(theme.palette.primary.main, 0.12),
               },
             }}
           >
@@ -212,7 +212,7 @@ const LanguageCurrencySelector: React.FC = () => {
                 variant="body2"
                 sx={{
                   fontWeight: currency === curr.code ? 600 : 400,
-                  color: currency === curr.code ? theme.palette.secondary.main : theme.palette.text.primary,
+                  color: currency === curr.code ? theme.palette.primary.main : theme.palette.text.primary,
                 }}
               >
                 {curr.code} - {curr.name}

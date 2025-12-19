@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { BookingState, Passenger, Contact, TBOFareQuoteRequest, TBOFlightBookRequest, TboFetchFlightBookingRequest, TBOFareRulesRequest } from "../../types/flightTypes";
+import type { BookingState, Passenger, Contact, TBOFareQuoteRequest, TBOFlightBookRequest, PaymentInitiateRequest } from "../../types/flightTypes";
 import { flights } from "../../config/api/endpoints";
 
 const initialState: BookingState = {
@@ -36,7 +36,6 @@ const initialState: BookingState = {
   passengersCount: 1,
   flightBooking: null,
   fareQuote: null,
-  fareRules: null,
   loading: false,
   error: null,
 };
@@ -49,18 +48,6 @@ export const fetchFareQuote = createAsyncThunk(
       return response.data;
     } catch (err: any) {
       return rejectWithValue(err.response?.data || "Failed to fetch fare quote");
-    }
-  }
-);
-
-export const fetchFareRules = createAsyncThunk(
-  "flights/fareRules",
-  async (params: TBOFareRulesRequest, { rejectWithValue }) => {
-    try {
-      const response = await flights.fareRules(params);
-      return response.data;
-    } catch (err: any) {
-      return rejectWithValue(err.response?.data || "Failed to fetch fare rules");
     }
   }
 );
@@ -99,21 +86,21 @@ export const bookFlight = createAsyncThunk(
 
 const createPassenger = (travelerType: string) => {
   return {
-          title: "Mr",
-          firstName: "",
-          lastName: "",
-          dob: "",
-          gender: "",
-          travelerType,
-          passport: "",
-          nationality: "",
-          expiryDate: "",
-          addressLine1: "",
-          addressLine2: "",
-          city: "",
-          country: "",
-          countryCode: "",
-      };
+    title: "Mr",
+    firstName: "",
+    lastName: "",
+    dob: "",
+    gender: "",
+    travelerType,
+    passport: "",
+    nationality: "",
+    expiryDate: "",
+    addressLine1: "",
+    addressLine2: "",
+    city: "",
+    country: "",
+    countryCode: "",
+  };
 }
 const bookingSlice = createSlice({
   name: "booking",
@@ -123,21 +110,21 @@ const bookingSlice = createSlice({
       state.selectedFlight = action.payload;
       console.log("set sel flight payload: ", action.payload)
       state.passengers = [];
-      
-      if(action.payload.adults > 0) {
-        Array.from({ length: action.payload.adults }, (_,index) => {
+
+      if (action.payload.adults > 0) {
+        Array.from({ length: action.payload.adults }, (_, index) => {
           state.passengers.push(createPassenger("ADULT"));
         });
       }
-      if(action.payload.children > 0) {
-        Array.from({ length: action.payload.children }, (_,index) => {
+      if (action.payload.children > 0) {
+        Array.from({ length: action.payload.children }, (_, index) => {
           state.passengers.push(createPassenger("CHILD"));
-        });  
+        });
       }
-      if(action.payload.infants > 0) {
-        Array.from({ length: action.payload.infants }, (_,index) => {
+      if (action.payload.infants > 0) {
+        Array.from({ length: action.payload.infants }, (_, index) => {
           state.passengers.push(createPassenger("INFANT"));
-        });  
+        });
       }
       console.log('state passengers afrter setting: ', state.passengers)
       state.passengersCount = action.payload.totalTravelers;
@@ -167,13 +154,13 @@ const bookingSlice = createSlice({
         state.passengers[index] = { ...state.passengers[index], ...passenger };
       }
     },
-    addPassenger(state, action: PayloadAction<{travelerType: string}>) {
+    addPassenger(state, action: PayloadAction<{ travelerType: string }>) {
       // const travelerType = action.payload.travelerType;
       // const newPass = createPassenger(travelerType);
       // state.passengers.push(newPass);
       state.passengersCount += 1;
     },
-    removePassenger(state, action: PayloadAction<{travelerType: string}>) {
+    removePassenger(state, action: PayloadAction<{ travelerType: string }>) {
       // const travelerType = action.payload.travelerType;
       // const index = state.passengers.findIndex(p => p.travelerType === travelerType);
 
@@ -221,7 +208,6 @@ const bookingSlice = createSlice({
       state.passengersCount = 1;
       state.flightBooking = null;
       state.fareQuote = null;
-      state.fareRules = null;
       state.error = null;
     },
   },
@@ -239,22 +225,6 @@ const bookingSlice = createSlice({
       .addCase(fetchFareQuote.rejected, (state, action) => {
         state.loading = false;
         state.error = (action.payload as string) || "Failed to fetch fare quote";
-      })
-      .addCase(fetchFareRules.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(fetchFareRules.fulfilled, (state, action: PayloadAction<any>) => {
-        state.loading = false;
-        state.fareRules = action.payload;
-        state.error = null;
-      })
-      .addCase(fetchFareRules.rejected, (state, action) => {
-        state.loading = false;
-        // Do not override an existing error from fare quote/booking if fare rules fail
-        if (!state.error) {
-          state.error = (action.payload as string) || "Failed to fetch fare rules";
-        }
       })
       .addCase(bookFlight.pending, (state) => {
         state.loading = true;
