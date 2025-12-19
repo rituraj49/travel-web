@@ -27,14 +27,14 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
     if (flightType === 'outbound') {
       // Select outbound flight and move to return step
       dispatch(setSelectedOutboundFlight(flight));
-      
+
       // Check if this is a round trip (has return date)
       if (params.returnDate) {
         dispatch(setCurrentStep('return'));
       } else {
         // One-way trip, go directly to booking
         dispatch(setCurrentStep('summary'));
-        
+
         // Transform TBO flight data to match expected booking structure
         const transformedFlight = {
           trips: [{
@@ -51,18 +51,18 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
           outbound: flight,
           return: null
         };
-        
+
         dispatch(setSelectedFlight(transformedFlight));
-        
-            // Call fare-quote API if traceId and both flights are available
-      // if (traceId && flight) {
-      //   dispatch(fetchFareQuote({
-      //     traceId,
-      //     resultIndexOutbound: flight.resultIndex,
-      //   })).unwrap().catch((error) => {
-      //     console.error("Failed to fetch fare quote:", error);
-      //   });
-      // }
+
+        // Call fare-quote API if traceId and both flights are available
+        // if (traceId && flight) {
+        //   dispatch(fetchFareQuote({
+        //     traceId,
+        //     resultIndexOutbound: flight.resultIndex,
+        //   })).unwrap().catch((error) => {
+        //     console.error("Failed to fetch fare quote:", error);
+        //   });
+        // }
         navigate("/booking");
         // dispatch(resetSearch());
       }
@@ -70,7 +70,7 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
       // Select return flight and proceed to booking
       dispatch(setSelectedReturnFlight(flight));
       dispatch(setCurrentStep('summary'));
-      
+
       // Transform TBO flight data to match expected booking structure
       const transformedFlight = {
         trips: [{
@@ -87,11 +87,11 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
         outbound: selectedOutboundFlight,
         return: flight
       };
-      
+
       // Set both flights for booking
       dispatch(setSelectedFlight(transformedFlight));
 
-          // Call fare-quote API if traceId and both flights are available
+      // Call fare-quote API if traceId and both flights are available
       // if (traceId && selectedOutboundFlight && flight) {
       //   dispatch(fetchFareQuote({
       //     traceId,
@@ -103,7 +103,7 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
       // } 
 
       navigate("/booking");
-      }
+    }
   };
 
   // Get flight legs for display
@@ -112,7 +112,7 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
 
   const firstLeg = flightLegs[0];
   const lastLeg = flightLegs[flightLegs.length - 1];
-  
+
   // Extract carrier code from the first leg
   const primaryCarrierCode = extractCarrierCode(firstLeg.carrierCode || firstLeg.carrierName || '');
   const primaryCarrierLogo = getAirlineLogo(primaryCarrierCode);
@@ -122,15 +122,16 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
   const stops = flightLegs.length - 1;
 
   return (
-    <Card 
-      sx={{ 
-        mb: 1, 
-        boxShadow: "0 2px 8px rgba(0,0,0,0.1)", 
+    <Card
+      sx={{
+        mb: 1,
+        boxShadow: 2,
         borderRadius: 2,
-        border: "1px solid #f0f0f0",
+        border: 1,
+        borderColor: "grey.200",
         transition: "all 0.2s ease-in-out",
         "&:hover": {
-          boxShadow: "0 4px 16px rgba(0,0,0,0.15)",
+          boxShadow: 4,
           transform: "translateY(-2px)"
         }
       }}
@@ -141,8 +142,8 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
           <Avatar
             src={primaryCarrierLogo}
             alt={firstLeg.carrierName}
-            sx={{ 
-              width: 32, 
+            sx={{
+              width: 32,
               height: 32,
               bgcolor: 'white',
               border: '1px solid #e0e0e0',
@@ -178,14 +179,14 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
               {formatTime24(firstLeg.departureDateTime)}
             </Typography>
           </Box>
-          
+
           {/* Flight Path */}
           <Box sx={{ display: 'flex', alignItems: 'center', flex: 2, px: 1 }}>
-            <Box sx={{ flex: 1, height: '1px', bgcolor: '#e0e0e0' }} />
-            <Box sx={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: 0.5, 
+            <Box sx={{ flex: 1, height: '1px', bgcolor: 'divider' }} />
+            <Box sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 0.5,
               px: 0.75,
               py: 0.2,
               bgcolor: '#f8f9fa',
@@ -219,11 +220,11 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
               // Show layover information after each leg except the last one
               if (leg.layoverDuration && index < flightLegs.length - 1) {
                 return (
-                  <Box 
+                  <Box
                     key={index}
-                    sx={{ 
-                      display: 'flex', 
-                      alignItems: 'center', 
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
                       justifyContent: 'center',
                       gap: 1,
                       py: 0.75,
@@ -251,15 +252,15 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           {/* Flight Info */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            
-            <Chip 
+
+            <Chip
               label={stops === 0 ? t('flightCard.nonStop') : `${stops} ${stops === 1 ? t('flightCard.stop') : t('flightCard.stops')}`}
-              size="small" 
+              size="small"
               color={stops === 0 ? 'success' : 'warning'}
               variant={stops === 0 ? 'filled' : 'outlined'}
               sx={{ fontSize: '0.7rem', height: '20px' }}
             />
-            
+
             <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
               {firstLeg.seatsAvailable} {t('sortFilter.seatsAvailable').toLowerCase()}
             </Typography>
@@ -267,7 +268,7 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
 
           {/* Price & Select Button */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography variant="h6" sx={{ color: '#1976d2', fontWeight: 700, fontSize: '1.1rem' }}>
+            <Typography variant="h6" sx={{ color: 'info.main', fontWeight: 700, fontSize: '1.1rem' }}>
               {flight.currency} {flight.publishedFare}
             </Typography>
             <Button

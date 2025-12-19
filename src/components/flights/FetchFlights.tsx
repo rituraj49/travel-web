@@ -14,20 +14,20 @@ interface FetchFlightsProps {
  */
 function FetchFlights({ filteredData }: FetchFlightsProps) {
   const { onwardFlights, returnFlights, currentStep, loading, error } = useAppSelector((state) => state.flightSearch);
-  
+
   // Determine which flights to display based on current step
   const getDisplayData = () => {
     if (filteredData) return filteredData;
     return currentStep === 'return' ? returnFlights : onwardFlights;
   };
-  
+
   const displayData = getDisplayData();
 
   if (loading) {
     return (
       <Container maxWidth="md" sx={{ py: 4, textAlign: 'center' }}>
-        <CircularProgress size={60} sx={{ color: '#EF7722' }} />
-        <Typography variant="h6" sx={{ mt: 2, color: '#666' }}>
+        <CircularProgress size={60} sx={{ color: 'primary.main' }} />
+        <Typography variant="h6" sx={{ mt: 2, color: 'text.secondary' }}>
           Searching for flights...
         </Typography>
       </Container>
@@ -47,7 +47,7 @@ function FetchFlights({ filteredData }: FetchFlightsProps) {
   if (!displayData || displayData.length === 0) {
     return (
       <Container maxWidth="md" sx={{ py: 4, textAlign: 'center' }}>
-        <Typography variant="h5" sx={{ mb: 2, color: '#666' }}>
+        <Typography variant="h5" sx={{ mb: 2, color: 'text.secondary' }}>
           {filteredData ? 'No flights match your filters' : 'No flights found'}
         </Typography>
         <Typography variant="body1" color="text.secondary">
@@ -65,9 +65,9 @@ function FetchFlights({ filteredData }: FetchFlightsProps) {
     <Box>
       {displayData.map((flight: any, index: number) => (
         <FlightCardNew
-          key={index} 
-          flight={flight} 
-          flightType={currentStep === 'return' ? 'return' : 'outbound'} 
+          key={index}
+          flight={flight}
+          flightType={currentStep === 'return' ? 'return' : 'outbound'}
         />
       ))}
     </Box>
