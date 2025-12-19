@@ -13,7 +13,7 @@ interface Destination {
 
 function PopularDestinations() {
   const { t } = useTranslation();
-
+  
   const destinations: Destination[] = [
     {
       id: 1,
@@ -68,11 +68,11 @@ function PopularDestinations() {
   return (
     <Container maxWidth="lg" sx={{ py: 0, mt: 5, border: 2, borderColor: 'divider', borderRadius: 10, boxShadow: 1, p: 4 }}>
       <Box sx={{ textAlign: 'center', mb: 4 }}>
-        <Typography
-          variant="h4"
-          sx={{
-            fontWeight: 'bold',
-            color: 'text.primary',
+        <Typography 
+          variant="h4" 
+          sx={{ 
+            fontWeight: 'bold', 
+            color: 'text.primary', 
             mb: 1,
             fontFamily: '"Playfair Display", serif'
           }}
@@ -84,21 +84,21 @@ function PopularDestinations() {
         </Typography>
       </Box>
 
-      <Box sx={{
-        display: 'grid',
-        gridTemplateColumns: {
-          xs: 'repeat(2, 1fr)',
-          sm: 'repeat(3, 1fr)',
+      <Box sx={{ 
+        display: 'grid', 
+        gridTemplateColumns: { 
+          xs: 'repeat(2, 1fr)', 
+          sm: 'repeat(3, 1fr)', 
           md: 'repeat(4, 1fr)',
           lg: 'repeat(6, 1fr)'
-        },
+        }, 
         gap: 2
       }}>
         {destinations.map((destination) => (
-          <Card
+          <Card 
             key={destination.id}
-            sx={{
-              height: '100%',
+            sx={{ 
+              height: '100%', 
               cursor: 'pointer',
               borderRadius: 4,
               transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
@@ -119,27 +119,28 @@ function PopularDestinations() {
             <CardContent sx={{ p: 1.5 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
                 <LocationOnIcon sx={{ color: 'primary.main', fontSize: '14px', mr: 0.25 }} />
-                <Typography
-                  variant="subtitle1"
-                  sx={{
-                    fontWeight: 'bold',
+                <Typography 
+                  variant="subtitle1" 
+                  sx={{ 
+                    fontWeight: 'bold', 
                     color: 'text.primary',
                     fontFamily: '"Playfair Display", serif',
                     fontSize: '0.9rem'
                   }}
                 >
+                  <Button onClick={()=>console.log(destination.name.toLowerCase().replace(' ', ''))}>dest</Button>
                   {t(`destinations.${destination.name.toLowerCase().replace(' ', '')}.name`)}
                 </Typography>
               </Box>
-
+              
               <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, display: 'block' }}>
                 {t(`destinations.${destination.name.toLowerCase().replace(' ', '')}.country`)}
               </Typography>
-
+              
               <Typography variant="caption" sx={{ mb: 1, color: 'text.secondary', display: 'block', fontSize: '0.7rem' }}>
                 {t(`destinations.${destination.name.toLowerCase().replace(' ', '')}.description`)}
               </Typography>
-
+              
               <Typography variant="subtitle2" sx={{ color: 'primary.main', fontWeight: 'bold', fontSize: '0.8rem' }}>
                 {t('destinations.from')} {destination.price}
               </Typography>
