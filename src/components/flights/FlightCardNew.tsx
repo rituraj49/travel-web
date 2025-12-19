@@ -7,10 +7,40 @@ import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoff';
 import FlightLandIcon from '@mui/icons-material/FlightLand';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import AirplanemodeActiveIcon from '@mui/icons-material/AirplanemodeActive';
+import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import { getAirlineLogo, extractCarrierCode } from "../../utils/airlineLogos";
 import { formatDurationString, formatTime24 } from "../../utils/dateFormatter";
 import { useTranslation } from "react-i18next";
 import type { TBOFlight } from "../../types/flightTypes";
+
+// Helper function to calculate boarding time (typically 30-45 minutes before departure)
+const calculateBoardingTime = (departureDateTime: string): string => {
+  try {
+    const departure = new Date(departureDateTime);
+    if (isNaN(departure.getTime())) return '';
+    // Subtract 40 minutes for boarding time (standard boarding window)
+    const boardingTime = new Date(departure.getTime() - 40 * 60 * 1000);
+    const hours = boardingTime.getHours().toString().padStart(2, '0');
+    const minutes = boardingTime.getMinutes().toString().padStart(2, '0');
+    return `${hours}:${minutes}`;
+  } catch {
+    return '';
+  }
+};
+
+// Helper function to format arrival time with error handling
+const formatArrivalTime = (arrivalDateTime: string | undefined): string => {
+  if (!arrivalDateTime) return '';
+  try {
+    const arrival = new Date(arrivalDateTime);
+    if (isNaN(arrival.getTime())) return '';
+    const hours = arrival.getHours().toString().padStart(2, '0');
+    const minutes = arrival.getMinutes().toString().padStart(2, '0');
+    return `${hours}:${minutes}`;
+  } catch {
+    return '';
+  }
+};
 
 interface FlightCardProps {
   flight: TBOFlight;
@@ -111,9 +141,9 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
   return (
     <Card
       sx={{
-        mb: { xs: 0.75, sm: 1 },
+        mb: { xs: 0.5, sm: 0.65 },
         boxShadow: 'none',
-        borderRadius: { xs: 1.5, sm: 2 },
+        borderRadius: { xs: 1.25, sm: 1.5 },
         border: '1px solid',
         borderColor: "grey.300",
         bgcolor: 'white',
@@ -124,7 +154,7 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
         }
       }}
     >
-      <CardContent sx={{ p: { xs: 0.75, sm: 1.5 }, '&:last-child': { pb: { xs: 0.75, sm: 1.5 } } }}>
+      <CardContent sx={{ p: { xs: 0.55, sm: 0.85 }, '&:last-child': { pb: { xs: 0.55, sm: 0.85 } } }}>
         {
           tripsMap && Object.keys(tripsMap).map((tripNo: string, tripIndex: number) => {
             const flightLegsPerTrip = tripsMap[tripNo];
@@ -141,23 +171,24 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
               return acc + (hrs * 60) + mins;
             }, 0);
             const stops = flightLegsPerTrip.length - 1;
+            const boardingTime = calculateBoardingTime(firstLeg.departureDateTime);
             return (
-              <Box key={tripIndex} sx={{ mb: tripIndex < Object.keys(tripsMap).length - 1 ? { xs: 1, sm: 2 } : 0 }}>
-                {/* Airline Logo Header - Compact on mobile */}
+              <Box key={tripIndex} sx={{ mb: tripIndex < Object.keys(tripsMap).length - 1 ? { xs: 0.5, sm: 1 } : 0 }}>
+                {/* Airline Logo Header - Compact */}
                 <Box sx={{ 
                   display: 'flex', 
                   alignItems: 'center', 
-                  mb: { xs: 0.5, sm: 1 }, 
-                  gap: { xs: 0.5, sm: 1 },
+                  mb: { xs: 0.3, sm: 0.5 }, 
+                  gap: { xs: 0.5, sm: 0.75 },
                   justifyContent: { xs: 'space-between', sm: 'flex-start' }
                 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 1 }, flex: 1 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 0.75 }, flex: 1 }}>
                     <Avatar
                       src={primaryCarrierLogo}
                       alt={firstLeg.carrierName}
                       sx={{
-                        width: { xs: 24, sm: 32 },
-                        height: { xs: 24, sm: 32 },
+                        width: { xs: 18, sm: 24 },
+                        height: { xs: 18, sm: 24 },
                         bgcolor: 'background.default',
                         border: 1,
                         borderColor: 'divider',
@@ -177,18 +208,18 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
                         }
                       }}
                     >
-                      <AirplanemodeActiveIcon sx={{ fontSize: { xs: 14, sm: 18 }, color: 'info.main' }} />
+                      <AirplanemodeActiveIcon sx={{ fontSize: { xs: 10, sm: 14 }, color: 'info.main' }} />
                     </Avatar>
                     <Typography variant="body2" sx={{ 
                       fontWeight: 600, 
                       color: 'text.primary', 
-                      fontSize: { xs: '0.7rem', sm: '0.85rem' },
+                      fontSize: { xs: '0.7rem', sm: '0.8rem' },
                       display: { xs: 'none', sm: 'block' }
                     }}>
                       {firstLeg.carrierName}
                     </Typography>
                   </Box>
-                  {/* Mobile: Show stops and seats in header */}
+                  {/* Mobile: Show stops in header */}
                   <Box sx={{ display: { xs: 'flex', sm: 'none' }, alignItems: 'center', gap: 0.5 }}>
                     <Chip
                       label={stops === 0 ? t('flightCard.nonStop') : `${stops} ${stops === 1 ? t('flightCard.stop') : t('flightCard.stops')}`}
@@ -200,32 +231,45 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
                   </Box>
                 </Box>
 
-                {/* Header: Flight Route - Compact horizontal layout on mobile */}
+                {/* Header: Flight Route - Compact horizontal layout */}
                 <Box sx={{ 
                   display: 'flex', 
-                  alignItems: { xs: 'flex-start', sm: 'center' }, 
+                  alignItems: { xs: 'flex-start', sm: 'flex-start' }, 
                   justifyContent: 'space-between', 
-                  mb: { xs: 0.5, sm: 1 },
+                  mb: { xs: 0.3, sm: 0.5 },
                   flexDirection: { xs: 'row', sm: 'row' },
-                  gap: { xs: 1, sm: 0 },
+                  gap: { xs: 0.75, sm: 0 },
                   flexWrap: { xs: 'nowrap', sm: 'nowrap' }
                 }}>
-                  {/* Departure - Mobile: Just airport code and time */}
+                  {/* Departure - Compact with boarding time */}
                   <Box sx={{ 
                     flex: { xs: '0 1 auto', sm: 1 },
-                    minWidth: { xs: '70px', sm: 'auto' }
+                    minWidth: { xs: '70px', sm: 'auto' },
+                    display: 'flex',
+                    flexDirection: 'column'
                   }}>
                     <Typography variant="h6" sx={{ 
                       fontWeight: 600, 
-                      fontSize: { xs: '0.75rem', sm: '1rem' }, 
-                      mb: { xs: 0.05, sm: 0.15 },
-                      lineHeight: { xs: 1.1, sm: 1.5 }
+                      fontSize: { xs: '0.75rem', sm: '0.9rem' }, 
+                      mb: { xs: 0.05, sm: 0.08 },
+                      lineHeight: { xs: 1.1, sm: 1.25 }
                     }}>
                       {isSmallScreen ? firstLeg.departureAirport : (firstLeg.departureCityName ? `${firstLeg.departureCityName} (${firstLeg.departureAirport})` : firstLeg.departureAirport)}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.65rem', sm: '0.8rem' } }}>
-                      {formatDateWithWeekday(firstLeg.departureDateTime)}
-                    </Typography>
+                    <Box sx={{ mb: { xs: 0.1, sm: 0.15 }, display: 'flex', alignItems: 'center', gap: 0.3 }}>
+                      <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.55rem', sm: '0.65rem' } }}>
+                        Departure:
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.55rem', sm: '0.65rem' } }}>
+                        {formatTime24(firstLeg.departureDateTime)}
+                      </Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3 }}>
+                      <AccessTimeIcon sx={{ fontSize: { xs: '0.6rem', sm: '0.7rem' }, color: 'text.secondary', opacity: 0.7 }} />
+                      <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.55rem', sm: '0.65rem' } }}>
+                        Boarding: {boardingTime}
+                      </Typography>
+                    </Box>
                   </Box>
 
                   {/* Mobile: Compact duration arrow */}
@@ -233,9 +277,9 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
                     display: { xs: 'flex', sm: 'none' }, 
                     alignItems: 'center', 
                     flex: { xs: '0 0 auto', sm: 'none' },
-                    px: { xs: 0.5, sm: 0 }
+                    px: { xs: 0.4, sm: 0 }
                   }}>
-                    <FlightTakeoffIcon sx={{ color: 'info.main', fontSize: '10px', mr: 0.25 }} />
+                    <FlightTakeoffIcon sx={{ color: 'info.main', fontSize: '9px', mr: 0.2 }} />
                     <Typography variant="caption" sx={{ 
                       color: 'text.secondary', 
                       fontSize: '0.6rem', 
@@ -244,7 +288,7 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
                     }}>
                       {formatDurationString(totalDuration)}
                     </Typography>
-                    <FlightLandIcon sx={{ color: 'info.main', fontSize: '10px', ml: 0.25 }} />
+                    <FlightLandIcon sx={{ color: 'info.main', fontSize: '9px', ml: 0.2 }} />
                   </Box>
 
                   {/* Flight Path - Desktop only */}
@@ -252,51 +296,68 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
                     display: { xs: 'none', sm: 'flex' }, 
                     alignItems: 'center', 
                     flex: 2, 
-                    px: 1 
+                    px: 0.75 
                   }}>
                     <Box sx={{ flex: 1, height: '1px', bgcolor: 'divider' }} />
                     <Box sx={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: 0.5,
-                      px: 0.75,
-                      py: 0.2,
+                      gap: 0.4,
+                      px: 0.6,
+                      py: 0.15,
                       bgcolor: 'grey.50',
-                      borderRadius: 1.5,
-                      mx: 0.5
+                      borderRadius: 1.25,
+                      mx: 0.4
                     }}>
-                      <FlightTakeoffIcon sx={{ color: 'info.main', fontSize: '14px' }} />
+                      <FlightTakeoffIcon sx={{ color: 'info.main', fontSize: '12px' }} />
                       <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.7rem', fontWeight: 500 }}>
                         {formatDurationString(totalDuration)}
                       </Typography>
-                      <FlightLandIcon sx={{ color: 'info.main', fontSize: '14px' }} />
+                      <FlightLandIcon sx={{ color: 'info.main', fontSize: '12px' }} />
                     </Box>
                     <Box sx={{ flex: 1, height: '1px', bgcolor: 'divider' }} />
                   </Box>
 
-                  {/* Arrival - Mobile: Just airport code and time */}
+                  {/* Arrival - Compact with prominent time */}
                   <Box sx={{ 
                     flex: { xs: '0 1 auto', sm: 1 },
                     textAlign: { xs: 'right', sm: 'center' },
-                    minWidth: { xs: '70px', sm: 'auto' }
+                    minWidth: { xs: '70px', sm: 'auto' },
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: { xs: 'flex-end', sm: 'center' }
                   }}>
                     <Typography variant="h6" sx={{ 
                       fontWeight: 600, 
-                      fontSize: { xs: '0.75rem', sm: '1rem' }, 
-                      mb: { xs: 0.05, sm: 0.15 },
-                      lineHeight: { xs: 1.1, sm: 1.5 }
+                      fontSize: { xs: '0.75rem', sm: '0.9rem' }, 
+                      mb: { xs: 0.05, sm: 0.08 },
+                      lineHeight: { xs: 1.1, sm: 1.25 }
                     }}>
                       {isSmallScreen ? lastLeg.arrivalAirport : (lastLeg.arrivalCityName ? `${lastLeg.arrivalCityName} (${lastLeg.arrivalAirport})` : lastLeg.arrivalAirport)}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.65rem', sm: '0.8rem' } }}>
-                      {formatDateTime(lastLeg.arrivalDateTime)}
+                    <Box sx={{ mb: { xs: 0.1, sm: 0.15 }, display: 'flex', alignItems: 'center', gap: 0.3, justifyContent: { xs: 'flex-end', sm: 'center' } }}>
+                      <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.55rem', sm: '0.65rem' } }}>
+                        Arrival:
+                      </Typography>
+                      <Typography 
+                        variant="caption" 
+                        color="text.secondary" 
+                        sx={{ 
+                          fontSize: { xs: '0.55rem', sm: '0.65rem' }
+                        }}
+                      >
+                        {formatArrivalTime(lastLeg.arrivalDateTime) || formatTime24(lastLeg.arrivalDateTime)}
+                      </Typography>
+                    </Box>
+                    <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.55rem', sm: '0.65rem' } }}>
+                      {firstLeg.seatsAvailable} {t('sortFilter.seatsAvailable').toLowerCase()}
                     </Typography>
                   </Box>
                 </Box>
 
-                {/* Layover Information - Compact on mobile, only show if exists */}
+                {/* Layover Information - Compact, centered, only show if exists */}
                 {flightLegsPerTrip.some((leg: any, index: number) => leg.layoverDuration && index < flightLegsPerTrip.length - 1) && (
-                  <Box sx={{ mb: { xs: 0.5, sm: 1 }, mt: { xs: 0.25, sm: 1 } }}>
+                  <Box sx={{ mb: { xs: 0.25, sm: 0.5 }, mt: { xs: 0.1, sm: 0.3 }, display: 'flex', justifyContent: 'center' }}>
                     {
                       flightLegsPerTrip.map((leg: any, index: number) => {
                         if (!leg.layoverDuration || index >= flightLegsPerTrip.length - 1) return null;
@@ -304,23 +365,26 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
                           <Box
                             key={index}
                             sx={{
-                              display: 'flex',
+                              display: 'inline-flex',
                               alignItems: 'center',
-                              justifyContent: { xs: 'flex-start', sm: 'center' },
-                              gap: { xs: 0.25, sm: 1 },
-                              py: { xs: 0.2, sm: 0.75 },
-                              px: { xs: 0.4, sm: 1 },
-                              mb: { xs: 0.2, sm: 0.5 },
+                              justifyContent: 'center',
+                              gap: { xs: 0.2, sm: 0.5 },
+                              py: { xs: 0.1, sm: 0.3 },
+                              px: { xs: 0.5, sm: 0.75 },
+                              mb: { xs: 0.1, sm: 0.3 },
                               bgcolor: 'white',
-                              borderRadius: { xs: 0.5, sm: 1 },
+                              borderRadius: { xs: 0.5, sm: 0.75 },
                               border: '1px solid',
-                              borderColor: 'grey.300'
+                              borderColor: 'grey.300',
+                              width: 'fit-content',
+                              mx: 'auto'
                             }}
                           >
                             <Typography variant="body2" sx={{ 
                               color: 'text.secondary', 
-                              fontSize: { xs: '0.6rem', sm: '0.75rem' },
-                              lineHeight: { xs: 1.2, sm: 1.5 }
+                              fontSize: { xs: '0.6rem', sm: '0.7rem' },
+                              lineHeight: { xs: 1.2, sm: 1.4 },
+                              whiteSpace: 'nowrap'
                             }}>
                               {isSmallScreen ? (
                                 <>⏱ {leg.layoverDuration} @ {leg.arrivalAirport}</>
@@ -338,22 +402,20 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
                 {/* Footer: Flight Info - Hidden on mobile as it's in header */}
                 <Box sx={{ 
                   display: { xs: 'none', sm: 'flex' }, 
-                  justifyContent: 'space-between', 
+                  justifyContent: 'flex-start', 
                   alignItems: 'center',
                   flexWrap: 'wrap',
-                  gap: 1,
-                  mb: 1
+                  gap: 0.5,
+                  mb: 0.5,
+                  mt: -0.5
                 }}>
                   <Chip
                     label={stops === 0 ? t('flightCard.nonStop') : `${stops} ${stops === 1 ? t('flightCard.stop') : t('flightCard.stops')}`}
                     size="small"
                     color={stops === 0 ? 'success' : 'warning'}
                     variant={stops === 0 ? 'filled' : 'outlined'}
-                    sx={{ fontSize: '0.7rem', height: '20px' }}
+                    sx={{ fontSize: '0.65rem', height: '18px' }}
                   />
-                  <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
-                    {firstLeg.seatsAvailable} {t('sortFilter.seatsAvailable').toLowerCase()}
-                  </Typography>
                 </Box>
 
                 {/* Mobile: Divider only if not last trip */}
@@ -365,24 +427,24 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
           })
         }
 
-        {/* Price & Select Button - Compact horizontal on mobile */}
+        {/* Price & Select Button - Compact horizontal */}
         <Box sx={{ 
           display: 'flex', 
           alignItems: 'center', 
           justifyContent: 'space-between', 
-          mt: { xs: 0.75, sm: 2 },
-          pt: { xs: 0.5, sm: 0 },
+          mt: { xs: 0.35, sm: 1 },
+          pt: { xs: 0.25, sm: 0 },
           borderTop: { xs: '1px solid', sm: 'none' },
           borderColor: { xs: 'grey.300', sm: 'transparent' },
           flexDirection: { xs: 'row', sm: 'row' },
-          gap: { xs: 1, sm: 1 }
+          gap: { xs: 0.5, sm: 0.65 }
         }}>
           <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
             <Typography variant="h6" sx={{ 
               color: 'info.main', 
               fontWeight: 700, 
-              fontSize: { xs: '0.9rem', sm: '1.1rem' },
-              lineHeight: { xs: 1.2, sm: 1.5 }
+              fontSize: { xs: '0.8rem', sm: '0.95rem' },
+              lineHeight: { xs: 1.2, sm: 1.35 }
             }}>
               {flight.currency} {flight.publishedFare}
             </Typography>
@@ -393,7 +455,7 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
               sx={{ 
                 fontSize: { xs: '0.6rem', sm: '0' },
                 display: { xs: 'block', sm: 'none' },
-                mt: 0.25
+                mt: 0.2
               }}
             >
               {firstFlightLeg?.seatsAvailable || 0} {t('sortFilter.seatsAvailable').toLowerCase()}
@@ -403,18 +465,18 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
             variant="outlined"
             color="info"
             onClick={handleSelectFlight}
-            endIcon={<ArrowForwardIcon sx={{ display: { xs: 'none', sm: 'block' } }} />}
+            endIcon={<ArrowForwardIcon sx={{ display: { xs: 'none', sm: 'block' }, fontSize: '0.9rem' }} />}
             size="small"
             sx={{
-              borderRadius: { xs: 1, sm: 1.5 },
+              borderRadius: { xs: 1, sm: 1.25 },
               textTransform: 'none',
               fontWeight: 600,
-              px: { xs: 1.25, sm: 1.5 },
-              py: { xs: 0.35, sm: 0.5 },
+              px: { xs: 0.9, sm: 1.1 },
+              py: { xs: 0.25, sm: 0.4 },
               boxShadow: 'none',
-              fontSize: { xs: '0.65rem', sm: '0.8rem' },
-              minHeight: { xs: '32px', sm: 'auto' },
-              minWidth: { xs: '80px', sm: 'auto' },
+              fontSize: { xs: '0.65rem', sm: '0.7rem' },
+              minHeight: { xs: '28px', sm: 'auto' },
+              minWidth: { xs: '70px', sm: 'auto' },
               borderWidth: 2,
               '&:hover': {
                 boxShadow: { xs: 1, sm: 2 },

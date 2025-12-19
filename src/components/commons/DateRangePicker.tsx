@@ -121,7 +121,6 @@ export default function DateRangePicker(
                 <DateCalendar
                 onChange={handleSelectDate}
                 slots={{ day: renderDay }}
-                minDate={startDate && !endDate && !oneWay ? startDate : startOfToday()}
                 />
             </Popover>
         </>
