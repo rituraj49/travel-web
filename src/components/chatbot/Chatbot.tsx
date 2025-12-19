@@ -563,37 +563,13 @@ const ChatBot: React.FC = () => {
     }
 
     const passengers = (flightParams.adults || 0) + (flightParams.children || 0);
-
-    dispatch(setCurrentStep('summary'));
-
-    // Transform TBO flight data to match expected booking structure
-    const transformedFlight = {
-      trips: [{
-        legs: flight.flightLegs,
-        totalFlightDuration: flight.flightLegs[0]?.duration || '0h 0m',
-        stops: flight.flightLegs.length - 1,
-        from: flight.flightLegs[0]?.departureAirport || '',
-        to: flight.flightLegs[flight.flightLegs.length - 1]?.arrivalAirport || ''
-      }],
-      totalPrice: flight.publishedFare,
-      currencyCode: flight.currency,
-      seatsAvailable: flight.flightLegs[0]?.seatsAvailable || 0,
-      totalTravelers: flightParams.adults + (flightParams.children || 0) + (flightParams.infants || 0),
-      outbound: flight,
-      return: null
-    };
-
-    // Set both flights for booking
-    dispatch(setSelectedFlight(transformedFlight));
-    navigate("/booking");
-
-    // navigate("/passenger-details", {
-    //   state: {
-    //     flight: flight,
-    //     passengers,
-    //     flightParams: flightParams
-    //   },
-    // });
+    navigate("/passenger-details", {
+      state: {
+        flight: flight,
+        passengers,
+        flightParams: flightParams
+      },
+    });
   };
 
   const handleBookActivity = (bookingLink: string) => {
