@@ -4,8 +4,6 @@ import AdminHome from "../pages/admin/AdminHome"
 import AdminLogin from "../pages/admin/AdminLogin"
 import AdminBookings from "../pages/admin/AdminBookings"
 import AdminProtectedRoute from "./AdminProtectedRoute"
-import PriceRuleAdmin from "../pages/admin/PriceRuleAdmin"
-
 
 function AdminRoutes() {
   return (
@@ -20,7 +18,6 @@ function AdminRoutes() {
           } >
             <Route index element={<AdminHome />} />
             <Route path="bookings" element={<AdminBookings />} />
-            <Route path="price-rules" element={<PriceRuleAdmin />} />
           </Route>
         </Route>
       </Routes>
