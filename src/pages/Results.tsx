@@ -4,139 +4,71 @@ import { useAppDispatch, useAppSelector } from "../redux/store/hooks";
 import FlightSortAndFilter from "../components/FlightSortAndFilter";
 import FetchFlights from "../components/flights/FetchFlights";
 import FlightSearchBar from "../components/flights/FlightSearchBar";
-import {
-  setOnwardFlights, setReturnFlights, setCurrentStep, setFrom, setTo, setDepartureDate,
-  setReturnDate,
-  setAdults,
-  setChildren,
-  setInfants,
-  searchFlights
-} from "../redux/slices/flightSearchSlice";
+import { setOnwardFlights, setReturnFlights, setCurrentStep } from "../redux/slices/flightSearchSlice";
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoff';
 import FlightLandIcon from '@mui/icons-material/FlightLand';
 import SummarizeIcon from '@mui/icons-material/Summarize';
 import { useTranslation } from "react-i18next";
-import type { TBOFlight, FlightSearchApiParams } from "../types/flightTypes";
+import type { TBOFlight } from "../types/flightTypes";
 
 function Results() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-  const { onwardFlights, returnFlights, currentStep, selectedOutboundFlight, selectedReturnFlight, params } = useAppSelector((state) => state.flightSearch);
+  const { onwardFlights, returnFlights, currentStep, selectedOutboundFlight, selectedReturnFlight } = useAppSelector((state) => state.flightSearch);
   const [filteredFlights, setFilteredFlights] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
 
-  useEffect(() => {
-    const initializeFlights = async () => {
-      const chatbotSearch = localStorage.getItem("chatbotFlightSearch");
+  if (!onwardFlights || onwardFlights.length === 0) {
+    const flights = localStorage.getItem("flights");
+    if (flights) {
+      const flightData = JSON.parse(flights);
+      const flightsAvailable = flightData.flightsAvailable;
 
-      // PRIORITY: If we have chatbot search params, use them
-      if (chatbotSearch) {
-        setIsLoading(true);
-        const searchParams = JSON.parse(chatbotSearch);
+      // Check if response is domestic (has inboundFlights array) or international (all in outboundFlights)
+      const hasInboundFlights = flightsAvailable?.inboundFlights && Array.isArray(flightsAvailable.inboundFlights);
 
-        console.log('Processing chatbot search:', searchParams);
+      if (hasInboundFlights) {
+        // Domestic flights: separate arrays for outbound and inbound
+        dispatch(setOnwardFlights(flightsAvailable.outboundFlights || []));
+        dispatch(setReturnFlights(flightsAvailable.inboundFlights || []));
+      } else {
+        // International flights: all flights in outboundFlights, differentiated by tripType
+        const allFlights = flightsAvailable?.outboundFlights || [];
 
-        const formatDateForRedux = (dateString: string): Date => {
-          return new Date(dateString);
-        };
+        // Split each flight into separate outbound and return flights based on tripType
+        const outboundFlights: TBOFlight[] = [];
+        const returnFlights: TBOFlight[] = [];
 
-        // Update Redux store with chatbot params
-        dispatch(setFrom(searchParams.origin));
-        dispatch(setTo(searchParams.destination));
-        dispatch(setDepartureDate(formatDateForRedux(searchParams.departureDate)));
+        allFlights.forEach((flight) => {
+          // Split legs by tripType
+          const outboundLegs = flight.flightLegs.filter(leg => leg.tripType === 'OUTBOUND');
+          const returnLegs = flight.flightLegs.filter(leg => leg.tripType === 'RETURN');
 
-        if (searchParams.returnDate) {
-          dispatch(setReturnDate(formatDateForRedux(searchParams.returnDate)));
-        }
-
-        dispatch(setAdults(searchParams.adults));
-        dispatch(setChildren(searchParams.children));
-        dispatch(setInfants(searchParams.infants));
-
-        // Clear any existing flights
-        dispatch(setOnwardFlights([]));
-        dispatch(setReturnFlights([]));
-
-        // Build API parameters
-        const apiParams: FlightSearchApiParams = {
-          originLocationCode: searchParams.origin,
-          destinationLocationCode: searchParams.destination,
-          departureDate: searchParams.departureDate,
-          returnDate: searchParams.returnDate || '',
-          adults: searchParams.adults.toString(),
-          children: searchParams.children.toString(),
-          infants: searchParams.infants.toString(),
-          travelClass: "ECONOMY",
-          maxPrice: '140000',
-          currencyCode: 'INR',
-          max: '50',
-          nonStop: "false"
-        };
-
-        try {
-          await dispatch(searchFlights(apiParams)).unwrap();
-          // Clean up the chatbot search flag immediately after successful search
-          localStorage.removeItem('chatbotFlightSearch');
-        } catch (error) {
-          console.error("Failed to search flights:", error);
-          // Even on error, clean up to prevent infinite loops
-          localStorage.removeItem('chatbotFlightSearch');
-        } finally {
-          setIsLoading(false);
-        }
-      }
-      // SECONDARY: Check for existing flights in localStorage (regular flow)
-      else if (!onwardFlights || onwardFlights.length === 0) {
-        const flights = localStorage.getItem("flights");
-
-        if (flights) {
-          const flightData = JSON.parse(flights);
-          const flightsAvailable = flightData.flightsAvailable;
-
-          // Process flight data (your existing logic)
-          const hasInboundFlights = flightsAvailable?.inboundFlights && Array.isArray(flightsAvailable.inboundFlights);
-
-          if (hasInboundFlights) {
-            dispatch(setOnwardFlights(flightsAvailable.outboundFlights || []));
-            dispatch(setReturnFlights(flightsAvailable.inboundFlights || []));
-          } else {
-            const allFlights = flightsAvailable?.outboundFlights || [];
-            const outboundFlights: TBOFlight[] = [];
-            const returnFlights: TBOFlight[] = [];
-
-            allFlights.forEach((flight: TBOFlight) => {
-              const outboundLegs = flight.flightLegs.filter(leg => leg.tripType === 'OUTBOUND');
-              const returnLegs = flight.flightLegs.filter(leg => leg.tripType === 'RETURN');
-
-              if (outboundLegs.length > 0) {
-                outboundFlights.push({
-                  ...flight,
-                  flightLegs: outboundLegs
-                });
-              }
-
-              if (returnLegs.length > 0) {
-                returnFlights.push({
-                  ...flight,
-                  flightLegs: returnLegs
-                });
-              }
+          // Create separate flight object for outbound if it has OUTBOUND legs
+          if (outboundLegs.length > 0) {
+            outboundFlights.push({
+              ...flight,
+              flightLegs: outboundLegs
             });
-
-            dispatch(setOnwardFlights(outboundFlights));
-            dispatch(setReturnFlights(returnFlights));
           }
-        } else {
-          // No flights and no search params, set empty arrays
-          dispatch(setOnwardFlights([]));
-          dispatch(setReturnFlights([]));
-        }
-      }
-    };
 
-    initializeFlights();
-  }, [dispatch, onwardFlights]); // Remove onwardFlights dependency if it causes issues
+          // Create separate flight object for return if it has RETURN legs
+          if (returnLegs.length > 0) {
+            returnFlights.push({
+              ...flight,
+              flightLegs: returnLegs
+            });
+          }
+        });
+
+        dispatch(setOnwardFlights(outboundFlights));
+        dispatch(setReturnFlights(returnFlights));
+      }
+    } else {
+      dispatch(setOnwardFlights([]));
+      dispatch(setReturnFlights([]));
+    }
+  }
 
   useEffect(() => {
     const currentFlights = currentStep === 'return' ? returnFlights : onwardFlights;
@@ -148,11 +80,13 @@ function Results() {
   }, []);
 
   const handleStepChange = (newStep: 'outbound' | 'return' | 'summary') => {
+    // Only allow return step if return flights are available
     if (newStep === 'return' && (!returnFlights || returnFlights.length === 0)) {
       return;
     }
     dispatch(setCurrentStep(newStep));
 
+    // Reset filtered flights when switching steps
     const currentFlights = newStep === 'return' ? returnFlights : onwardFlights;
     setFilteredFlights(currentFlights || []);
   };
@@ -192,7 +126,7 @@ function Results() {
           {/* Main Content - Results */}
           <Box sx={{ flex: 1, overflow: 'hidden' }}>
             <Paper
-              elevation={1}
+              elevation={0}
               sx={{
                 mx: 3,
                 mt: 2,
