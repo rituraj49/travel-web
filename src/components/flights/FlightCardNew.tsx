@@ -1,17 +1,19 @@
-import { Box, Card, CardContent, Typography, Chip, Button, Divider, Avatar, useMediaQuery, useTheme, Tooltip } from "@mui/material";
+import { Box, Card, CardContent, Typography, Chip, Button, Divider, Avatar, useMediaQuery, useTheme, Stack, Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../redux/store/hooks";
-import { setSelectedFlight } from "../../redux/slices/bookingSlice";
-import { setSelectedOutboundFlight, setSelectedReturnFlight, setCurrentStep } from "../../redux/slices/flightSearchSlice";
+import { setSelectedFlight, fetchFareQuote } from "../../redux/slices/bookingSlice";
+import { setSelectedOutboundFlight, setSelectedReturnFlight, setCurrentStep, resetSearch } from "../../redux/slices/flightSearchSlice";
 import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoff';
 import FlightLandIcon from '@mui/icons-material/FlightLand';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import AirplanemodeActiveIcon from '@mui/icons-material/AirplanemodeActive';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import { getAirlineLogo, extractCarrierCode } from "../../utils/airlineLogos";
-import { formatDateTime, formatDurationString, formatTime24 } from "../../utils/dateFormatter";
+import { formatDateTime, formatDateWithWeekday, formatDurationString, formatTime24 } from "../../utils/dateFormatter";
 import { useTranslation } from "react-i18next";
 import type { TBOFlight } from "../../types/flightTypes";
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ConnectingAirportsIcon from '@mui/icons-material/ConnectingAirports';
 import { legsPerTrip } from "../../utils/bookingUtils";
 
 // Helper function to calculate boarding time (typically 30-45 minutes before departure)
@@ -54,7 +56,7 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
   const isSmallScreen = useMediaQuery(theme.breakpoints.down('sm'));
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { params, selectedOutboundFlight, returnFlights } = useAppSelector((state) => state.flightSearch);
+  const { params, selectedOutboundFlight, selectedReturnFlight, traceId, returnFlights } = useAppSelector((state) => state.flightSearch);
 
   // const outboundFlights = flight.flightLegs.map((leg: any, index: number) => )
   const handleSelectFlight = () => {
@@ -158,9 +160,6 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
             const flightLegsPerTrip = tripsMap[tripNo];
             const firstLeg = flightLegsPerTrip[0];
             const lastLeg = flightLegsPerTrip[flightLegsPerTrip.length - 1];
-            const formattedFlightNumber = firstLeg.flightNumber
-              ? `${firstLeg.carrierCode || ''}${firstLeg.carrierCode ? ' ' : ''}${firstLeg.flightNumber}`
-              : '';
 
             const primaryCarrierCode = extractCarrierCode(firstLeg.carrierCode || firstLeg.carrierName || '');
             const primaryCarrierLogo = getAirlineLogo(primaryCarrierCode);
@@ -220,19 +219,6 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
                     }}>
                       {firstLeg.carrierName}
                     </Typography>
-                    {formattedFlightNumber && (
-                      <Typography
-                        variant="caption"
-                        sx={{
-                          fontWeight: 500,
-                          color: 'text.secondary',
-                          fontSize: { xs: '0.55rem', sm: '0.6rem' },
-                          textTransform: 'uppercase'
-                        }}
-                      >
-                        Flight No: {formattedFlightNumber}
-                      </Typography>
-                    )}
                   </Box>
                   {/* Mobile: Show stops in header */}
                   <Box sx={{ display: { xs: 'flex', sm: 'none' }, alignItems: 'center', gap: 0.5 }}>
@@ -376,75 +362,38 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
                     {
                       flightLegsPerTrip.map((leg: any, index: number) => {
                         if (!leg.layoverDuration || index >= flightLegsPerTrip.length - 1) return null;
-                        const nextLeg = flightLegsPerTrip[index + 1];
-                        const layoverCity = leg.arrivalCityName ? `${leg.arrivalCityName} (${leg.arrivalAirport})` : leg.arrivalAirport;
-                        const nextFlightNumber = nextLeg
-                          ? `${nextLeg.carrierCode || ''}${nextLeg.carrierCode && nextLeg.flightNumber ? ' ' : ''}${nextLeg.flightNumber || ''}`
-                          : '';
                         return (
-                          <Tooltip
-                            key={`${leg.legNo}-${index}`}
-                            arrow
-                            placement="top"
-                            enterTouchDelay={0}
-                            title={
-                              <Box sx={{ px: 0.5 }}>
-                                <Typography variant="caption" sx={{ fontWeight: 700, display: 'block' }}>
-                                  {t('checkBooking.layover')} · {leg.layoverDuration}
-                                </Typography>
-                                <Typography variant="caption" sx={{ display: 'block' }}>
-                                  Arrived: {layoverCity} · {formatDateTime(leg.arrivalDateTime)}
-                                </Typography>
-                                {nextLeg && (
-                                  <>
-                                    <Typography variant="caption" sx={{ display: 'block' }}>
-                                      Next Flight: {nextFlightNumber || 'TBD'} → {nextLeg.arrivalCityName ? `${nextLeg.arrivalCityName} (${nextLeg.arrivalAirport})` : nextLeg.arrivalAirport}
-                                    </Typography>
-                                    <Typography variant="caption" sx={{ display: 'block' }}>
-                                      Departs: {formatDateTime(nextLeg.departureDateTime)} {nextLeg.departureTerminal ? `• Terminal ${nextLeg.departureTerminal}` : ''}
-                                    </Typography>
-                                    {nextLeg.baggage && (
-                                      <Typography variant="caption" sx={{ display: 'block' }}>
-                                        Baggage: {nextLeg.baggage}
-                                      </Typography>
-                                    )}
-                                  </>
-                                )}
-                              </Box>
-                            }
+                          <Box
+                            key={index}
+                            sx={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              gap: { xs: 0.2, sm: 0.5 },
+                              py: { xs: 0.1, sm: 0.3 },
+                              px: { xs: 0.5, sm: 0.75 },
+                              mb: { xs: 0.1, sm: 0.3 },
+                              bgcolor: 'white',
+                              borderRadius: { xs: 0.5, sm: 0.75 },
+                              border: '1px solid',
+                              borderColor: 'grey.300',
+                              width: 'fit-content',
+                              mx: 'auto'
+                            }}
                           >
-                            <Box
-                              sx={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: { xs: 0.2, sm: 0.5 },
-                                py: { xs: 0.1, sm: 0.3 },
-                                px: { xs: 0.5, sm: 0.75 },
-                                mb: { xs: 0.1, sm: 0.3 },
-                                bgcolor: 'white',
-                                borderRadius: { xs: 0.5, sm: 0.75 },
-                                border: '1px solid',
-                                borderColor: 'grey.300',
-                                width: 'fit-content',
-                                mx: 'auto',
-                                cursor: 'pointer'
-                              }}
-                            >
-                              <Typography variant="body2" sx={{ 
-                                color: 'text.secondary', 
-                                fontSize: { xs: '0.6rem', sm: '0.7rem' },
-                                lineHeight: { xs: 1.2, sm: 1.4 },
-                                whiteSpace: 'nowrap'
-                              }}>
-                                {isSmallScreen ? (
-                                  <>⏱ {leg.layoverDuration} @ {leg.arrivalAirport}</>
-                                ) : (
-                                  <><strong>{t('checkBooking.layover')}:</strong> {leg.layoverDuration} {t('checkBooking.at')} {leg.arrivalCityName ? `${leg.arrivalCityName} (${leg.arrivalAirport})` : leg.arrivalAirport}</>
-                                )}
-                              </Typography>
-                            </Box>
-                          </Tooltip>
+                            <Typography variant="body2" sx={{ 
+                              color: 'text.secondary', 
+                              fontSize: { xs: '0.6rem', sm: '0.7rem' },
+                              lineHeight: { xs: 1.2, sm: 1.4 },
+                              whiteSpace: 'nowrap'
+                            }}>
+                              {isSmallScreen ? (
+                                <>⏱ {leg.layoverDuration} @ {leg.arrivalAirport}</>
+                              ) : (
+                                <><strong>{t('checkBooking.layover')}:</strong> {leg.layoverDuration} {t('checkBooking.at')} {leg.arrivalCityName ? `${leg.arrivalCityName} (${leg.arrivalAirport})` : leg.arrivalAirport}</>
+                              )}
+                            </Typography>
+                          </Box>
                         );
                       })
                     }

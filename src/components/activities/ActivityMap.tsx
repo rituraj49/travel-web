@@ -8,7 +8,6 @@ import {
 } from '@react-google-maps/api';
 import { useState } from 'react';
 import type { Activity } from '../../types/activityTypes';
-import { theme } from '../../theme';
 
 interface ActivityMapProps {
   activities: any[];

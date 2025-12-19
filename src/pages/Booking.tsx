@@ -102,9 +102,6 @@ const Booking: React.FC = () => {
 
         dispatch(fetchFareQuote(fareQuoteRequestData)).unwrap().catch((error) => {
             console.error("Failed to fetch fare quote:", error);
-            alert("flight prices have changed, kindly select your flight again")
-            navigate("/results")
-            dispatch(setCurrentStep("outbound"));
         });
 
     }, []);

@@ -154,7 +154,7 @@ const CheckBooking: React.FC = () => {
           <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
             <TextField
               fullWidth
-              label={t("checkBooking.orderId")}
+              label={t("checkBooking.bookingId")}
               variant="outlined"
               value={bookingId}
               onChange={(e) => setBookingId(e.target.value)}

@@ -52,6 +52,7 @@ function BookingSummary ({
                         const fare = flight?.ticketFare;
                         return (
                             <>
+                            <Button onClick={()=>console.log(bookingData)}>bnook</Button>
                                 <Stack
                                     direction="row"
                                     justifyContent="space-between"

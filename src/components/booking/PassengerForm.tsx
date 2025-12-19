@@ -305,49 +305,8 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                       )}
                     </FormControl>
                   </Box>
-                
-                {/* <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
-                  <Box sx={{ flex: "1 1 200px", minWidth: 200 }}>
-                    <FormControl fullWidth error={!!errors.passengers[index]?.nationality}>
-                      <InputLabel>Issuance</InputLabel>
-                      <Select
-                        value={passenger.nationality}
-                        onChange={(e) => handlePassengerChange(index, "nationality", e.target.value)}
-                        label={t("booking.nationality")}
-                      >
-                        <MenuItem value="IN">India</MenuItem>
-                        <MenuItem value="US">United States</MenuItem>
-                        <MenuItem value="GB">United Kingdom</MenuItem>
-                      </Select>
-                      {errors.passengers[index]?.nationality && (
-                        <Typography variant="caption" color="error" sx={{ mt: 0.5, ml: 1.5 }}>
-                          {errors.passengers[index]?.nationality}
-                        </Typography>
-                      )}
-                    </FormControl>
-                  </Box> */}
 
                   <Box sx={{ flex: "1 1 200px", minWidth: 200 }}>
-                    <DatePicker
-                      label={t("booking.issuanceDate")}
-                      value={passenger.issuanceDate ? new Date(passenger.issuanceDate) : null}
-                      onChange={(newValue) =>
-                        handlePassengerChange(index, "issuanceDate", newValue ? newValue.toISOString().split("T")[0] : "")
-                      }
-                      disableFuture
-                      slotProps={{
-                        textField: {
-                          fullWidth: true,
-                          required: true,
-                          variant: "standard",
-                          error: !!errors.passengers[index]?.issuanceDate,
-                          helperText: errors.passengers[index]?.issuanceDate,
-                        },
-                      }}
-                    />
-                  </Box>
-
-                   <Box sx={{ flex: "1 1 200px", minWidth: 200 }}>
                     <DatePicker
                       label={t("booking.expiryDate")}
                       value={passenger.expiryDate ? new Date(passenger.expiryDate) : null}
@@ -366,7 +325,6 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                     />
                   </Box>
                 </Box>
-                
 
                 {/* Address Fields for Passenger */}
                 {/* <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
@@ -515,7 +473,7 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
 
             {/* Address Fields for Contact */}
             <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              {/* <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <Typography variant="h6" sx={{ fontWeight: 500, mt: 2 }}>
                   {t("booking.addressDetails")}
                 </Typography>
@@ -526,7 +484,7 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                 >
                   {t("booking.copyToAllTravelers")}
                 </Button>
-              </Box> */}
+              </Box>
               <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
                 <Box sx={{ flex: "1 1 300px", minWidth: 300 }}>
                   <TextField

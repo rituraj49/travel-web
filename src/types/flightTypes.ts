@@ -219,8 +219,6 @@ export interface Passenger {
   passport?: string;
   nationality?: string;
   expiryDate?: string;
-  issuanceDate?: string;
-//   issuanceCountry: string;
   addressLine1?: string; // Add address fields
   addressLine2?: string;
   city?: string;
@@ -249,7 +247,6 @@ export interface PassengerFormErrors {
     gender: string;
     nationality: string;
     expiryDate: string;
-    issuanceDate: string;
     // addressLine1: string;
     // city: string;
     // country: string;
