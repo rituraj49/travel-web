@@ -11,7 +11,6 @@ import robotAnimation from "../../assets/RobotBotAnimation.json";
 import { setFrom, setTo, setDepartureDate, setReturnDate, setAdults, setChildren, setInfants, setCurrentStep, setOnwardFlights, setReturnFlights, setTraceId, setSelectedOutboundFlight } from "../../redux/slices/flightSearchSlice";
 import { useAppDispatch } from "../../redux/store/hooks";
 import { resetBooking, setSelectedFlight } from "../../redux/slices/bookingSlice";
-import { config } from "../../config/api/api.config";
 
 // Types
 interface FlightParams {
@@ -119,8 +118,7 @@ interface Message {
 
 // Constants
 const DEFAULT_COORDS = { latitude: 51.5074, longitude: -0.1278 }; // London
-// const FLIGHT_API_BASE_URL = `http://localhost:8080/tbo/flights/search`;
-const FLIGHT_API_BASE_URL = `${config.api_url}/tbo/flights/search`;
+const FLIGHT_API_BASE_URL = "http://localhost:8080/tbo/flights/search";
 
 // Hardcoded activities for testing
 const activitiesMap = [
@@ -381,8 +379,7 @@ const ChatBot: React.FC = () => {
       }));
       const apiUserMessage = { role: userMessage.role, content: userMessage.text };
 
-      // const response = await fetch("http://localhost:8000", {
-      const response = await fetch(config.chatbot_url, {
+      const response = await fetch("http://localhost:8000", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

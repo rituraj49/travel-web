@@ -30,13 +30,13 @@ interface TravelerAndClassSelectorProps {
 const TravelerAndClassSelector = ({ fontSize }: TravelerAndClassSelectorProps) => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-  const { params, flightClasses, maxAdults, minAdults, maxChildren, minChildren, maxInfants, minInfants } =
+  const { params, flightClasses, maxAdults, minAdults, maxChildren, minChildren, maxInfants, minInfants } = 
     useAppSelector((state) => state.flightSearch);
-
+  
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
   const totalTravelers = params.adults + params.children + params.infants;
-
+  
   const formatTravelerText = () => {
     const count = totalTravelers;
     const classText = params.flightClass.replace('_', ' ');
@@ -65,17 +65,16 @@ const TravelerAndClassSelector = ({ fontSize }: TravelerAndClassSelectorProps) =
         InputProps={{
           readOnly: true,
           startAdornment: (
-            <Person sx={{
-              mr: { xs: 0.5, sm: 1 },
-              color: "action.active",
-              fontSize: { xs: 18, sm: 20 }
+            <Person sx={{ 
+              mr: { xs: 0.5, sm: 1 }, 
+              color: "action.active", 
+              fontSize: { xs: 18, sm: 20 } 
             }} />
           ),
         }}
         sx={{
           '& .MuiInputBase-root': {
-            height: { xs: '32px', sm: '40px' },
-            '& fieldset': { border: 'none' } // Remove border
+            height: { xs: '32px', sm: '40px' }
           },
           '& .MuiInputBase-input': {
             cursor: 'pointer',
@@ -137,9 +136,9 @@ const TravelerAndClassSelector = ({ fontSize }: TravelerAndClassSelectorProps) =
             <IconButton
               size="small"
               disabled={params.adults >= maxAdults}
-              onClick={() => {
+              onClick={() => { 
                 dispatch(addPassenger({ travelerType: "ADULT" }));
-                dispatch(setAdults(Math.min(maxAdults, params.adults + 1)))
+                dispatch(setAdults(Math.min(maxAdults, params.adults + 1))) 
               }}
               sx={{
                 borderRadius: "50%",

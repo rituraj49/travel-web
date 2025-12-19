@@ -17,7 +17,7 @@ import CancelIcon from "@mui/icons-material/Cancel";
 import { getAirlineLogo } from "../../utils/airlineLogos";
 
 interface BookingSummaryProps {
-    bookingData: any
+    bookingData: any[]
 }
 function BookingSummary({
     bookingData

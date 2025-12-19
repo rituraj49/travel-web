@@ -4,23 +4,26 @@ import AdminHome from "../pages/admin/AdminHome"
 import AdminLogin from "../pages/admin/AdminLogin"
 import AdminBookings from "../pages/admin/AdminBookings"
 import AdminProtectedRoute from "./AdminProtectedRoute"
+import PriceRuleAdmin from "../pages/admin/PriceRuleAdmin"
+
 
 function AdminRoutes() {
   return (
     <>
-        <Routes>
-            <Route path="admin">
-                <Route path="login" element={<AdminLogin />} />
-                <Route element={
-                  // <AdminProtectedRoute>
-                    <AdminLayout />
-                  // </AdminProtectedRoute>
-                  } >
-                    <Route index element={<AdminHome />} />
-                    <Route path="bookings" element={<AdminBookings />} />
-                </Route>
-            </Route>
-        </Routes>
+      <Routes>
+        <Route path="admin">
+          <Route path="login" element={<AdminLogin />} />
+          <Route element={
+            // <AdminProtectedRoute>
+            <AdminLayout />
+            // </AdminProtectedRoute>
+          } >
+            <Route index element={<AdminHome />} />
+            <Route path="bookings" element={<AdminBookings />} />
+            <Route path="price-rules" element={<PriceRuleAdmin />} />
+          </Route>
+        </Route>
+      </Routes>
     </>
   )
 }
