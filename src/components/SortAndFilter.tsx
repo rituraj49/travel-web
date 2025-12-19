@@ -64,16 +64,13 @@ function SortAndFilter<T = any>({
       Object.entries(filters).forEach(([key, value]) => {
         if (value !== null && value !== undefined && value !== '') {
           result = result.filter((item) => {
-            console.log("Filtering item:", item, "by", key, "with value", value);
             const itemValue = item[key as keyof T];
 
             if (Array.isArray(value)) {
-              console.log('array value filter:', value, itemValue);
               return value.includes(itemValue);
             }
 
             if (typeof value === 'object' && value.min !== undefined && value.max !== undefined) {
-              console.log('range value filter:', value, itemValue);
               return itemValue >= value.min && itemValue <= value.max;
             }
 
