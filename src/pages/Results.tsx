@@ -4,71 +4,144 @@ import { useAppDispatch, useAppSelector } from "../redux/store/hooks";
 import FlightSortAndFilter from "../components/FlightSortAndFilter";
 import FetchFlights from "../components/flights/FetchFlights";
 import FlightSearchBar from "../components/flights/FlightSearchBar";
-import { setOnwardFlights, setReturnFlights, setCurrentStep } from "../redux/slices/flightSearchSlice";
+import {
+  setOnwardFlights, setReturnFlights, setCurrentStep, setFrom, setTo, setDepartureDate,
+  setReturnDate,
+  setAdults,
+  setChildren,
+  setInfants,
+  searchFlights
+} from "../redux/slices/flightSearchSlice";
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoff';
 import FlightLandIcon from '@mui/icons-material/FlightLand';
 import SummarizeIcon from '@mui/icons-material/Summarize';
 import { useTranslation } from "react-i18next";
-import type { TBOFlight } from "../types/flightTypes";
+import type { TBOFlight, FlightSearchApiParams } from "../types/flightTypes";
 
 function Results() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-  const { onwardFlights, returnFlights, currentStep, selectedOutboundFlight, selectedReturnFlight } = useAppSelector((state) => state.flightSearch);
+<<<<<<< HEAD
+  const { onwardFlights, returnFlights, currentStep, selectedOutboundFlight, selectedReturnFlight, params } = useAppSelector((state) => state.flightSearch);
+=======
+  const { params, onwardFlights, returnFlights, currentStep, selectedOutboundFlight, selectedReturnFlight } = useAppSelector((state) => state.flightSearch);
+  const isOneWay = !params.returnDate;
+>>>>>>> f48fa0962af52237026178ecd2fadd64a08ff046
   const [filteredFlights, setFilteredFlights] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
 
-  if(!onwardFlights || onwardFlights.length === 0) {
-    const flights = localStorage.getItem("flights");
-    if (flights) {
-      const flightData = JSON.parse(flights);
-      const flightsAvailable = flightData.flightsAvailable;
-      
-      // Check if response is domestic (has inboundFlights array) or international (all in outboundFlights)
-      const hasInboundFlights = flightsAvailable?.inboundFlights && Array.isArray(flightsAvailable.inboundFlights);
-      
-      if (hasInboundFlights) {
-        // Domestic flights: separate arrays for outbound and inbound
-        dispatch(setOnwardFlights(flightsAvailable.outboundFlights || []));
-        dispatch(setReturnFlights(flightsAvailable.inboundFlights || []));
-      } else {
-        // International flights: all flights in outboundFlights, differentiated by tripType
-        const allFlights = flightsAvailable?.outboundFlights || [];
-        
-        // Split each flight into separate outbound and return flights based on tripType
-        const outboundFlights: TBOFlight[] = [];
-        const returnFlights: TBOFlight[] = [];
-        
-        allFlights.forEach((flight) => {
-          // Split legs by tripType
-          const outboundLegs = flight.flightLegs.filter(leg => leg.tripType === 'OUTBOUND');
-          const returnLegs = flight.flightLegs.filter(leg => leg.tripType === 'RETURN');
-          
-          // Create separate flight object for outbound if it has OUTBOUND legs
-          if (outboundLegs.length > 0) {
-            outboundFlights.push({
-              ...flight,
-              flightLegs: outboundLegs
-            });
-          }
-          
-          // Create separate flight object for return if it has RETURN legs
-          if (returnLegs.length > 0) {
-            returnFlights.push({
-              ...flight,
-              flightLegs: returnLegs
-            });
-          }
-        });
-        
-        dispatch(setOnwardFlights(outboundFlights));
-        dispatch(setReturnFlights(returnFlights));
+  useEffect(() => {
+    const initializeFlights = async () => {
+      const chatbotSearch = localStorage.getItem("chatbotFlightSearch");
+
+      // PRIORITY: If we have chatbot search params, use them
+      if (chatbotSearch) {
+        setIsLoading(true);
+        const searchParams = JSON.parse(chatbotSearch);
+
+        console.log('Processing chatbot search:', searchParams);
+
+        const formatDateForRedux = (dateString: string): Date => {
+          return new Date(dateString);
+        };
+
+        // Update Redux store with chatbot params
+        dispatch(setFrom(searchParams.origin));
+        dispatch(setTo(searchParams.destination));
+        dispatch(setDepartureDate(formatDateForRedux(searchParams.departureDate)));
+
+        if (searchParams.returnDate) {
+          dispatch(setReturnDate(formatDateForRedux(searchParams.returnDate)));
+        }
+
+        dispatch(setAdults(searchParams.adults));
+        dispatch(setChildren(searchParams.children));
+        dispatch(setInfants(searchParams.infants));
+
+        // Clear any existing flights
+        dispatch(setOnwardFlights([]));
+        dispatch(setReturnFlights([]));
+
+        // Build API parameters
+        const apiParams: FlightSearchApiParams = {
+          originLocationCode: searchParams.origin,
+          destinationLocationCode: searchParams.destination,
+          departureDate: searchParams.departureDate,
+          returnDate: searchParams.returnDate || '',
+          adults: searchParams.adults.toString(),
+          children: searchParams.children.toString(),
+          infants: searchParams.infants.toString(),
+          travelClass: "ECONOMY",
+          maxPrice: '140000',
+          currencyCode: 'INR',
+          max: '50',
+          nonStop: "false"
+        };
+
+        try {
+          await dispatch(searchFlights(apiParams)).unwrap();
+          // Clean up the chatbot search flag immediately after successful search
+          localStorage.removeItem('chatbotFlightSearch');
+        } catch (error) {
+          console.error("Failed to search flights:", error);
+          // Even on error, clean up to prevent infinite loops
+          localStorage.removeItem('chatbotFlightSearch');
+        } finally {
+          setIsLoading(false);
+        }
       }
-    } else {
-      dispatch(setOnwardFlights([]));
-      dispatch(setReturnFlights([]));
-    }
-  }
+      // SECONDARY: Check for existing flights in localStorage (regular flow)
+      else if (!onwardFlights || onwardFlights.length === 0) {
+        const flights = localStorage.getItem("flights");
+
+        if (flights) {
+          const flightData = JSON.parse(flights);
+          const flightsAvailable = flightData.flightsAvailable;
+
+          // Process flight data (your existing logic)
+          const hasInboundFlights = flightsAvailable?.inboundFlights && Array.isArray(flightsAvailable.inboundFlights);
+
+          if (hasInboundFlights) {
+            dispatch(setOnwardFlights(flightsAvailable.outboundFlights || []));
+            dispatch(setReturnFlights(flightsAvailable.inboundFlights || []));
+          } else {
+            const allFlights = flightsAvailable?.outboundFlights || [];
+            const outboundFlights: TBOFlight[] = [];
+            const returnFlights: TBOFlight[] = [];
+
+            allFlights.forEach((flight: TBOFlight) => {
+              const outboundLegs = flight.flightLegs.filter(leg => leg.tripType === 'OUTBOUND');
+              const returnLegs = flight.flightLegs.filter(leg => leg.tripType === 'RETURN');
+
+              if (outboundLegs.length > 0) {
+                outboundFlights.push({
+                  ...flight,
+                  flightLegs: outboundLegs
+                });
+              }
+
+              if (returnLegs.length > 0) {
+                returnFlights.push({
+                  ...flight,
+                  flightLegs: returnLegs
+                });
+              }
+            });
+
+            dispatch(setOnwardFlights(outboundFlights));
+            dispatch(setReturnFlights(returnFlights));
+          }
+        } else {
+          // No flights and no search params, set empty arrays
+          dispatch(setOnwardFlights([]));
+          dispatch(setReturnFlights([]));
+        }
+      }
+    };
+
+    initializeFlights();
+  }, [dispatch, onwardFlights]); // Remove onwardFlights dependency if it causes issues
 
   useEffect(() => {
     const currentFlights = currentStep === 'return' ? returnFlights : onwardFlights;
@@ -80,13 +153,16 @@ function Results() {
   }, []);
 
   const handleStepChange = (newStep: 'outbound' | 'return' | 'summary') => {
-    // Only allow return step if return flights are available
+<<<<<<< HEAD
     if (newStep === 'return' && (!returnFlights || returnFlights.length === 0)) {
+=======
+    // Prevent return step for one-way trips
+    if (newStep === 'return' && (isOneWay || !returnFlights || returnFlights.length === 0)) {
+>>>>>>> f48fa0962af52237026178ecd2fadd64a08ff046
       return;
     }
     dispatch(setCurrentStep(newStep));
-    
-    // Reset filtered flights when switching steps
+
     const currentFlights = newStep === 'return' ? returnFlights : onwardFlights;
     setFilteredFlights(currentFlights || []);
   };
@@ -94,42 +170,42 @@ function Results() {
   return (
     <>
       <Stack direction={"column"} alignContent={"center"}>
-        <Box sx={{alignContent: "center", mt: 2, ml: 3}}>
+        <Box sx={{ alignContent: "center", mt: 2, ml: 3 }}>
           <FlightSearchBar />
         </Box>
-        <Box sx={{ display: 'flex'}}>
+        <Box sx={{ display: 'flex' }}>
           {/* Left Sidebar - Filters */}
-          {((currentStep === 'outbound' && onwardFlights && onwardFlights.length > 0) || 
+          {((currentStep === 'outbound' && onwardFlights && onwardFlights.length > 0) ||
             (currentStep === 'return' && returnFlights && returnFlights.length > 0)) && (
-            <Box
-              sx={{
-                width: 320,
-                minWidth: 320,
-                bgcolor: 'background.paper',
-                borderRight: '1px solid',
-                borderColor: 'divider',
-                position: 'sticky',
-                top: 0,
-                mt: 2,
-                borderRadius: '20px',
-                ml: 2,
-                alignSelf: 'flex-start'
-              }}
-            >
-              <FlightSortAndFilter
-                flights={currentStep === 'return' ? returnFlights : onwardFlights}
-                onFilteredFlightsChange={handleFilteredFlightsChange}
-              />
-            </Box>
-          )}
+              <Box
+                sx={{
+                  width: 320,
+                  minWidth: 320,
+                  bgcolor: 'background.paper',
+                  borderRight: '1px solid',
+                  borderColor: 'divider',
+                  position: 'sticky',
+                  top: 0,
+                  mt: 2,
+                  borderRadius: '20px',
+                  ml: 2,
+                  alignSelf: 'flex-start'
+                }}
+              >
+                <FlightSortAndFilter
+                  flights={currentStep === 'return' ? returnFlights : onwardFlights}
+                  onFilteredFlightsChange={handleFilteredFlightsChange}
+                />
+              </Box>
+            )}
 
           {/* Main Content - Results */}
           <Box sx={{ flex: 1, overflow: 'hidden' }}>
-            <Paper 
-              elevation={0}
+            <Paper
+              elevation={1}
               sx={{
-                mx: 3, 
-                mt: 2, 
+                mx: 3,
+                mt: 2,
                 p: 2,
                 bgcolor: 'background.paper',
                 borderRadius: 3,
@@ -140,10 +216,10 @@ function Results() {
                 gap: 2
               }}
             >
-              <Typography 
-                variant="body2" 
-                sx={{ 
-                  fontWeight: 600, 
+              <Typography
+                variant="body2"
+                sx={{
+                  fontWeight: 600,
                   color: 'text.secondary',
                   mr: 1
                 }}
@@ -209,9 +285,9 @@ function Results() {
               </Box>
             </Paper>
             <Container maxWidth="lg" sx={{ py: 2 }}>
-              { currentStep === "outbound" && <FetchFlights filteredData={filteredFlights} /> }
-              { currentStep === "return" && <FetchFlights filteredData={filteredFlights} /> }
-              { currentStep === "summary" && (
+              {currentStep === "outbound" && <FetchFlights filteredData={filteredFlights} />}
+              {currentStep === "return" && <FetchFlights filteredData={filteredFlights} />}
+              {currentStep === "summary" && (
                 <Box sx={{ textAlign: 'center', py: 4 }}>
                   <Typography variant="h5" sx={{ mb: 2 }}>
                     {t("results.flightSummary")}

@@ -6,6 +6,7 @@ import FlightCardsContainerChatBot from "./FlightCardsContainerChatBot";
 import ActivityCardChatBot from "./ActivityCardChatBot";
 // import ActivitiesMap from "./ActivitiesMap";
 import ActivityMap from "../activities/ActivityMap";
+import robotAnimation from "../../../public/assets/skyhub/RobotBotAnimation.json";
 
 interface FlightParams {
   origin: string;
@@ -403,16 +404,72 @@ const ChatBot: React.FC = () => {
       return;
     }
 
-    const navigationState = {
-      from: origin.toUpperCase(),
-      to: destination.toUpperCase(),
-      departDate: date,
-      returnDate: returnDate || undefined,
-      adults: adults || 1,
-      children: children || 0,
-      tripType: returnDate ? "roundtrip" : "oneway",
+    // Clear any existing flight data first
+    localStorage.removeItem('flights');
+
+    // Format dates properly for Redux store and API
+    const formatDateForRedux = (dateString: string): Date => {
+      // If date is already in yyyy-MM-dd format, create date object directly
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
+        return new Date(dateString);
+      }
+      // If date includes time, parse it properly
+      return new Date(dateString);
     };
-    navigate("/results", { state: navigationState });
+
+    const formatDateForAPI = (dateString: string): string => {
+      // Ensure date is in yyyy-MM-dd format for API
+      const date = new Date(dateString);
+      return date.toISOString().split('T')[0];
+    };
+
+    // Get properly formatted dates
+    const departureDateForRedux = formatDateForRedux(flightParams.date);
+    const departureDateForAPI = formatDateForAPI(flightParams.date);
+
+    let returnDateForRedux: Date | null = null;
+    let returnDateForAPI: string | undefined = undefined;
+
+    if (flightParams.returnDate) {
+      returnDateForRedux = formatDateForRedux(flightParams.returnDate);
+      returnDateForAPI = formatDateForAPI(flightParams.returnDate);
+    }
+
+    // Update Redux store with the flight parameters from chatbot
+    dispatch(setFrom(flightParams.origin.toUpperCase()));
+    dispatch(setTo(flightParams.destination.toUpperCase()));
+    dispatch(setDepartureDate(departureDateForRedux));
+
+    if (returnDateForRedux) {
+      dispatch(setReturnDate(returnDateForRedux));
+    }
+
+    dispatch(setAdults(flightParams.adults || 1));
+    dispatch(setChildren(flightParams.children || 0));
+    dispatch(setInfants(flightParams.infants || 0));
+    dispatch(setCurrentStep('outbound'));
+
+    // Store flight params in localStorage for the results page to use
+    const searchParams = {
+      origin: flightParams.origin.toUpperCase(),
+      destination: flightParams.destination.toUpperCase(),
+      departureDate: departureDateForAPI, // Use formatted date for API
+      returnDate: returnDateForAPI,
+      adults: flightParams.adults || 1,
+      children: flightParams.children || 0,
+      infants: flightParams.infants || 0
+    };
+
+    localStorage.setItem('chatbotFlightSearch', JSON.stringify(searchParams));
+
+    // Force clear any existing flights in Redux store
+    dispatch(setOnwardFlights([]));
+    dispatch(setReturnFlights([]));
+
+    console.log('Navigating to results with params:', searchParams);
+
+    // Navigate to results page
+    navigate("/results");
   };
 
   const handleBookFlight = (flight: Flight, flightParams: FlightParams) => {
@@ -465,7 +522,11 @@ const ChatBot: React.FC = () => {
             zIndex: 1000,
           }}
         >
-          💬
+          <Lottie
+            animationData={robotAnimation}
+            loop={true}
+            style={{ width: "100%", height: "100%" }}
+          />
         </button>
       )}
 
@@ -554,7 +615,7 @@ const ChatBot: React.FC = () => {
                           />
                         ))}
                         {/* <ActivitiesMap activities={msg.activities} coordinates={msg.activityParams.coords} /> */}
-                         <ActivityMap activities={msg.activities} userLocation={msg.activityParams.coords} />
+                        <ActivityMap activities={msg.activities} userLocation={msg.activityParams.coords} />
                       </>
                     ) : (
                       <Paper
