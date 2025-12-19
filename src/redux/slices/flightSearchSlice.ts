@@ -265,6 +265,34 @@ const flightSearchSlice = createSlice({
                 const allFlights = flightsAvailable.outboundFlights;
                 
                 state.onwardFlights = allFlights;
+                // Split each flight into separate outbound and return flights based on tripType
+                // const outboundFlights: TBOFlight[] = [];
+                // const returnFlights: TBOFlight[] = [];
+                
+                // allFlights.forEach((flight) => {
+                //     // Split legs by tripType
+                //     const outboundLegs = flight.flightLegs.filter(leg => leg.tripType === 'OUTBOUND');
+                //     const returnLegs = flight.flightLegs.filter(leg => leg.tripType === 'RETURN');
+                    
+                //     // Create separate flight object for outbound if it has OUTBOUND legs
+                //     if (outboundLegs.length > 0) {
+                //         outboundFlights.push({
+                //             ...flight,
+                //             flightLegs: outboundLegs
+                //         });
+                //     }
+                    
+                //     // Create separate flight object for return if it has RETURN legs
+                //     if (returnLegs.length > 0) {
+                //         returnFlights.push({
+                //             ...flight,
+                //             flightLegs: returnLegs
+                //         });
+                //     }
+                // });
+                
+                // state.onwardFlights = outboundFlights;
+                // state.returnFlights = returnFlights;
             }
         })
         .addCase(searchFlights.rejected, (state, action) => {

@@ -292,7 +292,7 @@ function FlightSearchBar() {
         })
         .catch((err: any) => console.error("something went wrong with multicity flight search calll: ", err));;
       // TODO: Implement multicity API call
-      // alert("Multicity search functionality will be implemented soon!");
+      alert("Multicity search functionality will be implemented soon!");
       return;
     }
 
@@ -480,10 +480,7 @@ function FlightSearchBar() {
                       >
                         <DateCalendar
                           value={segment.date}
-                          onChange={(newDate: Date | null) => {
-                            console.log("Date selected: ", newDate);
-                            handleSegmentDateChange(newDate, segment.id);
-                          }}
+                          onChange={(newDate: Date | null) => handleSegmentDateChange(newDate, segment.id)}
                         />
                       </Paper>
                     )}
