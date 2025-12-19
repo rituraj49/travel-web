@@ -66,89 +66,112 @@ function PopularDestinations() {
   ];
 
   return (
-    <Container maxWidth="lg" sx={{ py: 0, mt: 5, border: 2, borderColor: 'secondary.main', borderRadius: 10, boxShadow: 1, p: 4 }}>
-      <Box sx={{ textAlign: 'center', mb: 4 }}>
-        <Typography
-          variant="h4"
-          sx={{
-            fontWeight: 'bold',
-            color: 'text.primary',
-            mb: 1,
-            fontFamily: '"Playfair Display", serif'
-          }}
-        >
-          {t('destinations.popularDestinations')}
-        </Typography>
-        <Typography variant="body1" color="text.secondary">
-          {t('destinations.discoverPlaces')}
-        </Typography>
-      </Box>
-
-      <Box sx={{
-        display: 'grid',
-        gridTemplateColumns: {
-          xs: 'repeat(2, 1fr)',
-          sm: 'repeat(3, 1fr)',
-          md: 'repeat(4, 1fr)',
-          lg: 'repeat(6, 1fr)'
-        },
-        gap: 2
-      }}>
-        {destinations.map((destination) => (
-          <Card
-            key={destination.id}
+    <Box sx={{ bgcolor: 'white', py: { xs: 6, md: 10 } }}>
+      <Container maxWidth="xl">
+        {/* Section Header */}
+        <Box sx={{ textAlign: 'center', mb: 6 }}>
+          <Typography
+            variant="overline"
             sx={{
-              height: '100%',
-              cursor: 'pointer',
-              borderRadius: 4,
-              transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
-              '&:hover': {
-                transform: 'translateY(-2px)',
-                boxShadow: 2,
-                borderRadius: 4
-              }
+              color: '#6366f1',
+              fontWeight: 700,
+              letterSpacing: '0.1em',
+              fontSize: '0.875rem',
+              mb: 1,
+              display: 'block'
             }}
           >
-            <CardMedia
-              component="img"
-              height="120"
-              image={destination.image}
-              alt={destination.name}
-              sx={{ objectFit: 'cover' }}
-            />
-            <CardContent sx={{ p: 1.5 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
-                <LocationOnIcon sx={{ color: 'secondary.main', fontSize: '14px', mr: 0.25 }} />
-                <Typography
-                  variant="subtitle1"
-                  sx={{
-                    fontWeight: 'bold',
-                    color: 'text.primary',
-                    fontFamily: '"Playfair Display", serif',
-                    fontSize: '0.9rem'
-                  }}
-                >
-                  {t(`destinations.${destination.name.toLowerCase().replace(' ', '')}.name`)}
+            EXPLORE THE WORLD
+          </Typography>
+          <Typography
+            variant="h3"
+            sx={{
+              fontWeight: 800,
+              color: '#1e293b',
+              mb: 2,
+              fontSize: { xs: '2rem', md: '2.5rem' }
+            }}
+          >
+            {t('destinations.popularDestinations')}
+          </Typography>
+          <Typography
+            variant="body1"
+            sx={{
+              color: '#64748b',
+              maxWidth: '600px',
+              mx: 'auto',
+              fontSize: '1.1rem'
+            }}
+          >
+            {t('destinations.discoverPlaces')}
+          </Typography>
+        </Box>
+
+        <Box sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: 'repeat(2, 1fr)',
+            sm: 'repeat(3, 1fr)',
+            md: 'repeat(4, 1fr)',
+            lg: 'repeat(6, 1fr)'
+          },
+          gap: 2
+        }}>
+          {destinations.map((destination) => (
+            <Card
+              key={destination.id}
+              sx={{
+                height: '100%',
+                cursor: 'pointer',
+                borderRadius: 4,
+                transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
+                '&:hover': {
+                  transform: 'translateY(-2px)',
+                  boxShadow: 2,
+                  borderRadius: 4
+                }
+              }}
+            >
+              <CardMedia
+                component="img"
+                height="120"
+                image={destination.image}
+                alt={destination.name}
+                sx={{ objectFit: 'cover' }}
+              />
+              <CardContent sx={{ p: 1.5 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
+                  <LocationOnIcon sx={{ color: 'secondary.main', fontSize: '14px', mr: 0.25 }} />
+                  <Typography
+                    variant="subtitle1"
+                    sx={{
+                      fontWeight: 'bold',
+                      color: 'text.primary',
+                      fontFamily: '"Playfair Display", serif',
+                      fontSize: '0.9rem'
+                    }}
+                  >
+                    {t(`destinations.${destination.name.toLowerCase().replace(' ', '')}.name`)}
+                  </Typography>
+                </Box>
+
+                <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, display: 'block' }}>
+                  {t(`destinations.${destination.name.toLowerCase().replace(' ', '')}.country`)}
                 </Typography>
-              </Box>
 
-              <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, display: 'block' }}>
-                {t(`destinations.${destination.name.toLowerCase().replace(' ', '')}.country`)}
-              </Typography>
+                <Typography variant="caption" sx={{ mb: 1, color: 'text.secondary', display: 'block', fontSize: '0.7rem' }}>
+                  {t(`destinations.${destination.name.toLowerCase().replace(' ', '')}.description`)}
+                </Typography>
 
-              <Typography variant="caption" sx={{ mb: 1, color: 'text.secondary', display: 'block', fontSize: '0.7rem' }}>
-                {t(`destinations.${destination.name.toLowerCase().replace(' ', '')}.description`)}
-              </Typography>
-
-              <Typography variant="subtitle2" sx={{ color: 'secondary.main', fontWeight: 'bold', fontSize: '0.8rem' }}>
-                {t('destinations.from')} {destination.price}
-              </Typography>
-            </CardContent>
-          </Card>
-        ))}
-      </Box>
-    </Container>
-  );
+                <Typography variant="subtitle2" sx={{ color: 'secondary.main', fontWeight: 'bold', fontSize: '0.8rem' }}>
+                  {t('destinations.from')} {destination.price}
+                </Typography>
+              </CardContent>
+            </Card>
+          ))}
+        </Box>
+      </Container>
+      );
 }
 
-export default PopularDestinations;
+      export default PopularDestinations;
