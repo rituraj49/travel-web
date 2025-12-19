@@ -12,7 +12,6 @@ import {
   Chip
 } from '@mui/material';
 import TimeSlider from './commons/TimeSlider';
-import { getNestedValue } from '../utils/commons';
 
 // Generic types for maximum reusability
 export interface SortOption<T = any> {
@@ -50,8 +49,7 @@ function SortAndFilter<T = any>({
   defaultSort,
   customFilterLogic
 }: SortAndFilterProps<T>) {
-  const [sortBy, setSortBy
-  ] = useState<SortOption<T> | null>(defaultSort || null);
+  const [sortBy, setSortBy] = useState<SortOption<T> | null>(defaultSort || null);
   const [filters, setFilters] = useState<Record<string, any>>({});
 
   // Apply sorting and filtering
@@ -66,13 +64,16 @@ function SortAndFilter<T = any>({
       Object.entries(filters).forEach(([key, value]) => {
         if (value !== null && value !== undefined && value !== '') {
           result = result.filter((item) => {
+            console.log("Filtering item:", item, "by", key, "with value", value);
             const itemValue = item[key as keyof T];
 
             if (Array.isArray(value)) {
+              console.log('array value filter:', value, itemValue);
               return value.includes(itemValue);
             }
 
             if (typeof value === 'object' && value.min !== undefined && value.max !== undefined) {
+              console.log('range value filter:', value, itemValue);
               return itemValue >= value.min && itemValue <= value.max;
             }
 
@@ -345,10 +346,8 @@ function SortAndFilter<T = any>({
             value={sortBy ? `${String(sortBy.key)}-${sortBy.direction}` : ''}
             label="Sort by"
             onChange={(e) => {
-              console.log("Sort option changed to:", e.target.value);
               const [key, direction] = e.target.value.split('-');
               const option = sortOptions.find(opt => String(opt.key) === key && opt.direction === direction);
-              console.log("Matched sort option:", option);
               if (option) handleSortChange(option);
             }}
             sx={{ borderRadius: '8px' }}
