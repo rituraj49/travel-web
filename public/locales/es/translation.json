@@ -26,14 +26,8 @@
         "traveler_one": "{{count}} Viajero",
         "traveler_other": "{{count}} Viajeros",
         "class": "Clase",
-        "travelersAndClass": "Pasajeros, Clase",
         "searchButton": "Buscar Vuelos",
-        "searching": "Buscando...",
-        "trip": "Viaje",
-        "fromPlaceholder": "Desde",
-        "toPlaceholder": "Hacia",
-        "selectDate": "Seleccionar fecha",
-        "addAnotherTrip": "Agregar Otro Viaje"
+        "searching": "Buscando..."
     },
     "results": {
         "header": "Resultados de Vuelos",

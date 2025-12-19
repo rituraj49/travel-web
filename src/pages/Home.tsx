@@ -12,7 +12,7 @@ function Home() {
     <>
     <Box
       sx={{
-        minHeight: "68vh",
+        minHeight: "58vh",
         // backgroundImage: "url('/assets/skyhub/flightsearch-1.png')",
         // backgroundImage: `url('${imagepath')`,
         backgroundImage: `url('${backgroundImage}')`,
@@ -24,16 +24,16 @@ function Home() {
         alignItems: "center",
         justifyContent: "flex-start",
         px: 2,
-        py: 8,
-        pt: 10,
+        py: 6,
+        pt: 8,
         borderRadius: "0 0 24px 24px",
       }}
     >
     {/* Header Section */}
     <Box sx={{ 
       textAlign: "center", 
-      mb: 3, 
-      maxWidth: "1200px",
+      mb: 2, 
+      maxWidth: "1000px",
       mx: "auto",
       // px: 2
     }}>

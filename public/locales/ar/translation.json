@@ -26,14 +26,8 @@
         "traveler_one": "{{count}} مسافر",
         "traveler_other": "{{count}} مسافرين",
         "class": "الدرجة",
-        "travelersAndClass": "الركاب، درجة المقصورة",
         "searchButton": "ابحث عن رحلات",
-        "searching": "جاري البحث...",
-        "trip": "رحلة",
-        "fromPlaceholder": "من",
-        "toPlaceholder": "إلى",
-        "selectDate": "اختر التاريخ",
-        "addAnotherTrip": "إضافة رحلة أخرى"
+        "searching": "جاري البحث..."
     },
     "results": {
         "header": "نتائج الرحلات",

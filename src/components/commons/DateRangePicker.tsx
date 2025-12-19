@@ -9,11 +9,9 @@ interface DateRangePickerProps {
     setStartDate: (x: any) => {};
     endDate: Date | null;
     setEndDate: (x: any) => {};
-    fontSize?: string;
-    oneWay?: boolean;
 }
 export default function DateRangePicker(
-    {startDate, setStartDate, endDate, setEndDate, fontSize, oneWay = false}: DateRangePickerProps
+    {startDate, setStartDate, endDate, setEndDate}: DateRangePickerProps
 ) {
     const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
     const [hoverDate, setHoverDate] = React.useState<Date | null>(null);
@@ -29,36 +27,28 @@ export default function DateRangePicker(
     };
 
     const handleSelectDate = (date: Date | null) => {
-        if (oneWay) {
-            // One-way: only set start date and close immediately
-            setStartDate(date);
-            setEndDate(null);
-            handleClose();
-        } else {
-            // Round trip: allow selecting both dates
-            if (!startDate || (startDate && endDate)) {
-                // first click resets the range
+        if (!startDate || (startDate && endDate)) {
+        // first click resets the range
+        setStartDate(date);
+        setEndDate(null);
+        } else if (startDate && !endDate) {
+            if(date) {
+                if (isBefore(date, startDate)) {
+                setEndDate(startDate);
                 setStartDate(date);
-                setEndDate(null);
-            } else if (startDate && !endDate) {
-                if(date) {
-                    if (isBefore(date, startDate)) {
-                        setEndDate(startDate);
-                        setStartDate(date);
-                    } else {
-                        setEndDate(date);
-                    }
+                } else {
+                setEndDate(date);
                 }
-                handleClose();
             }
+            handleClose();
         }
     };
 
     const renderDay = (pickersDayProps: any) => {
         const { day } = pickersDayProps;
         const isSelectedStart = startDate && isSameDay(day, startDate);
-        const isSelectedEnd = !oneWay && endDate && isSameDay(day, endDate);
-        const inRange = !oneWay &&
+        const isSelectedEnd = endDate && isSameDay(day, endDate);
+        const inRange =
         startDate &&
         (endDate || hoverDate) &&
         isAfter(day, startDate) &&
@@ -67,7 +57,7 @@ export default function DateRangePicker(
     return (
         <PickersDay
               {...pickersDayProps}
-              onMouseEnter={oneWay ? undefined : () => setHoverDate(day)}
+              onMouseEnter={() => setHoverDate(day)}
               sx={{
                 bgcolor: isSelectedStart || isSelectedEnd ? "primary.main" : inRange ? "primary.light" : undefined,
                 color: isSelectedStart || isSelectedEnd ? "white" : undefined,
@@ -97,11 +87,6 @@ export default function DateRangePicker(
             <TextField 
                 onClick={handleClick}
                 value={formatRange()}
-                sx={fontSize ? {
-                    '& .MuiInputBase-input': {
-                        fontSize: fontSize,
-                    }
-                } : undefined}
             />
             <Popover
                 open={open}

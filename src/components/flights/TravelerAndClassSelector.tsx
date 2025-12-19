@@ -25,11 +25,7 @@ import {
 } from "../../redux/slices/flightSearchSlice";
 import { useTranslation } from "react-i18next";
 
-interface TravelerAndClassSelectorProps {
-  fontSize?: string;
-}
-
-const TravelerAndClassSelector = ({ fontSize }: TravelerAndClassSelectorProps) => {
+const TravelerAndClassSelector = () => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const { params, flightClasses, maxAdults, minAdults, maxChildren, minChildren, maxInfants, minInfants } = 
@@ -73,7 +69,6 @@ const TravelerAndClassSelector = ({ fontSize }: TravelerAndClassSelectorProps) =
         sx={{
           '& .MuiInputBase-input': {
             cursor: 'pointer',
-            fontSize: fontSize || undefined,
           },
         }}
       />

@@ -1,13 +1,11 @@
 const CLIENT_CONFIG = {
     skyhub: {
-        backgroundImage: "/assets/skyhub/flightsearch-2.jpg",
-        logoImage: "/assets/skyhub/logo.png",
-        favicon: "/assets/skyhub/favicon.png"
+        backgroundImage: "/assets/skyhub/flightsearch-1.png",
+        logoImage: "/assets/skyhub/logo.png"
     },
     client2: {
-        backgroundImage: "/assets/client2/flightsearch-2.jpg",
-        logoImage: "/assets/skyhub/logo.png",
-        favicon: "/assets/skyhub/favicon.png"
+        backgroundImage: "/assets/client2/flightsearch-1.png",
+        logoImage: "/assets/skyhub/logo.png"
     }
 }
 
