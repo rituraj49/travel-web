@@ -9,10 +9,9 @@ interface DateRangePickerProps {
     setStartDate: (x: any) => {};
     endDate: Date | null;
     setEndDate: (x: any) => {};
-    fontSize?: string;
 }
 export default function DateRangePicker(
-    { startDate, setStartDate, endDate, setEndDate, fontSize }: DateRangePickerProps
+    { startDate, setStartDate, endDate, setEndDate }: DateRangePickerProps
 ) {
     const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
     const [hoverDate, setHoverDate] = React.useState<Date | null>(null);
