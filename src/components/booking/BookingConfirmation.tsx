@@ -100,7 +100,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
       const flightOrderParams = {
         traceId: fareQuote?.[0]?.outboundFareQuote?.traceId || "",
         resultIndexOutbound: fareQuote?.[0]?.outboundFareQuote?.flightsAvailable?.flight?.[0]?.resultIndex || "",
-        resultIndexInbound: fareQuote?.[1]?.inboundFareQuote?.flightsAvailable?.flight?.[0]?.resultIndex || "",
+        resultIndexInbound: fareQuote?.[0]?.inboundFareQuote?.flightsAvailable?.flight?.[0]?.resultIndex || "",
         travelers: [
           ...travelers
         ]
