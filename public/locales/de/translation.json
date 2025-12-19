@@ -13,7 +13,6 @@
         "guest": "Gast"
     },
     "headerHome": "Finden Sie Ihren Perfekten Flug",
-    "headerHomeHotel": "Finden Sie Ihr Perfektes Hotel",
     "fsForm": {
         "roundTrip": "Hin- und Rückflug",
         "oneWay": "Nur Hinflug",
@@ -279,17 +278,6 @@
         "loading": "Aktivitäten werden geladen...",
         "noActivities": "Keine Aktivitäten gefunden",
         "error": "Fehler beim Laden der Aktivitäten"
-    },
-    "hotelSearch": {
-        "city": "Stadt",
-        "cityPlaceholder": "Stadt suchen (z.B. PAR)",
-        "radius": "Radius",
-        "unit": "Einheit",
-        "amenities": "Ausstattung",
-        "searchHotels": "Hotels suchen",
-        "searching": "Suche...",
-        "km": "KM",
-        "mile": "MEILE"
     },
     "common": {
         "loading": "Laden...",

@@ -13,8 +13,7 @@ function PaymentReturn() {
     const navigate = useNavigate();
     const [statusLoading, setStatusLoading] = useState(false);
     const [bookingLoading, setBookingLoading] = useState(false);
-    const [statusErrorMessage, setStatusErrorMessage] = useState<string | null>(null);
-    const [bookingErrorMessage, setBookingErrorMessage] = useState<string | null>(null);
+
     // useEffect(() => {
     //     console.log("txn id in params: ", txnid)
     //     const int = setInterval(() => {
@@ -52,47 +51,38 @@ function PaymentReturn() {
     useEffect(() => {
         if (!txnid) return;
 
-        let paymentInterval: ReturnType<typeof setInterval> | null = null;
-        let bookingInterval: ReturnType<typeof setInterval> | null = null;
+        let paymentInterval: number | undefined;
+        let bookingInterval: number | undefined;
 
         const checkPayment = async () => {
-            try {
-                setStatusLoading(true);
-                const res = await flights.paymentStatusPoll(txnid);
+            setStatusLoading(true);
+            const res = await flights.paymentStatusPoll(txnid);
 
-                if (res.data === "SUCCESS") {
-                    clearInterval(paymentInterval);
-                    setStatusLoading(false);
-                    bookingInterval = setInterval(async () => {
-                        try {
-                            setBookingLoading(true);
-                            const res = await flights.bookingAfterPayment(txnid);
-                            console.log("booking after payment auto redirect response: ", res);
-
-                            if (res.status === 200 && res.data.length > 0) {
-                                clearInterval(bookingInterval);
-                                dispatch(setFlightBooking(res.data));
-                                navigate("/confirmation");
-                            }
-                            setBookingLoading(false);
-                        } catch (e) {
-                            clearInterval(bookingInterval);
-                            console.error("booking poll error:", e);
-                            setBookingLoading(false);
-                            setBookingErrorMessage(`Booking has failed from vendor side. Please contact support with txnid ${txnid}.`);
-                        }
-                    }, 3000);
-                }
-
-                if (res.data === "FAILURE") {
-                    clearInterval(paymentInterval);
-                    navigate("/payment/failure");
-                }
-            } catch (error) {
-                console.error("payment status poll error:", error);
+            if (res.data === "SUCCESS") {
                 clearInterval(paymentInterval);
-                setStatusErrorMessage("Error checking payment status. Please try again later.");
                 setStatusLoading(false);
+                bookingInterval = setInterval(async () => {
+                    try {
+                        setBookingLoading(true);
+                        const res = await flights.bookingAfterPayment(txnid);
+                        console.log("booking after payment auto redirect response: ", res);
+
+                        if (res.status === 200 && res.data.length > 0) {
+                            clearInterval(bookingInterval);
+                            dispatch(setFlightBooking(res.data));
+                            navigate("/confirmation");
+                        }
+                        setBookingLoading(false);
+                    } catch (e) {
+                        console.error("booking poll error:", e);
+                        setBookingLoading(false);
+                    }
+                }, 3000);
+            }
+
+            if (res.data === "FAILURE") {
+                clearInterval(paymentInterval);
+                navigate("/payment/failure");
             }
         };
 
@@ -115,27 +105,24 @@ function PaymentReturn() {
                 alignItems: "center",
             }}
         >
-            {
-                statusLoading &&
-                <>
-                    <CircularProgress />
-                    <Typography sx={{ ml: 2 }}>
-                        Payment successfully processed. Confirming reservation. Please wait as it may take some time.
-                    </Typography>
-                </>
-            }
-            {
-                statusErrorMessage &&
-                <Typography color="error">
-                    {statusErrorMessage}
-                </Typography>
-            }
-            {
-                bookingErrorMessage &&
-                <Typography color="error">
-                    {bookingErrorMessage}
-                </Typography>
-            }
+            {/* <Button sx={{ mt: 20 }} onClick={async () => {
+                try {
+                    const res = await flights.bookingAfterPayment(txnid);
+                    console.log("booking after payment response: ", res);
+                    dispatch(setFlightBooking(res.data));
+                    navigate("/confirmation")
+                } catch (error) {
+                    console.error("error while booking after payment")
+                }
+            }}>fetch</Button> */}
+            <CircularProgress />
+            <Typography sx={{ ml: 2 }}>
+                {statusLoading
+                    ? "Verifying Payment Status..."
+                    : bookingLoading
+                        ? "Finalizing your Booking..."
+                        : "Processing..."}
+            </Typography>
         </Box>
     )
 }

@@ -13,7 +13,7 @@ interface DateRangePickerProps {
     oneWay?: boolean;
 }
 export default function DateRangePicker(
-    { startDate, setStartDate, endDate, setEndDate, fontSize, oneWay = false }: DateRangePickerProps
+    {startDate, setStartDate, endDate, setEndDate, fontSize, oneWay = false}: DateRangePickerProps
 ) {
     const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
     const [hoverDate, setHoverDate] = React.useState<Date | null>(null);
@@ -30,13 +30,13 @@ export default function DateRangePicker(
 
     const handleSelectDate = (date: Date | null) => {
         if (!date) return;
-
+        
         // Prevent selecting past dates
         const today = startOfToday();
         if (isBefore(date, today)) {
             return;
         }
-
+        
         if (oneWay) {
             // One-way: only set start date and close immediately
             setStartDate(date);
@@ -49,7 +49,7 @@ export default function DateRangePicker(
                 setStartDate(date);
                 setEndDate(null);
             } else if (startDate && !endDate) {
-                if (date) {
+                if(date) {
                     // Ensure return date is not before today
                     if (isBefore(date, today)) {
                         return;
@@ -76,36 +76,43 @@ export default function DateRangePicker(
         const isSelectedStart = startDate && isSameDay(day, startDate);
         const isSelectedEnd = !oneWay && endDate && isSameDay(day, endDate);
         const inRange = !oneWay &&
-            startDate &&
-            (endDate || hoverDate) &&
-            isAfter(day, startDate) &&
-            isBefore(day, endDate || hoverDate!);
+        startDate &&
+        (endDate || hoverDate) &&
+        isAfter(day, startDate) &&
+        isBefore(day, endDate || hoverDate!);
 
-        return (
-            <PickersDay
-                {...pickersDayProps}
-                disabled={isPastDate || isBeforeStartDate}
-                onMouseEnter={oneWay ? undefined : () => setHoverDate(day)}
-                sx={{
-                    bgcolor: isSelectedStart || isSelectedEnd ? "primary.main" : inRange ? "secondary.main" : undefined,
-                    color: isSelectedStart || isSelectedEnd ? "white" : undefined,
-                    borderRadius: isSelectedStart || isSelectedEnd ? "50%" : 0,
-                }}
+    return (
+        <PickersDay
+              {...pickersDayProps}
+              disabled={isPastDate || isBeforeStartDate}
+              onMouseEnter={oneWay ? undefined : () => setHoverDate(day)}
+              sx={{
+                bgcolor: isSelectedStart || isSelectedEnd ? "primary.main" : inRange ? "primary.light" : undefined,
+                color: isSelectedStart || isSelectedEnd ? "white" : undefined,
+                borderRadius: isSelectedStart || isSelectedEnd ? "50%" : 0,
+              }}
             />
         );
     };
 
-    const formatRange = () => {
+     const formatRange = () => {
         if (!startDate && !endDate) return "Select dates";
         if (startDate && !endDate) return formatDateRangeShort(startDate);
         if (startDate && endDate)
-            return `${formatDateRangeShort(startDate)} – ${formatDateRangeShort(endDate)}`;
+        return `${formatDateRangeShort(startDate)} – ${formatDateRangeShort(endDate)}`;
         return "Select dates";
     };
-
+    
     return (
         <>
-            <TextField
+            {/* <Button onClick={handleClick} variant="outlined">
+                {startDate
+                ? endDate
+                    ? `${startDate.toDateString()} → ${endDate.toDateString()}`
+                    : startDate.toDateString()
+                : "Select Dates"}
+            </Button> */}
+            <TextField 
                 onClick={handleClick}
                 value={formatRange()}
                 size="small"

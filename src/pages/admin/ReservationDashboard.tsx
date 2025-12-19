@@ -12,8 +12,8 @@ import { DataGrid } from "@mui/x-data-grid";
 import { tboBookings } from "../../config/api/admin-endpoints";
 
 const ReservationDashboard = () => {
-  // const startOfMonth = dayjs().startOf("month");
-  // const endOfMonth = dayjs().endOf("month");
+  const startOfMonth = dayjs().startOf("month");
+  const endOfMonth = dayjs().endOf("month");
 
   const [fromDate, setFromDate] = useState(startOfMonth(new Date()));
   const [toDate, setToDate] = useState(endOfMonth(new Date()));

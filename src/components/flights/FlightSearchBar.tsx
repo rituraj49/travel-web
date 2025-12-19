@@ -127,11 +127,10 @@ function FlightSearchBar() {
 
   // Handle input changes - called on every keystroke
   const handleFromInputChange = (_: React.SyntheticEvent, newVal: string, reason: string) => {
-    console.log("from input change reason: ", newVal, reason);
     if (reason === 'input') {
       dispatch(setFromInput(newVal));
       // Call API on every keystroke with fast debouncing
-      if (newVal && newVal.length > 2) {
+      if (newVal && newVal.length >= 2) {
         debouncedFromSearch(newVal);
       } else {
         dispatch(setFromSuggestions([]));
@@ -147,7 +146,7 @@ function FlightSearchBar() {
     if (reason === 'input') {
       dispatch(setToInput(newVal));
       // Call API on every keystroke with fast debouncing
-      if (newVal && newVal.length > 2) {
+      if (newVal && newVal.length >= 2) {
         debouncedToSearch(newVal);
       } else {
         dispatch(setToSuggestions([]));
@@ -398,20 +397,10 @@ function FlightSearchBar() {
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
-        // mb: 2,
-        px: 1,
-        py: 2
+        mb: 2,
+        px: 1
       }}>
-        <Box sx={{
-          // mb: { xs: 1.5, sm: 3, md: 3.5 },
-          // py: 1,
-          alignItems: "center",
-          display: "flex",
-          justifyContent: "flex-start",
-        }}>
-
-          <TripTypeSelector tripType={tripType} onTripTypeChange={setTripType} />
-        </Box>
+        <TripTypeSelector tripType={tripType} onTripTypeChange={setTripType} />
 
         <Box sx={{
           display: 'flex',
@@ -419,7 +408,7 @@ function FlightSearchBar() {
           bgcolor: 'white',
           borderRadius: 2,
           px: 1,
-          // py: 0.5,
+          py: 0.5,
           boxShadow: '0 2px 8px rgba(0,0,0,0.05)'
         }}>
           <TravelerAndClassSelector fontSize="0.875rem" />
@@ -691,7 +680,7 @@ function FlightSearchBar() {
           </>
         )}
       </Paper>
-    </Box >
+    </Box>
   );
 }
 

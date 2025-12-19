@@ -12,9 +12,8 @@ import {
   Typography,
 } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
-import { tboBookings } from "../../config/api/admin-endpoints";
 
-const API_URL = "http://localhost:8080/admin/pricing";
+const API_URL = "http://localhost:8080/api/admin/pricing";
 
 function PriceRuleAdmin() {
   const [rules, setRules] = useState([]);
@@ -33,7 +32,7 @@ function PriceRuleAdmin() {
   }, []);
 
   const fetchRules = async () => {
-    const res = await tboBookings.getPricingRules();
+    const res = await axios.get(API_URL);
     setRules(res.data);
   };
 
@@ -46,11 +45,9 @@ function PriceRuleAdmin() {
     e.preventDefault();
 
     if (editId) {
-      // await axios.put(`${API_URL}/${editId}`, form);
-      await tboBookings.updatePricingRule(editId, form);
+      await axios.put(`${API_URL}/${editId}`, form);
     } else {
-      // await axios.post(API_URL, form);
-      await tboBookings.createPricingRule(form);
+      await axios.post(API_URL, form);
     }
 
     resetForm();

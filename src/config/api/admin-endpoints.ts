@@ -9,17 +9,5 @@ export const tboBookings = {
     },
     getFilteredReservations: (params: any) => {
         return axiosInstance.get("tbo/admin/filter", { params });
-    },
-    getPricingRules: () => {
-        return axiosInstance.get("admin/pricing");
-    },
-    createPricingRule: (data: any) => {
-        return axiosInstance.post("admin/pricing", data);
-    },
-    updatePricingRule: (id: string, data: any) => {
-        return axiosInstance.put(`admin/pricing/${id}`, data);
-    },
-    deletePricingRule: (id: string) => {
-        return axiosInstance.delete(`admin/pricing/${id}`);
     }
 }

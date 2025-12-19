@@ -58,12 +58,3 @@ export const activities = {
         return axiosInstance.get("activities", { params });
     }
 }
-
-export const hotels = {
-    search: (params: any) => {
-        return axiosInstance.post("hotels/offers", params);
-    },
-    book: (bookingData: any) => {
-        return axiosInstance.post("hotels/book", bookingData);
-    }
-}

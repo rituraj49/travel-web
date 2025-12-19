@@ -85,10 +85,8 @@ function SortAndFilter<T = any>({
     // Apply sorting
     if (sortBy) {
       result.sort((a, b) => {
-        // let aValue: any = a[sortBy.key];
-        // let bValue: any = b[sortBy.key];
-        let aValue: any = getNestedValue(a, sortBy.key);
-        let bValue: any = getNestedValue(b, sortBy.key);
+        let aValue: any = a[sortBy.key];
+        let bValue: any = b[sortBy.key];
 
         // Convert to numbers if they appear to be numeric strings
         const aNum = typeof aValue === 'string' && !isNaN(parseFloat(aValue)) ? parseFloat(aValue) : aValue;

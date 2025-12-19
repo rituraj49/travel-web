@@ -1,4 +1,4 @@
-import { Box, Typography, CircularProgress, useTheme } from '@mui/material';
+import { Box, Typography, CircularProgress } from '@mui/material';
 import {
   GoogleMap,
   Marker,
@@ -8,6 +8,7 @@ import {
 } from '@react-google-maps/api';
 import { useState } from 'react';
 import type { Activity } from '../../types/activityTypes';
+import { theme } from '../../theme';
 
 interface ActivityMapProps {
   activities: any[];
@@ -17,7 +18,6 @@ interface ActivityMapProps {
 const GOOGLE_MAPS_API_KEY = 'AIzaSyC0DU0EE254dfgrw_TWxrBgmslLTnFUv4M';
 
 function ActivityMap({ activities, userLocation }: ActivityMapProps) {
-  const theme = useTheme();
   const [selectedActivity, setSelectedActivity] = useState<Activity | null>(null);
 
   const { isLoaded } = useJsApiLoader({

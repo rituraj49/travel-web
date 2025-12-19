@@ -13,7 +13,6 @@
         "guest": "Invité"
     },
     "headerHome": "Trouvez Votre Vol Parfait",
-    "headerHomeHotel": "Trouvez Votre Hôtel Idéal",
     "fsForm": {
         "roundTrip": "Aller-Retour",
         "oneWay": "Aller Simple",
@@ -279,17 +278,6 @@
         "loading": "Chargement des activités...",
         "noActivities": "Aucune activité trouvée",
         "error": "Erreur lors du chargement des activités"
-    },
-    "hotelSearch": {
-        "city": "Ville",
-        "cityPlaceholder": "Rechercher ville (ex. PAR)",
-        "radius": "Rayon",
-        "unit": "Unité",
-        "amenities": "Commodités",
-        "searchHotels": "Rechercher hôtels",
-        "searching": "Recherche...",
-        "km": "KM",
-        "mile": "MILE"
     },
     "common": {
         "loading": "Chargement...",

@@ -67,10 +67,10 @@ function PopularDestinations() {
   ];
 
   return (
-    <Box sx={{ bgcolor: 'white', py: { xs: 4, md: 2 } }}>
+    <Box sx={{ bgcolor: 'white', py: { xs: 6, md: 10 } }}>
       <Container maxWidth="xl">
         {/* Section Header */}
-        <Box sx={{ textAlign: 'center', mb: 3 }}>
+        <Box sx={{ textAlign: 'center', mb: 6 }}>
           <Typography
             variant="overline"
             sx={{

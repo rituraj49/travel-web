@@ -1,7 +1,4 @@
 import { useState } from "react";
-import PersonIcon from "@mui/icons-material/Person";
-import WcIcon from "@mui/icons-material/Wc";
-import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import {
   Box,
   Typography,
@@ -628,179 +625,112 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
                     Passenger {index + 1} {index === 0 && "(Primary Contact)"}
                   </Typography>
 
-                  <Stack spacing={1.8}>
-
-                    <Stack direction="row" spacing={1.2} alignItems="center">
-                      <Box
-                        sx={{
-                          p: 0.8,
-                          borderRadius: "50%",
-                          backgroundColor: "primary.light",
-                          boxShadow: "0 2px 6px rgba(0,0,0,0.12)",
-                        }}
-                      >
-                        <PersonIcon sx={{ fontSize: 18, color: "primary.main" }} />
-                      </Box>
-                      <Typography variant="body2" fontWeight={600}>
-                        {passenger.title} {passenger.firstName} {passenger.lastName}
-                      </Typography>
-                    </Stack>
-
-                    <Stack direction="row" spacing={1.2} alignItems="center">
-                      <Box
-                        sx={{
-                          p: 0.7,
-                          borderRadius: "50%",
-                          backgroundColor: "rgba(0,0,0,0.05)",
-                        }}
-                      >
-                        <WcIcon sx={{ fontSize: 17, color: "text.secondary" }} />
-                      </Box>
-                      <Typography variant="caption" color="text.secondary">
-                        {passenger.gender}
-                      </Typography>
-                    </Stack>
-
-                    <Stack direction="row" spacing={1.2} alignItems="center">
-                      <Box
-                        sx={{
-                          p: 0.7,
-                          borderRadius: "50%",
-                          backgroundColor: "rgba(0,0,0,0.05)",
-                        }}
-                      >
-                        <CalendarMonthIcon sx={{ fontSize: 17, color: "text.secondary" }} />
-                      </Box>
-                      <Typography variant="caption" color="text.secondary">
-                        DOB: {formatDate(passenger.dob)}
-                      </Typography>
-                    </Stack>
-
+                  <Stack spacing={1}>
+                    <Typography variant="body2">
+                      {passenger.title} {passenger.firstName} {passenger.lastName}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {passenger.gender} • DOB: {formatDate(passenger.dob)}
+                    </Typography>
                     {passenger.passport && (
-                      <Stack direction="row" spacing={1.2} alignItems="center">
-                        <Box
-                          sx={{
-                            p: 0.7,
-                            borderRadius: "50%",
-                            backgroundColor: "rgba(0,0,0,0.05)",
-                          }}
-                        >
-                          <FlightTakeoffIcon
-                            sx={{ fontSize: 17, color: "text.secondary" }}
-                          />
-                        </Box>
-                        <Typography variant="caption" color="text.secondary">
-                          Passport: {passenger.passport}
-                        </Typography>
-                      </Stack>
+                      <Typography variant="caption" color="text.secondary">
+                        Passport: {passenger.passport}
+                      </Typography>
                     )}
-
                   </Stack>
                 </CardContent>
               </Card>
             </Grid>
           ))}
         </Grid>
+      </Paper>
 
-        {/* Contact Information */}
-        <Paper
+      {/* Contact Information */}
+      <Paper
+        sx={{
+          p: 3,
+          mb: 3,
+          borderRadius: 1,
+          border: 1,
+          borderColor: "divider"
+        }}
+      >
+        <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
+          Contact Information
+        </Typography>
+        <Divider sx={{ mb: 3 }} />
+
+        <Grid container spacing={3}>
+          {/* <Grid item xs={12} sm={6}> */}
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <Stack direction="row" spacing={2} alignItems="center">
+              <EmailIcon color="action" />
+              <Box>
+                <Typography variant="body2" color="text.secondary">
+                  Email
+                </Typography>
+                <Typography variant="body2" fontWeight={500}>
+                  {contact.email}
+                </Typography>
+              </Box>
+            </Stack>
+          </Grid>
+
+          {/* <Grid item xs={12} sm={6}> */}
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <Stack direction="row" spacing={2} alignItems="center">
+              <PhoneIcon color="action" />
+              <Box>
+                <Typography variant="body2" color="text.secondary">
+                  Phone
+                </Typography>
+                <Typography variant="body2" fontWeight={500}>
+                  {contact.countryCode} {contact.phone}
+                </Typography>
+              </Box>
+            </Stack>
+          </Grid>
+        </Grid>
+      </Paper>
+
+      {/* Important Information */}
+      <Alert severity="info" sx={{ mb: 3, borderRadius: 1 }}>
+        <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
+          Important Information
+        </Typography>
+        <Typography variant="body2" component="div" sx={{ lineHeight: 1.8 }}>
+          • Please arrive at least 2-3 hours before departure<br />
+          • Valid photo ID and passport required for check-in<br />
+          • By confirming, you agree to the airline's terms and conditions
+        </Typography>
+      </Alert>
+
+      {/* Action Buttons */}
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ justifyContent: "space-between" }}>
+        <Button
+          variant="outlined"
+          color="secondary"
+          onClick={onBack}
+          disabled={isProcessing}
+          sx={{ textTransform: "none", px: 3, py: 1.5 }}
+        >
+          Back
+        </Button>
+
+        <Button
+          variant="contained"
+          onClick={handleConfirmBooking}
+          disabled={isProcessing}
+          startIcon={isProcessing ? <CircularProgress size={20} color="inherit" /> : <CheckCircleIcon />}
           sx={{
-            p: 3,
-            mb: 3,
-            borderRadius: 1,
-            border: 1,
-            borderColor: "divider"
+            textTransform: "none",
+            px: 4,
+            py: 1.5,
           }}
         >
-          <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
-            Contact Information
-          </Typography>
-          <Divider sx={{ mb: 3 }} />
-
-          <Grid container spacing={3}>
-            {/* Email Box */}
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <Stack
-                direction="row"
-                spacing={3}
-                alignItems="center"
-                sx={{
-                  p: 3,
-                  borderRadius: 4,
-                  border: "1px solid",
-                  borderColor: "divider",
-                  background: "linear-gradient(180deg, #f0f6ff, #ffffff)",
-                  boxShadow: "0 4px 16px rgba(0,0,0,0.07)",
-                }}
-              >
-                <EmailIcon sx={{ fontSize: 32, color: "primary.main" }} />
-
-                <Box>
-                  <Typography variant="body2" color="text.secondary">
-                    Email
-                  </Typography>
-                  <Typography variant="body1" fontWeight={700}>
-                    {contact.email}
-                  </Typography>
-                </Box>
-              </Stack>
-            </Grid>
-
-            {/* <Grid item xs={12} sm={6}> */}
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <Stack direction="row" spacing={2} alignItems="center">
-                <PhoneIcon color="action" />
-                <Box>
-                  <Typography variant="body2" color="text.secondary">
-                    Phone
-                  </Typography>
-                  <Typography variant="body2" fontWeight={500}>
-                    {contact.countryCode} {contact.phone}
-                  </Typography>
-                </Box>
-              </Stack>
-            </Grid>
-          </Grid>
-        </Paper>
-
-        {/* Important Information */}
-        <Alert severity="info" sx={{ mb: 3, borderRadius: 1 }}>
-          <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
-            Important Information
-          </Typography>
-          <Typography variant="body2" component="div" sx={{ lineHeight: 1.8 }}>
-            • Please arrive at least 2-3 hours before departure<br />
-            • Valid photo ID and passport required for check-in<br />
-            • By confirming, you agree to the airline's terms and conditions
-          </Typography>
-        </Alert>
-
-        {/* Action Buttons */}
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ justifyContent: "space-between" }}>
-          <Button
-            variant="outlined"
-            color="secondary"
-            onClick={onBack}
-            disabled={isProcessing}
-            sx={{ textTransform: "none", px: 3, py: 1.5 }}
-          >
-            Back
-          </Button>
-
-          <Button
-            variant="contained"
-            onClick={handleConfirmBooking}
-            disabled={isProcessing}
-            startIcon={isProcessing ? <CircularProgress size={20} color="inherit" /> : <CheckCircleIcon />}
-            sx={{
-              textTransform: "none",
-              px: 4,
-              py: 1.5,
-            }}
-          >
-            {isProcessing ? "Processing..." : "Confirm Booking"}
-          </Button>
-        </Stack>
+          {isProcessing ? "Processing..." : "Confirm Booking"}
+        </Button>
+      </Stack>
     </Box>
   );
 };

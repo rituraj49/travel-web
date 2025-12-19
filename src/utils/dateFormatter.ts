@@ -10,13 +10,13 @@
  */
 export const formatDate = (date: string | Date): string => {
   const dateObj = typeof date === 'string' ? new Date(date) : date;
-
+  
   const day = dateObj.getDate();
-  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
+                     'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
   const month = monthNames[dateObj.getMonth()];
   const year = dateObj.getFullYear().toString().slice(-2);
-
+  
   return `${day} ${month} ${year}`;
 };
 
@@ -27,13 +27,13 @@ export const formatDate = (date: string | Date): string => {
  */
 export const formatDateLong = (date: string | Date): string => {
   const dateObj = typeof date === 'string' ? new Date(date) : date;
-
+  
   const day = dateObj.getDate();
   const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'];
+                     'July', 'August', 'September', 'October', 'November', 'December'];
   const month = monthNames[dateObj.getMonth()];
   const year = dateObj.getFullYear().toString().slice(-2);
-
+  
   return `${day} ${month} ${year}`;
 };
 
@@ -44,11 +44,11 @@ export const formatDateLong = (date: string | Date): string => {
  */
 export const formatDateWithWeekday = (date: string | Date): string => {
   const dateObj = typeof date === 'string' ? new Date(date) : date;
-
+  
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const weekday = dayNames[dateObj.getDay()];
   const formattedDate = formatDate(dateObj);
-
+  
   return `${weekday}, ${formattedDate}`;
 };
 
@@ -59,10 +59,10 @@ export const formatDateWithWeekday = (date: string | Date): string => {
  */
 export const formatTime24 = (date: string | Date): string => {
   const dateObj = typeof date === 'string' ? new Date(date) : date;
-
+  
   const hours = dateObj.getHours().toString().padStart(2, '0');
   const minutes = dateObj.getMinutes().toString().padStart(2, '0');
-
+  
   return `${hours}:${minutes}`;
 };
 
@@ -73,12 +73,12 @@ export const formatTime24 = (date: string | Date): string => {
  */
 export const formatTime12 = (date: string | Date): string => {
   const dateObj = typeof date === 'string' ? new Date(date) : date;
-
+  
   const hours = dateObj.getHours();
   const minutes = dateObj.getMinutes().toString().padStart(2, '0');
   const ampm = hours >= 12 ? 'PM' : 'AM';
   const hours12 = hours % 12 || 12;
-
+  
   return `${hours12}:${minutes} ${ampm}`;
 };
 
@@ -91,7 +91,7 @@ export const formatTime12 = (date: string | Date): string => {
 export const formatDateTime = (date: string | Date, use12Hour: boolean = false): string => {
   const formattedDate = formatDate(date);
   const formattedTime = use12Hour ? formatTime12(date) : formatTime24(date);
-
+  
   return `${formattedDate}, ${formattedTime}`;
 };
 
@@ -101,11 +101,11 @@ export const formatDateTime = (date: string | Date, use12Hour: boolean = false):
  * @returns Formatted date string (e.g., "Sept 10")
  */
 export const formatDateRangeShort = (date: Date): string => {
-  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
+                     'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
   const month = monthNames[date.getMonth()];
   const day = date.getDate();
-
+  
   return `${month} ${day}`;
 };
 
@@ -113,12 +113,4 @@ export const formatDurationString = (duration: number): string => {
   const hours = Math.floor(duration / 60);
   const minutes = duration % 60;
   return `${hours}h ${minutes}m`;
-}
-
-export const formatDateISO = (date: string | Date): string => {
-  const dateObj = new Date(date);
-  const year = dateObj.getFullYear();
-  const month = String(dateObj.getMonth() + 1).toString().padStart(2, '0');
-  const day = String(dateObj.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
 }

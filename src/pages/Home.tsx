@@ -1,6 +1,5 @@
-import { Box, Container, Typography, useTheme, alpha, Stack } from "@mui/material"
+import { Box, Container, Typography, useTheme, alpha, Stack, Chip } from "@mui/material"
 import FlightSearchBar from "../components/flights/FlightSearchBar"
-import HotelSearchBar from "../components/hotels/HotelSearchBar"
 import PopularDestinations from "../components/PopularDestinations"
 import { useTranslation } from "react-i18next"
 import useClientConfig from "../config/clients/useClientConfig"
@@ -9,13 +8,9 @@ import { useAppDispatch } from "../redux/store/hooks"
 import { resetBooking } from "../redux/slices/bookingSlice"
 import { TrendingUp, Security, SupportAgent } from "@mui/icons-material"
 
-interface HomeProps {
-  searchType?: 'flights' | 'hotels';
-}
-
-function Home({ searchType = 'flights' }: HomeProps) {
+function Home() {
   const { t } = useTranslation();
-  const { name, backgroundImage } = useClientConfig();
+  const { backgroundImage } = useClientConfig();
   const theme = useTheme();
   const dispatch = useAppDispatch();
 
@@ -24,15 +19,13 @@ function Home({ searchType = 'flights' }: HomeProps) {
     dispatch(resetBooking());
   }, []);
 
-  const headerText = searchType === 'flights' ? t("headerHome") : t("headerHomeHotel");
-
   return (
     <>
       {/* Hero Section */}
       <Box
         sx={{
           position: "relative",
-          minHeight: "20vh",
+          minHeight: "50vh",
           display: "flex",
           alignItems: "center",
           overflow: "hidden",
@@ -57,26 +50,19 @@ function Home({ searchType = 'flights' }: HomeProps) {
           }}
         />
 
-        {
-          name === 'zenath' && (
-            <>
-              {/* Subtle Grid Pattern Overlay */}
-              <Box
-                sx={{
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  backgroundImage: `linear-gradient(${alpha(theme.palette.common.white, 0.03)} 1px, transparent 1px), linear-gradient(90deg, ${alpha(theme.palette.common.white, 0.03)} 1px, transparent 1px)`,
-                  backgroundSize: "50px 50px",
-                  zIndex: 1,
-                }}
-              />
-
-            </>
-          )
-        }
+        {/* Subtle Grid Pattern Overlay */}
+        <Box
+          sx={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundImage: `linear-gradient(${alpha(theme.palette.common.white, 0.03)} 1px, transparent 1px), linear-gradient(90deg, ${alpha(theme.palette.common.white, 0.03)} 1px, transparent 1px)`,
+            backgroundSize: "50px 50px",
+            zIndex: 1,
+          }}
+        />
 
         {/* Floating Gradient Orbs */}
         <Box
@@ -162,14 +148,31 @@ function Home({ searchType = 'flights' }: HomeProps) {
                 },
               }}
             >
-              {headerText.split(" ").map((word, index) => (
-                index === headerText.split(" ").length - 1 ? (
+              {t("headerHome").split(" ").map((word, index) => (
+                index === t("headerHome").split(" ").length - 1 ? (
                   <strong key={index}>{word}</strong>
                 ) : (
                   <span key={index}>{word} </span>
                 )
               ))}
             </Typography>
+
+            {/* Refined Subtitle */}
+            {/* <Typography
+              variant="h6"
+              sx={{
+                color: alpha(theme.palette.common.white, 0.85),
+                fontSize: { xs: "1rem", sm: "1.125rem", md: "1.25rem" },
+                fontWeight: 400,
+                lineHeight: 1.7,
+                maxWidth: "650px",
+                mx: "auto",
+                mb: 0,
+                letterSpacing: "0.01em",
+              }}
+            >
+              Experience seamless travel booking with exclusive deals and 24/7 support
+            </Typography> */}
           </Box>
 
           {/* Search Bar Container with Enhanced Shadow */}
@@ -177,22 +180,19 @@ function Home({ searchType = 'flights' }: HomeProps) {
             sx={{
               maxWidth: "1400px",
               mx: "auto",
-              mb: { xs: 2, md: 4 },
-              // border: "2px solid",
-              // borderRadius: 10,
+              mb: { xs: 6, md: 8 },
               animation: "fadeInUp 1s ease-out 0.4s both",
               "& > *": {
-                boxShadow: `0 20px 60px ${alpha(theme.palette.common.black, 0.25)}, 0 0 0 3px ${alpha(theme.palette.common.white, 0.05)}`,
+                boxShadow: `0 20px 60px ${alpha(theme.palette.common.black, 0.25)}, 0 0 0 1px ${alpha(theme.palette.common.white, 0.05)}`,
                 transition: "all 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
-                borderRadius: 4,
                 "&:hover": {
-                  boxShadow: `0 30px 80px ${alpha(theme.palette.common.black, 0.3)}, 0 0 0 3px ${alpha(theme.palette.common.white, 0.1)}`,
+                  boxShadow: `0 30px 80px ${alpha(theme.palette.common.black, 0.3)}, 0 0 0 1px ${alpha(theme.palette.common.white, 0.1)}`,
                   transform: "translateY(-4px)",
                 },
               },
             }}
           >
-            {searchType === 'flights' ? <FlightSearchBar /> : <HotelSearchBar />}
+            <FlightSearchBar />
           </Box>
 
           {/* Feature Pills - Minimal Icons */}
