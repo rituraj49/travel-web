@@ -8,7 +8,6 @@ import SettingsIcon from "@mui/icons-material/Settings";
 import { useState } from 'react';
 import { theme } from '../../theme';
 import { useKeycloak } from '@react-keycloak/web';
-//import PriceRuleAdmin from './price-rules/PriceRuleAdmin';
 
 const drawerWidth = 240;
 
@@ -38,8 +37,6 @@ function AdminLayout() {
           { key: 'flights', text: "Flights", icon: <FlightTakeoffIcon /> },
           { key: 'users', text: "Users", icon: <PeopleIcon /> },
           { key: 'settings', text: "Settings", icon: <SettingsIcon /> },
-          { key: 'price-rules', text: "Price Rules", icon: <SettingsIcon /> },
-          { key: 'reservation-dashboard', text: "Reservation Dashboard", icon: <SettingsIcon /> },
         ].map((item) => (
           <ListItem
             key={item.text} 
