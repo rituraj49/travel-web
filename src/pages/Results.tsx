@@ -22,12 +22,7 @@ import type { TBOFlight, FlightSearchApiParams } from "../types/flightTypes";
 function Results() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-<<<<<<< HEAD
   const { onwardFlights, returnFlights, currentStep, selectedOutboundFlight, selectedReturnFlight, params } = useAppSelector((state) => state.flightSearch);
-=======
-  const { params, onwardFlights, returnFlights, currentStep, selectedOutboundFlight, selectedReturnFlight } = useAppSelector((state) => state.flightSearch);
-  const isOneWay = !params.returnDate;
->>>>>>> f48fa0962af52237026178ecd2fadd64a08ff046
   const [filteredFlights, setFilteredFlights] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -153,12 +148,7 @@ function Results() {
   }, []);
 
   const handleStepChange = (newStep: 'outbound' | 'return' | 'summary') => {
-<<<<<<< HEAD
     if (newStep === 'return' && (!returnFlights || returnFlights.length === 0)) {
-=======
-    // Prevent return step for one-way trips
-    if (newStep === 'return' && (isOneWay || !returnFlights || returnFlights.length === 0)) {
->>>>>>> f48fa0962af52237026178ecd2fadd64a08ff046
       return;
     }
     dispatch(setCurrentStep(newStep));

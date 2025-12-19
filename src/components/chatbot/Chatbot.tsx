@@ -1,12 +1,12 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Box, Typography, Paper, Button, CircularProgress } from "@mui/material";
-// import { AirplanemodeActive as AirplaneIcon } from "@mui/icons-material";
 import FlightCardsContainerChatBot from "./FlightCardsContainerChatBot";
 import ActivityCardChatBot from "./ActivityCardChatBot";
 // import ActivitiesMap from "./ActivitiesMap";
 import ActivityMap from "../activities/ActivityMap";
-import robotAnimation from "../../../public/assets/skyhub/RobotBotAnimation.json";
+import { useAppDispatch } from "../../redux/store/hooks";
+import { setAdults, setChildren, setCurrentStep, setDepartureDate, setFrom, setInfants, setOnwardFlights, setReturnDate, setReturnFlights, setTo } from "../../redux/slices/flightSearchSlice";
 
 interface FlightParams {
   origin: string;
@@ -522,11 +522,7 @@ const ChatBot: React.FC = () => {
             zIndex: 1000,
           }}
         >
-          <Lottie
-            animationData={robotAnimation}
-            loop={true}
-            style={{ width: "100%", height: "100%" }}
-          />
+          💬
         </button>
       )}
 

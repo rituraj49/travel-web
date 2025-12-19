@@ -9,9 +9,10 @@ interface DateRangePickerProps {
     setStartDate: (x: any) => {};
     endDate: Date | null;
     setEndDate: (x: any) => {};
+    fontSize?: string;
 }
 export default function DateRangePicker(
-    {startDate, setStartDate, endDate, setEndDate}: DateRangePickerProps
+    { startDate, setStartDate, endDate, setEndDate, fontSize }: DateRangePickerProps
 ) {
     const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
     const [hoverDate, setHoverDate] = React.useState<Date | null>(null);
@@ -28,16 +29,16 @@ export default function DateRangePicker(
 
     const handleSelectDate = (date: Date | null) => {
         if (!startDate || (startDate && endDate)) {
-        // first click resets the range
-        setStartDate(date);
-        setEndDate(null);
+            // first click resets the range
+            setStartDate(date);
+            setEndDate(null);
         } else if (startDate && !endDate) {
-            if(date) {
+            if (date) {
                 if (isBefore(date, startDate)) {
-                setEndDate(startDate);
-                setStartDate(date);
+                    setEndDate(startDate);
+                    setStartDate(date);
                 } else {
-                setEndDate(date);
+                    setEndDate(date);
                 }
             }
             handleClose();
@@ -49,32 +50,32 @@ export default function DateRangePicker(
         const isSelectedStart = startDate && isSameDay(day, startDate);
         const isSelectedEnd = endDate && isSameDay(day, endDate);
         const inRange =
-        startDate &&
-        (endDate || hoverDate) &&
-        isAfter(day, startDate) &&
-        isBefore(day, endDate || hoverDate!);
+            startDate &&
+            (endDate || hoverDate) &&
+            isAfter(day, startDate) &&
+            isBefore(day, endDate || hoverDate!);
 
-    return (
-        <PickersDay
-              {...pickersDayProps}
-              onMouseEnter={() => setHoverDate(day)}
-              sx={{
-                bgcolor: isSelectedStart || isSelectedEnd ? "primary.main" : inRange ? "primary.light" : undefined,
-                color: isSelectedStart || isSelectedEnd ? "white" : undefined,
-                borderRadius: isSelectedStart || isSelectedEnd ? "50%" : 0,
-              }}
+        return (
+            <PickersDay
+                {...pickersDayProps}
+                onMouseEnter={() => setHoverDate(day)}
+                sx={{
+                    bgcolor: isSelectedStart || isSelectedEnd ? "primary.main" : inRange ? "primary.light" : undefined,
+                    color: isSelectedStart || isSelectedEnd ? "white" : undefined,
+                    borderRadius: isSelectedStart || isSelectedEnd ? "50%" : 0,
+                }}
             />
         );
     };
 
-     const formatRange = () => {
+    const formatRange = () => {
         if (!startDate && !endDate) return "Select dates";
         if (startDate && !endDate) return formatDateRangeShort(startDate);
         if (startDate && endDate)
-        return `${formatDateRangeShort(startDate)} – ${formatDateRangeShort(endDate)}`;
+            return `${formatDateRangeShort(startDate)} – ${formatDateRangeShort(endDate)}`;
         return "Select dates";
     };
-    
+
     return (
         <>
             {/* <Button onClick={handleClick} variant="outlined">
@@ -84,7 +85,7 @@ export default function DateRangePicker(
                     : startDate.toDateString()
                 : "Select Dates"}
             </Button> */}
-            <TextField 
+            <TextField
                 onClick={handleClick}
                 value={formatRange()}
             />
@@ -95,8 +96,8 @@ export default function DateRangePicker(
                 anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
             >
                 <DateCalendar
-                onChange={handleSelectDate}
-                slots={{ day: renderDay }}
+                    onChange={handleSelectDate}
+                    slots={{ day: renderDay }}
                 />
             </Popover>
         </>

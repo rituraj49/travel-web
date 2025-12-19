@@ -40,6 +40,7 @@ function FlightSearchBar() {
     useAppSelector((state) => state.flightSearch);
 
   const [tripType, setTripType] = useState("roundtrip");
+  const inputFontSize = "0.75rem";
 
   // Fast debounced API calls (100ms) to prevent too many requests
   const debouncedFromSearch = createDebouncedFetcher((keyword: string) => {
@@ -181,16 +182,12 @@ function FlightSearchBar() {
         {/* Main Search Row - Evenly spaced */}
         <Box sx={{
           display: "flex",
-          gap: 2,
+          gap: 3,
           alignItems: "flex-end",
           flexWrap: "wrap",
-          "& > *": {
-            flex: "1 1 0",
-            minWidth: "140px",
-          }
         }}>
           {/* From */}
-          <Box>
+          <Box sx={{ flex: "1.70 1 0", minWidth: "200px" }}>
             <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
               {t('fsForm.origin')}
             </Typography>
@@ -204,11 +201,12 @@ function FlightSearchBar() {
               inputLabel=""
               placeholder="New York (NYC)"
               size="small"
+              fontSize={inputFontSize}
             />
           </Box>
 
           {/* To */}
-          <Box>
+          <Box sx={{ flex: "1.70 1 0", minWidth: "200px" }}>
             <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
               {t("fsForm.destination")}
             </Typography>
@@ -222,11 +220,12 @@ function FlightSearchBar() {
               inputLabel=""
               placeholder="Los Angeles (LA)"
               size="small"
+              fontSize={inputFontSize}
             />
           </Box>
 
           {/* Departure/Return Date */}
-          <Box>
+          <Box sx={{ flex: "0.30 1 0", minWidth: "150px" }}>
             <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
               {t("fsForm.departure")} - {t("fsForm.return")}
             </Typography>
@@ -238,15 +237,16 @@ function FlightSearchBar() {
                 setTripType("roundtrip");
                 return dispatch(setReturnDate(e));
               }}
+              fontSize={inputFontSize}
             />
           </Box>
 
           {/* Travelers and Cabin class */}
-          <Box>
+          <Box sx={{ flex: "0.75 1 0", minWidth: "180px" }}>
             <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
               Travelers, Cabin class
             </Typography>
-            <TravelerAndClassSelector />
+            <TravelerAndClassSelector fontSize={inputFontSize} />
           </Box>
 
           {/* Search Button */}
@@ -256,7 +256,7 @@ function FlightSearchBar() {
             onClick={handleSearch}
             disabled={!params.from || !params.to || !params.departureDate || loading}
             sx={{
-              minWidth: "140px",
+              minWidth: "120px",
               height: "40px",
               borderRadius: 2,
               textTransform: "none",
