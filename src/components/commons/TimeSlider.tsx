@@ -74,14 +74,14 @@ const TimeSlider: React.FC<TimeSliderProps> = ({
           maxWidth: '100%',
           '& .MuiSlider-thumb': {
             borderRadius: '8px',
-            width: { xs: 8, sm: 10 },
-            height: { xs: 8, sm: 10 }
+            width: { xs: 16, sm: 20 },
+            height: { xs: 16, sm: 20 }
           },
           '& .MuiSlider-track': {
-            height: { xs: 1.1, sm: 2 }
+            height: { xs: 3, sm: 4 }
           },
           '& .MuiSlider-rail': {
-            height: { xs: 2, sm: 2 }
+            height: { xs: 3, sm: 4 }
           }
         }}
       />

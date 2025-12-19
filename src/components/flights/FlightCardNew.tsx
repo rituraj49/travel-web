@@ -1,4 +1,4 @@
-import { Box, Card, CardContent, Typography, Chip, Button, Divider, Avatar, Stack, Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
+import { Box, Card, CardContent, Typography, Chip, Button, Divider, Avatar } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../redux/store/hooks";
 import { setSelectedFlight, fetchFareQuote } from "../../redux/slices/bookingSlice";
@@ -12,35 +12,6 @@ import { getAirlineLogo, extractCarrierCode } from "../../utils/airlineLogos";
 import { formatDurationString, formatTime24 } from "../../utils/dateFormatter";
 import { useTranslation } from "react-i18next";
 import type { TBOFlight } from "../../types/flightTypes";
-
-// Helper function to calculate boarding time (typically 30-45 minutes before departure)
-const calculateBoardingTime = (departureDateTime: string): string => {
-  try {
-    const departure = new Date(departureDateTime);
-    if (isNaN(departure.getTime())) return '';
-    // Subtract 40 minutes for boarding time (standard boarding window)
-    const boardingTime = new Date(departure.getTime() - 40 * 60 * 1000);
-    const hours = boardingTime.getHours().toString().padStart(2, '0');
-    const minutes = boardingTime.getMinutes().toString().padStart(2, '0');
-    return `${hours}:${minutes}`;
-  } catch {
-    return '';
-  }
-};
-
-// Helper function to format arrival time with error handling
-const formatArrivalTime = (arrivalDateTime: string | undefined): string => {
-  if (!arrivalDateTime) return '';
-  try {
-    const arrival = new Date(arrivalDateTime);
-    if (isNaN(arrival.getTime())) return '';
-    const hours = arrival.getHours().toString().padStart(2, '0');
-    const minutes = arrival.getMinutes().toString().padStart(2, '0');
-    return `${hours}:${minutes}`;
-  } catch {
-    return '';
-  }
-};
 
 interface FlightCardProps {
   flight: TBOFlight;
@@ -125,7 +96,13 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
     }
   };
 
-  const tripsMap = legsPerTrip(flight);
+  const tripsMap = flight.flightLegs.reduce((acc: any, leg: any) => {
+    if (!acc[leg.tripNo]) acc[leg.tripNo] = [];
+
+    acc[leg.tripNo].push(leg);
+
+    return acc;
+  }, {});
 
   return (
     <Card
@@ -202,7 +179,7 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
                       {firstLeg.departureCityName ? `${firstLeg.departureCityName} (${firstLeg.departureAirport})` : firstLeg.departureAirport}
                     </Typography>
                     <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
-                      {formatDateWithWeekday(firstLeg.departureDateTime)}
+                      {formatTime24(firstLeg.departureDateTime)}
                     </Typography>
                   </Box>
 
@@ -234,7 +211,7 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
                       {lastLeg.arrivalCityName ? `${lastLeg.arrivalCityName} (${lastLeg.arrivalAirport})` : lastLeg.arrivalAirport}
                     </Typography>
                     <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
-                      {formatDateTime(lastLeg.arrivalDateTime)}
+                      {formatTime24(lastLeg.arrivalDateTime)}
                     </Typography>
                   </Box>
                 </Box>
@@ -245,7 +222,7 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
                   {
                     flightLegsPerTrip.map((leg: any, index: number) => {
                       return (
-                        <Box key={index}>
+                        <>
                           {
                             leg.layoverDuration && index < flightLegsPerTrip.length - 1 && (
                               <Box
@@ -269,7 +246,7 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
                               </Box>
                             )
                           }
-                        </Box>
+                        </>
                       )
                     })
                   }

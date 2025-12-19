@@ -32,7 +32,6 @@ import { useTranslation } from "react-i18next";
 import { DateCalendar } from "@mui/x-date-pickers";
 import { locations } from "../../config/api/endpoints";
 import { resetBooking } from "../../redux/slices/bookingSlice";
-import { useKeycloak } from "@react-keycloak/web";
 
 interface MultiCitySegment {
   id: number;
@@ -53,7 +52,6 @@ interface MultiCitySegment {
  * @returns 
  */
 function FlightSearchBar() {
-  const { keycloak } = useKeycloak();
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -347,7 +345,7 @@ function FlightSearchBar() {
         }}
       >
         {/* Trip Type Selection - Left aligned */}
-        <Box sx={{ mb: 0, display: "flex", justifyContent: "flex-start" }}>
+        <Box sx={{ mb: 4, display: "flex", justifyContent: "flex-start" }}>
           <RadioGroup
             row
             value={tripType}
@@ -380,38 +378,38 @@ function FlightSearchBar() {
 
         {/* Multi-city UI */}
         {tripType === "multicity" && (
-          <Box sx={{ mb: 0 }}>
+          <Box sx={{ mb: 3 }}>
             {multiCitySegments.map((segment, index) => (
               <Box
                 key={segment.id}
                 sx={{
-                  mb: 1,
-                  p: 0,
+                  mb: 2,
+                  p: 2,
                   border: "1px solid",
                   borderColor: "divider",
                   borderRadius: 2,
                   position: "relative"
                 }}
               >
-                <Box sx={{ display: "flex", gap: 2, mb: 0 }}>
+                <Box sx={{ display: "flex", gap: 2, mb: 2 }}>
                   <Typography variant="caption" sx={{ fontWeight: 600, color: "primary.main" }}>
                     {t("fsForm.trip")} {index + 1}
                   </Typography>
-                  {/* {multiCitySegments.length > 1 && (
-                      <IconButton
-                        size="small"
-                        onClick={() => handleRemoveSegment(segment.id)}
-                        sx={{ ml: "auto", color: "error.main" }}
-                      >
-                        <DeleteIcon fontSize="small" />
-                      </IconButton>
-                    )} */}
+                  {multiCitySegments.length > 1 && (
+                    <IconButton
+                      size="small"
+                      onClick={() => handleRemoveSegment(segment.id)}
+                      sx={{ ml: "auto", color: "error.main" }}
+                    >
+                      <DeleteIcon fontSize="small" />
+                    </IconButton>
+                  )}
                 </Box>
 
-                <Box sx={{ mb: 0.5, mt: -1, display: "flex", gap: 2, flexWrap: "wrap", alignItems: "flex-end" }}>
+                <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap", alignItems: "flex-end" }}>
                   {/* From */}
                   <Box sx={{ flex: "1 1 200px", minWidth: "200px" }}>
-                    <Typography variant="caption" sx={{ mb: 0, fontWeight: 500, display: "block" }}>
+                    <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
                       {t('fsForm.origin')}
                     </Typography>
                     <LocationAutocomplete
@@ -456,7 +454,7 @@ function FlightSearchBar() {
                   </Box>
 
                   {/* Date */}
-                  <Box sx={{}}>
+                  <Box sx={{ flex: "0 0 150px", minWidth: "150px" }}>
                     <Typography variant="caption" sx={{ mb: 0.5, fontWeight: 500, display: "block" }}>
                       {t("fsForm.departure")}
                     </Typography>
@@ -482,21 +480,14 @@ function FlightSearchBar() {
                       >
                         <DateCalendar
                           value={segment.date}
-                          onChange={(newDate: Date | null) => handleSegmentDateChange(newDate, segment.id)}
-                          minDate={multiCitySegments.length > 1 ? segment.minDate ?? undefined : new Date()}
+                          onChange={(newDate: Date | null) => {
+                            console.log("Date selected: ", newDate);
+                            handleSegmentDateChange(newDate, segment.id);
+                          }}
                         />
                       </Paper>
                     )}
                   </Box>
-                  {multiCitySegments.length > 1 && (
-                    <IconButton
-                      size="small"
-                      onClick={() => handleRemoveSegment(segment.id)}
-                      sx={{ ml: "auto", color: "error.main" }}
-                    >
-                      <DeleteIcon fontSize="small" />
-                    </IconButton>
-                  )}
                 </Box>
               </Box>
             ))}

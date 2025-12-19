@@ -215,8 +215,7 @@ function Results() {
                   mt: 2,
                   borderRadius: '20px',
                   ml: 2,
-                  alignSelf: 'flex-start',
-                  // display: { sm: 'none', md: 'block'}
+                  alignSelf: 'flex-start'
                 }}
               >
                 <FlightSortAndFilter

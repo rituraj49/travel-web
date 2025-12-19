@@ -16,8 +16,7 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { formatDate } from "../utils/dateFormatter";
 import { useTranslation } from "react-i18next";
 import { fetchFareQuote, resetBooking } from "../redux/slices/bookingSlice";
-import { resetSearch, setCurrentStep } from "../redux/slices/flightSearchSlice";
-import FlightSummary from "../components/flights/FlightSummary";
+import { resetSearch } from "../redux/slices/flightSearchSlice";
 
 const Booking: React.FC = () => {
     const { t } = useTranslation();
@@ -222,8 +221,67 @@ const Booking: React.FC = () => {
 
                     {/* Flight Summary Sidebar - Only show on first 3 steps */}
                     {showFlightSummary && (
-                        <Box sx={{ mt: 3, width: { xs: "100%", lg: 350 } }}>
-                            <FlightSummary />
+                        <Box sx={{ width: { xs: "100%", lg: 350 } }}>
+                            <Paper
+                                elevation={8}
+                                sx={{
+                                    p: 3,
+                                    borderRadius: 2,
+                                    bgcolor: "background",
+                                    boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
+                                    position: { lg: "sticky" },
+                                    top: 90,
+                                    width: "100%"
+                                }}
+                            >
+                                {
+                                    selectedFlight && selectedFlight?.trips > 0 &&
+                                    selectedFlight.trips.map((trip: any, _: number) => {
+                                        // const trip = selectedFlight.trips[0];
+                                        const firstLeg = trip.legs[0];
+                                        const lastLeg = trip.legs[trip.legs.length - 1];
+
+                                        return (
+                                            <>
+                                                <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
+                                                    {t("bookingPage.flightSummary")}
+                                                </Typography>
+
+                                                <Box sx={{ mb: 2 }}>
+                                                    <Typography variant="body2" color="text.secondary">
+                                                        {firstLeg.departureAirport} → {lastLeg.arrivalAirport}
+                                                    </Typography>
+                                                    <Typography variant="body2" color="text.secondary">
+                                                        {formatDate(firstLeg.departureDateTime)} • {trip.totalFlightDuration}
+                                                    </Typography>
+                                                    <Typography variant="body2" color="text.secondary">
+                                                        {trip.stops === 0 ? t("flightCard.nonStop") : `${trip.stops} ${trip.stops === 1 ? t("flightCard.stop") : t("flightCard.stops")}`}
+                                                    </Typography>
+                                                </Box>
+
+                                                <Box sx={{ borderTop: 1, borderColor: "divider", pt: 2 }}>
+                                                    <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
+                                                        <Typography variant="body2">
+                                                            {t("bookingPage.passenger", { count: passengersCount })}
+                                                        </Typography>
+                                                        <Typography variant="body2">
+                                                            {selectedFlight.currencyCode} {selectedFlight.totalPrice}
+                                                        </Typography>
+                                                    </Box>
+
+                                                    <Box sx={{ display: "flex", justifyContent: "space-between", fontWeight: 600 }}>
+                                                        <Typography variant="h6">{t("bookingPage.total")}</Typography>
+                                                        <Typography variant="h6" sx={{ color: "#EF7722" }}>
+                                                            {selectedFlight.currencyCode} {selectedFlight.totalPrice}
+                                                        </Typography>
+                                                    </Box>
+                                                </Box>
+                                            </>
+                                        )
+                                    })
+                                }
+
+                            </Paper>
                         </Box>
                     )}
                 </Box>
