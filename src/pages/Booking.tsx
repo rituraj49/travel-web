@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Box, Typography, Container, Paper, Button, Stepper, Step, StepLabel, CircularProgress, Alert } from "@mui/material";
+import { Box, Typography, Container, Paper, Button, Stepper, Step, StepLabel } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useAppSelector } from "../redux/store/hooks";
 import PassengerForm from "../components/booking/PassengerForm";
@@ -17,7 +17,7 @@ import { useTranslation } from "react-i18next";
 const Booking: React.FC = () => {
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const { selectedFlight, passengersCount, fareQuote, loading, error } = useAppSelector((state) => state.booking);
+    const { selectedFlight, passengersCount } = useAppSelector((state) => state.booking);
     const [activeStep, setActiveStep] = useState(0);
 
     // Define the steps in the booking process (inside component to access t())
@@ -47,32 +47,6 @@ const Booking: React.FC = () => {
                 <Typography variant="h5" sx={{ mb: 2 }}>
                     {t("bookingPage.noFlightSelected")}
                 </Typography>
-                <Button variant="contained" onClick={() => navigate("/results")}>
-                    {t("bookingPage.goBackToResults")}
-                </Button>
-            </Container>
-        );
-    }
-
-    // Show loading state while fare quote is being fetched
-    if (selectedFlight.return && loading && !fareQuote) {
-        return (
-            <Container maxWidth="md" sx={{ py: 4, textAlign: "center" }}>
-                <CircularProgress size={60} sx={{ color: '#EF7722', mb: 2 }} />
-                <Typography variant="h6" sx={{ color: '#666' }}>
-                    Fetching updated flight prices...
-                </Typography>
-            </Container>
-        );
-    }
-
-    // Show error if fare quote failed
-    if (selectedFlight.return && error && !fareQuote) {
-        return (
-            <Container maxWidth="md" sx={{ py: 4 }}>
-                <Alert severity="warning" sx={{ mb: 2 }}>
-                    {error}
-                </Alert>
                 <Button variant="contained" onClick={() => navigate("/results")}>
                     {t("bookingPage.goBackToResults")}
                 </Button>

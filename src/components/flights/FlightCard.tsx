@@ -1,7 +1,7 @@
 import { Box, Card, CardContent, Typography, Chip, Button, Divider, Avatar } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../redux/store/hooks";
-import { setSelectedFlight, fetchFareQuote } from "../../redux/slices/bookingSlice";
+import { setSelectedFlight } from "../../redux/slices/bookingSlice";
 import { setSelectedOutboundFlight, setSelectedReturnFlight, setCurrentStep } from "../../redux/slices/flightSearchSlice";
 import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoff';
 import FlightLandIcon from '@mui/icons-material/FlightLand';
@@ -21,7 +21,7 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { params, selectedOutboundFlight, traceId } = useAppSelector((state) => state.flightSearch);
+  const { params, selectedOutboundFlight } = useAppSelector((state) => state.flightSearch);
 
   const handleSelectFlight = () => {
     if (flightType === 'outbound') {
@@ -79,15 +79,6 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
 
       // Set both flights for booking
       dispatch(setSelectedFlight(transformedFlight));
-
-      // Call fare-quote API if traceId and both flights are available
-      if (traceId && selectedOutboundFlight && flight) {
-        dispatch(fetchFareQuote({
-          traceId,
-          resultIndexOutbound: selectedOutboundFlight.resultIndex,
-          resultIndexInbound: flight.resultIndex
-        }));
-      }
 
       navigate("/booking");
     }

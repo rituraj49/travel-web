@@ -34,7 +34,6 @@ interface FlightSearchState {
     selectedOutboundFlight: TBOFlight | null;
     selectedReturnFlight: TBOFlight | null;
     currentStep: 'outbound' | 'return' | 'summary';
-    traceId: string | null;
     loading: boolean;
     error: string | null;
 }
@@ -69,7 +68,6 @@ const initialState: FlightSearchState = {
     selectedOutboundFlight: null,
     selectedReturnFlight: null,
     currentStep: 'outbound',
-    traceId: null,
     loading: false,
     error: null,
 }
@@ -211,7 +209,6 @@ const flightSearchSlice = createSlice({
             state.selectedOutboundFlight = null;
             state.selectedReturnFlight = null;
             state.currentStep = 'outbound';
-            state.traceId = null;
             state.loading = false;
             state.error = null;
         }
@@ -226,7 +223,6 @@ const flightSearchSlice = createSlice({
             const response: TBOSearchResponse = action.payload;
             localStorage.setItem("flights", JSON.stringify(response));
             state.loading = false;
-            state.traceId = response.traceId;
             
             // Separate outbound and return flights based on tripType in flightLegs
             const allFlights = response.flightsAvailable.outboundFlights;

@@ -222,7 +222,6 @@ export interface BookingState {
     contact: Contact;
     passengersCount: number;
     flightBooking: BookingResponse | null;
-    fareQuote: TBOFareQuoteResponse | null;
     loading: boolean;
     error: string | null;
 }
@@ -310,61 +309,3 @@ export interface TBOSearchResponse {
     to: string;
     flightsAvailable: TBOFlightsAvailable;
 }
-
-// TBO Fare Quote Types
-export interface TBOFareQuoteRequest {
-    traceId: string;
-    resultIndexOutbound: string;
-    resultIndexInbound: string;
-}
-
-export interface TBOFareQuoteFlight {
-    resultIndex: string;
-    refundable: boolean;
-    passportRequiredAtBook: boolean;
-    passportRequiredAtTicket: boolean;
-    currency: string;
-    lastTicketDate: string;
-    totalBaseFareAmount: string;
-    totalTaxAmount: string;
-    taxBreakup: TBOTaxBreakup[];
-    yqTax: string;
-    pgCharge: string;
-    otherCharges: string;
-    chargesBreakup: TBOChargesBreakup[];
-    publishedFare: string;
-    offeredFare: string;
-    commissionEarned: string;
-    incentiveEarned: string;
-    plbEarned: string;
-    totalBaggageCharges: string;
-    totalMealCharges: string;
-    totalSeatCharges: string;
-    travelerDetails: TBOTravelerDetails[];
-    flightLegs: TBOFlightLeg[];
-    validatingAirline: string;
-    airlineRemark: string | null;
-    fareType: string;
-    fareColor: string;
-    totalLayover: string;
-    lcc: boolean;
-}
-
-export interface TBOFareQuoteAvailable {
-    flight: TBOFareQuoteFlight[];
-}
-
-export interface TBOFareQuote {
-    traceId: string;
-    flightDetailChangeInfo: any | null;
-    priceChanged: boolean;
-    itineraryChangeList: any[];
-    flightsAvailable: TBOFareQuoteAvailable;
-}
-
-export interface TBOFareQuoteResponseItem {
-    outboundFareQuote?: TBOFareQuote;
-    inboundFareQuote?: TBOFareQuote;
-}
-
-export type TBOFareQuoteResponse = TBOFareQuoteResponseItem[];
