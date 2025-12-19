@@ -4,7 +4,7 @@ export const theme = createTheme({
 
   palette: {
     primary: { main: '#EF7722', light: '#FAA533', dark: '#D65A0A' },
-    secondary: { main: '#c74c1bff' },
+    secondary: { main: '#FAA533' },
     background: { default: '#FFFFFF', paper: '#EBEBEB' },
     error: { main: '#F44336' },
     warning: { main: '#FF9800' },
@@ -57,11 +57,6 @@ export const theme = createTheme({
 
 
   components: {
-    MuiSelect: {
-      defaultProps: {
-        variant: "standard"
-      }
-    },
     MuiTextField: {
       defaultProps: {
         variant: "standard"

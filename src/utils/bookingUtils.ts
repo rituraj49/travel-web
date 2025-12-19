@@ -204,13 +204,3 @@ export const calculateTotalAmount = (basePrice: string | number, addOnCost: numb
   const base = typeof basePrice === "string" ? parseFloat(basePrice) : basePrice;
   return base + addOnCost;
 };
-
-export const legsPerTrip = (flight: any) => {
-  return flight.flightLegs.reduce((acc: any, leg: any) => {
-    if (!acc[leg.tripNo]) acc[leg.tripNo] = [];
-
-    acc[leg.tripNo].push(leg);
-
-    return acc;
-  }, {});
-}

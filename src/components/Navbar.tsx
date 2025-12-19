@@ -111,40 +111,12 @@ const Navbar: React.FC = () => {
           <Box sx={{ display: 'flex', justifyContent: 'center', mb: 1 }}>
             <LanguageCurrencySelector />
           </Box>
-          <Button 
-            onClick={handleLoginLogout} 
-            variant="text" 
-            fullWidth 
-            sx={{ 
-              py: 1.5, 
-              px: 2,
-              fontSize: '16px', 
-              fontWeight: 500, 
-              border: 'none',
-              minWidth: 'auto',
-              whiteSpace: 'nowrap'
-            }}
-          >
-            {keycloak?.authenticated ? t("navbar.signOut") : t("navbar.signIn")}
+          <Button onClick={handleLoginLogout} variant="text" fullWidth sx={{ py: 1.5, fontSize: '16px', fontWeight: 500, border: 'none' }}>
+            {t("navbar.signIn")}
           </Button>
-          {!keycloak?.authenticated && (
-            <Button 
-              onClick={handleSignup} 
-              variant="contained" 
-              fullWidth 
-              sx={{ 
-                py: 1.5, 
-                px: 2,
-                fontSize: '16px', 
-                fontWeight: 500, 
-                border: 'none',
-                minWidth: 'auto',
-                whiteSpace: 'nowrap'
-              }}
-            >
-              {t("navbar.signUp")}
-            </Button>
-          )}
+          <Button onClick={handleSignup} variant="contained" fullWidth sx={{ py: 1.5, fontSize: '16px', fontWeight: 500, border: 'none' }}>
+            {t("navbar.signUp")}
+          </Button>
         </Stack>
       </Box>
     </Box>
@@ -230,10 +202,7 @@ const Navbar: React.FC = () => {
                     onClick={handleLoginLogout}
                     sx={{
                       fontWeight: 500,
-                      px: { xs: 1.5, sm: 2 },
-                      py: 1,
-                      minWidth: 'auto',
-                      whiteSpace: 'nowrap',
+                      px: 2.5,
                       border: 'none',
                       '&:hover': {
                         backgroundColor: `${theme.palette.primary.main}08`,
@@ -247,10 +216,7 @@ const Navbar: React.FC = () => {
                     onClick={handleSignup}
                     sx={{
                       fontWeight: 500,
-                      px: { xs: 2, sm: 2.5 },
-                      py: 1,
-                      minWidth: 'auto',
-                      whiteSpace: 'nowrap',
+                      px: 3,
                       borderRadius: 2,
                       border: 'none',
                       boxShadow: `0 4px 12px ${theme.palette.primary.main}30`,
@@ -272,10 +238,7 @@ const Navbar: React.FC = () => {
                       onClick={handleLoginLogout}
                       sx={{
                         fontWeight: 500,
-                        px: { xs: 2, sm: 2.5 },
-                        py: 1,
-                        minWidth: 'auto',
-                        whiteSpace: 'nowrap',
+                        px: 3,
                         borderRadius: 2,
                         border: 'none',
                         boxShadow: `0 4px 12px ${theme.palette.primary.main}30`,

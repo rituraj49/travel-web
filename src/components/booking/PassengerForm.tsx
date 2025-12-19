@@ -11,7 +11,6 @@ import {
   MenuItem,
   Autocomplete,
   IconButton,
-  Divider,
 } from "@mui/material";
 import { PersonAdd as PersonAddIcon, Delete as DeleteIcon, Email as EmailIcon, Phone as PhoneIcon } from "@mui/icons-material";
 import { DatePicker } from "@mui/x-date-pickers";
@@ -30,7 +29,7 @@ interface PassengerFormProps {
 const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
   const { t, i18n } = useTranslation();
   const dispatch = useAppDispatch();
-  const { passengers, contact, selectedFlight } = useAppSelector((state) => state.booking);
+  const { passengers, contact } = useAppSelector((state) => state.booking);
 
   const [errors, setErrors] = useState<PassengerFormErrors>({
     passengers: [],
@@ -43,7 +42,6 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
       firstName: "",
       lastName: "",
       dob: "",
-      passport: "",
       gender: "",
       nationality: "",
       expiryDate: "",
@@ -75,17 +73,17 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
     setErrors((prev) => ({ ...prev, contact: contactErrors }));
   };
 
-  // const handleAddPassenger = () => {
-  //   if (passengers.length < 9) {
-  //     dispatch(addPassenger());
-  //   }
-  // };
+  const handleAddPassenger = () => {
+    if (passengers.length < 9) {
+      dispatch(addPassenger());
+    }
+  };
 
-  // const handleRemovePassenger = (index: number) => {
-  //   if (passengers.length > 1) {
-  //     dispatch(removePassenger(index));
-  //   }
-  // };
+  const handleRemovePassenger = (index: number) => {
+    if (passengers.length > 1) {
+      dispatch(removePassenger(index));
+    }
+  };
 
   const handleCopyContactAddress = () => {
     passengers.forEach((_, index) => {
@@ -132,22 +130,23 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
   };
 
   const theme = createTheme({
-    direction: "ltr",
+    direction: i18n.language === "ar" ? "rtl" : "ltr",
     typography: {
       fontFamily: i18n.language === "ar" ? "Tajawal, Arial, sans-serif" : "Roboto, Arial, sans-serif",
     },
   });
 
   return (
-    // <ThemeProvider theme={theme}>
-      <Box sx={{ maxWidth: 1200, mx: "auto" }}>
+    <ThemeProvider theme={theme}>
+      <Box sx={{ maxWidth: 1200, mx: "auto", p: 3, direction: i18n.language === "ar" ? "rtl" : "ltr" }}>
         {/* Traveler Information Section */}
         <Paper
           elevation={8}
           sx={{
-            p: 1,
+            p: 3,
+            mb: 3,
             borderRadius: 2,
-            bgcolor: "white",
+            bgcolor: "background",
             boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
             width: "100%",
           }}
@@ -155,7 +154,7 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
           <Typography variant="h5" sx={{ fontWeight: 600, color: "#EF7722", mb: 1 }}>
             {t("booking.travelerInfo")}
           </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
             {t("booking.travelerInfoDesc")}
           </Typography>
 
@@ -164,11 +163,10 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
               key={index}
               elevation={2}
               sx={{
-                px: 1,
-                py: 1,
-                mb: 0,
+                p: 2,
+                mb: 2,
                 borderRadius: 1,
-                bgcolor: "#fafafa",
+                bgcolor: "background.paper",
                 border: 1,
                 borderColor: "divider",
                 boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
@@ -178,18 +176,16 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                 <Typography variant="h6" sx={{ fontWeight: 600 }}>
                   {t("booking.traveler")} {index + 1} {index === 0 && `(${t("booking.primaryContact")})`}
                 </Typography>
-                {/* {passengers.length > 1 && (, justifyContent: "space-between", alignItems: "center", mb: 2 }}>
-                <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                  {t("booking.traveler")
+                {passengers.length > 1 && (
                   <IconButton onClick={() => handleRemovePassenger(index)} color="error" size="small">
                     <DeleteIcon />
                   </IconButton>
-                )} */}
+                )}
               </Box>
 
-              <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5, mb: 3 }}>
+              <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
                 {/* Personal Information */}
-                <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+                <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
                   <Box sx={{ minWidth: 120, flex: "0 0 120px" }}>
                     <FormControl fullWidth>
                       <InputLabel>{t("booking.title")}</InputLabel>
@@ -231,7 +227,7 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                   </Box>
                 </Box>
 
-                <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+                <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
                   <Box sx={{ flex: "1 1 200px", minWidth: 200 }}>
                     <FormControl fullWidth error={!!errors.passengers[index]?.gender}>
                       <InputLabel>{t("booking.gender")}</InputLabel>
@@ -256,7 +252,6 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                     <DatePicker
                       label={t("booking.dateOfBirth")}
                       value={passenger.dob ? new Date(passenger.dob) : null}
-                      maxDate={new Date()}
                       onChange={(newValue) =>
                         handlePassengerChange(index, "dob", newValue ? newValue.toISOString().split("T")[0] : "")
                       }
@@ -264,7 +259,6 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                         textField: {
                           fullWidth: true,
                           required: true,
-                          variant: "standard",
                           error: !!errors.passengers[index]?.dob,
                           helperText: errors.passengers[index]?.dob,
                         },
@@ -273,15 +267,12 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                   </Box>
                 </Box>
 
-                <Box sx={{ mb: 1}}>
+                <Box>
                   <TextField
                     label={t("booking.passportNumber")}
                     value={passenger.passport || ""}
                     onChange={(e) => handlePassengerChange(index, "passport", e.target.value)}
                     fullWidth
-                    required={!selectedFlight.outbound.domestic}
-                    error={!!errors.passengers[index]?.passport}
-                    helperText={errors.passengers[index]?.passport}
                   />
                 </Box>
 
@@ -317,7 +308,6 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                         textField: {
                           fullWidth: true,
                           required: true,
-                          variant: "standard",
                           error: !!errors.passengers[index]?.expiryDate,
                           helperText: errors.passengers[index]?.expiryDate,
                         },
@@ -327,8 +317,8 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                 </Box>
 
                 {/* Address Fields for Passenger */}
-                {/* <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                  <Typography variant="h6" sx={{ fontWeight: 500, mt: 0 }}>
+                <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                  <Typography variant="h6" sx={{ fontWeight: 500, mt: 2 }}>
                     {t("booking.addressDetails")}
                   </Typography>
                   <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
@@ -387,12 +377,12 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                       </FormControl>
                     </Box>
                   </Box>
-                </Box> */}
+                </Box>
               </Box>
             </Paper>
           ))}
 
-          {/* {passengers.length < 9 && (
+          {passengers.length < 9 && (
             <Button
               variant="outlined"
               startIcon={<PersonAddIcon />}
@@ -401,7 +391,7 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
             >
               {t("booking.addAnotherTraveler")}
             </Button>
-          )} */}
+          )}
         </Paper>
 
         {/* Contact Information Section */}
@@ -580,7 +570,7 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
           </Button>
         </Box>
       </Box>
-    // </ThemeProvider>
+    </ThemeProvider>
   );
 };
 

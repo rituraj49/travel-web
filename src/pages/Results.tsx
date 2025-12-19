@@ -116,52 +116,52 @@ function Results() {
         }
       }
       // SECONDARY: Check for existing flights in localStorage (regular flow)
-      // else if (!onwardFlights || onwardFlights.length === 0) {
-      //   const flights = localStorage.getItem("flights");
+      else if (!onwardFlights || onwardFlights.length === 0) {
+        const flights = localStorage.getItem("flights");
 
-      //   if (flights) {
-      //     const flightData = JSON.parse(flights);
-      //     const flightsAvailable = flightData.flightsAvailable;
+        if (flights) {
+          const flightData = JSON.parse(flights);
+          const flightsAvailable = flightData.flightsAvailable;
 
-      //     // Process flight data (your existing logic)
-      //     const hasInboundFlights = flightsAvailable?.inboundFlights && Array.isArray(flightsAvailable.inboundFlights);
+          // Process flight data (your existing logic)
+          const hasInboundFlights = flightsAvailable?.inboundFlights && Array.isArray(flightsAvailable.inboundFlights);
 
-      //     if (hasInboundFlights) {
-      //       dispatch(setOnwardFlights(flightsAvailable.outboundFlights || []));
-      //       dispatch(setReturnFlights(flightsAvailable.inboundFlights || []));
-      //     } else {
-      //       const allFlights = flightsAvailable?.outboundFlights || [];
-      //       const outboundFlights: TBOFlight[] = [];
-      //       const returnFlights: TBOFlight[] = [];
+          if (hasInboundFlights) {
+            dispatch(setOnwardFlights(flightsAvailable.outboundFlights || []));
+            dispatch(setReturnFlights(flightsAvailable.inboundFlights || []));
+          } else {
+            const allFlights = flightsAvailable?.outboundFlights || [];
+            const outboundFlights: TBOFlight[] = [];
+            const returnFlights: TBOFlight[] = [];
 
-      //       allFlights.forEach((flight: TBOFlight) => {
-      //         const outboundLegs = flight.flightLegs.filter(leg => leg.tripType === 'OUTBOUND');
-      //         const returnLegs = flight.flightLegs.filter(leg => leg.tripType === 'RETURN');
+            allFlights.forEach((flight: TBOFlight) => {
+              const outboundLegs = flight.flightLegs.filter(leg => leg.tripType === 'OUTBOUND');
+              const returnLegs = flight.flightLegs.filter(leg => leg.tripType === 'RETURN');
 
-      //         if (outboundLegs.length > 0) {
-      //           outboundFlights.push({
-      //             ...flight,
-      //             flightLegs: outboundLegs
-      //           });
-      //         }
+              if (outboundLegs.length > 0) {
+                outboundFlights.push({
+                  ...flight,
+                  flightLegs: outboundLegs
+                });
+              }
 
-      //         if (returnLegs.length > 0) {
-      //           returnFlights.push({
-      //             ...flight,
-      //             flightLegs: returnLegs
-      //           });
-      //         }
-      //       });
+              if (returnLegs.length > 0) {
+                returnFlights.push({
+                  ...flight,
+                  flightLegs: returnLegs
+                });
+              }
+            });
 
-      //       dispatch(setOnwardFlights(outboundFlights));
-      //       dispatch(setReturnFlights(returnFlights));
-      //     }
-      //   } else {
-      //     // No flights and no search params, set empty arrays
-      //     dispatch(setOnwardFlights([]));
-      //     dispatch(setReturnFlights([]));
-      //   }
-      // }
+            dispatch(setOnwardFlights(outboundFlights));
+            dispatch(setReturnFlights(returnFlights));
+          }
+        } else {
+          // No flights and no search params, set empty arrays
+          dispatch(setOnwardFlights([]));
+          dispatch(setReturnFlights([]));
+        }
+      }
     };
 
     initializeFlights();
@@ -262,8 +262,7 @@ function Results() {
                   ml: { md: 2 },
                   alignSelf: 'flex-start',
                   maxHeight: 'calc(100vh - 120px)',
-                  overflowY: 'auto',
-                  // display: { sm: 'none', md: 'block'}
+                  overflowY: 'auto'
                 }}
               >
                 <FlightSortAndFilter
@@ -423,7 +422,7 @@ function Results() {
             >
               {currentStep === "outbound" && <FetchFlights filteredData={filteredFlights} />}
               {currentStep === "return" && <FetchFlights filteredData={filteredFlights} />}
-              {/* {currentStep === "summary" && (
+              {currentStep === "summary" && (
                 <Box sx={{ textAlign: 'center', py: 4 }}>
                   <Typography variant="h5" sx={{ mb: 2, fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
                     {t("results.flightSummary")}
@@ -432,7 +431,7 @@ function Results() {
                     {t("results.bothFlightsSelected")}
                   </Typography>
                 </Box>
-              )} */}
+              )}
             </Container>
           </Box>
         </Box>

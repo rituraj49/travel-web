@@ -4,21 +4,11 @@ import PopularDestinations from "../components/PopularDestinations"
 import en from "../config/languages/en.json"
 import { useTranslation } from "react-i18next"
 import useClientConfig from "../config/clients/useClientConfig"
-import { useEffect } from "react"
-import { useAppDispatch } from "../redux/store/hooks"
-import { resetBooking } from "../redux/slices/bookingSlice"
 
 function Home() {
   const {t } = useTranslation();
   const { backgroundImage } = useClientConfig();
   const theme = useTheme();
-  const dispatch = useAppDispatch();
-
-  useEffect(() => {
-    // reset previous booking data
-    dispatch(resetBooking());
-  }, []);
-
   return (
     <>
     <Box

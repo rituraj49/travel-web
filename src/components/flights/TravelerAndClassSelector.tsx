@@ -18,10 +18,12 @@ import {
   setAdults,
   setChildren,
   setInfants,
-  setFlightClass
+  setFlightClass,
+  setMaxAdults,
+  setMaxChildren,
+  setMaxInfants
 } from "../../redux/slices/flightSearchSlice";
 import { useTranslation } from "react-i18next";
-import { addPassenger, removePassenger } from "../../redux/slices/bookingSlice";
 
 interface TravelerAndClassSelectorProps {
   fontSize?: string;
@@ -113,10 +115,7 @@ const TravelerAndClassSelector = ({ fontSize }: TravelerAndClassSelectorProps) =
             <IconButton
               size="small"
               disabled={params.adults <= minAdults}
-              onClick={() => {
-                dispatch(removePassenger({ travelerType: "ADULT" }));
-                dispatch(setAdults(Math.max(minAdults, params.adults - 1)))
-              }}
+              onClick={() => dispatch(setAdults(Math.max(minAdults, params.adults - 1)))}
               sx={{
                 borderRadius: "50%",
                 bgcolor: "#f5f5f5",
@@ -136,10 +135,7 @@ const TravelerAndClassSelector = ({ fontSize }: TravelerAndClassSelectorProps) =
             <IconButton
               size="small"
               disabled={params.adults >= maxAdults}
-              onClick={() => { 
-                dispatch(addPassenger({ travelerType: "ADULT" }));
-                dispatch(setAdults(Math.min(maxAdults, params.adults + 1))) 
-              }}
+              onClick={() => dispatch(setAdults(Math.min(maxAdults, params.adults + 1)))}
               sx={{
                 borderRadius: "50%",
                 bgcolor: "#e3ebfa",
@@ -169,10 +165,7 @@ const TravelerAndClassSelector = ({ fontSize }: TravelerAndClassSelectorProps) =
             <IconButton
               size="small"
               disabled={params.children <= minChildren}
-              onClick={() => {
-                dispatch(removePassenger({ travelerType: "CHILD" }));
-                dispatch(setChildren(Math.max(minChildren, params.children - 1)))
-              }}
+              onClick={() => dispatch(setChildren(Math.max(minChildren, params.children - 1)))}
               sx={{
                 borderRadius: "50%",
                 bgcolor: "#f5f5f5",
@@ -192,10 +185,7 @@ const TravelerAndClassSelector = ({ fontSize }: TravelerAndClassSelectorProps) =
             <IconButton
               size="small"
               disabled={params.children >= maxChildren}
-              onClick={() => {
-                dispatch(addPassenger({ travelerType: "CHILD" }));
-                dispatch(setChildren(Math.min(maxChildren, params.children + 1)));
-              }}
+              onClick={() => dispatch(setChildren(Math.min(maxChildren, params.children + 1)))}
               sx={{
                 borderRadius: "50%",
                 bgcolor: "#e3ebfa",
@@ -225,10 +215,7 @@ const TravelerAndClassSelector = ({ fontSize }: TravelerAndClassSelectorProps) =
             <IconButton
               size="small"
               disabled={params.infants <= minInfants}
-              onClick={() => {
-                dispatch(removePassenger({ travelerType: "INFANT" }));
-                dispatch(setInfants(Math.max(minInfants, params.infants - 1)))
-              }}
+              onClick={() => dispatch(setInfants(Math.max(minInfants, params.infants - 1)))}
               sx={{
                 borderRadius: "50%",
                 bgcolor: "#f5f5f5",
@@ -248,10 +235,7 @@ const TravelerAndClassSelector = ({ fontSize }: TravelerAndClassSelectorProps) =
             <IconButton
               size="small"
               disabled={params.infants >= maxInfants}
-              onClick={() => {
-                dispatch(addPassenger({ travelerType: "INFANT" }));
-                dispatch(setInfants(Math.min(maxInfants, params.infants + 1)))
-              }}
+              onClick={() => dispatch(setInfants(Math.min(maxInfants, params.infants + 1)))}
               sx={{
                 borderRadius: "50%",
                 bgcolor: "#e3ebfa",

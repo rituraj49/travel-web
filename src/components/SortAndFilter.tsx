@@ -83,21 +83,11 @@ function SortAndFilter<T = any>({
     // Apply sorting
     if (sortBy) {
       result.sort((a, b) => {
-        let aValue: any = a[sortBy.key];
-        let bValue: any = b[sortBy.key];
+        const aValue = a[sortBy.key];
+        const bValue = b[sortBy.key];
         
-        // Convert to numbers if they appear to be numeric strings
-        const aNum = typeof aValue === 'string' && !isNaN(parseFloat(aValue)) ? parseFloat(aValue) : aValue;
-        const bNum = typeof bValue === 'string' && !isNaN(parseFloat(bValue)) ? parseFloat(bValue) : bValue;
-        
-        // Handle null/undefined values
-        if (aNum == null && bNum == null) return 0;
-        if (aNum == null) return 1;
-        if (bNum == null) return -1;
-        
-        // Compare values
-        if (aNum < bNum) return sortBy.direction === 'asc' ? -1 : 1;
-        if (aNum > bNum) return sortBy.direction === 'asc' ? 1 : -1;
+        if (aValue < bValue) return sortBy.direction === 'asc' ? -1 : 1;
+        if (aValue > bValue) return sortBy.direction === 'asc' ? 1 : -1;
         return 0;
       });
     }
