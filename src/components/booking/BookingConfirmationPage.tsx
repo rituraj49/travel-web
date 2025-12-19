@@ -23,12 +23,15 @@ import {
 } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import { formatDate, formatTime12, formatDateWithWeekday } from "../../utils/dateFormatter";
-import { useAppDispatch, useAppSelector } from "../../redux/store/hooks";
+import { useAppDispatch } from "../../redux/store/hooks";
 import { resetBooking } from "../../redux/slices/bookingSlice";
 import { resetSearch } from "../../redux/slices/flightSearchSlice";
 
 interface BookingConfirmationProps {
-  bookingData: any[];
+  bookingData: {
+    bookingResponses: any[];
+    ticketResponses: any[];
+  };
   onBack?: () => void;
 }
 
@@ -40,13 +43,12 @@ const BookingConfirmationPage: React.FC<BookingConfirmationProps> = ({
   const [copied, setCopied] = useState(false);
   const [copiedReference, setCopiedReference] = useState("");
   const dispatch = useAppDispatch();
-  const {params} = useAppSelector((state) => state.flightSearch);
 
   // Determine which response array has data
-  // const hasBookingResponses = bookingData.bookingResponses && bookingData.bookingResponses.length > 0;
-  // const hasTicketResponses = bookingData.ticketResponses && bookingData.ticketResponses.length > 0;
+  const hasBookingResponses = bookingData.bookingResponses && bookingData.bookingResponses.length > 0;
+  const hasTicketResponses = bookingData.ticketResponses && bookingData.ticketResponses.length > 0;
 
-  if (!bookingData || bookingData.length === 0) {
+  if (!hasBookingResponses && !hasTicketResponses) {
     return (
       <Paper sx={{ p: 3, textAlign: "center" }}>
         <Typography variant="h6" color="error">
@@ -92,9 +94,9 @@ const BookingConfirmationPage: React.FC<BookingConfirmationProps> = ({
 
   // Extract contact info from the first traveler
   const getContactInfo = (ticketData: any) => {
-    if (!ticketData?.ticketBookingDetails?.flightDetails?.travelers?.[0]) return null;
+    if (!ticketData.ticketBookingDetails?.flightDetails?.travelers?.[0]) return null;
     
-    const traveler = ticketData?.ticketBookingDetails.flightDetails.travelers[0];
+    const traveler = ticketData.ticketBookingDetails.flightDetails.travelers[0];
     return {
       email: traveler.email,
       phone: traveler.phone,
@@ -112,9 +114,14 @@ const BookingConfirmationPage: React.FC<BookingConfirmationProps> = ({
 
   // Render ticket response data
   const renderTicketResponse = (ticketData: any, index: number) => {
-    const flightDetails = ticketData?.ticketBookingDetails?.flightDetails;
+    const flightDetails = ticketData.ticketBookingDetails?.flightDetails;
     const travelers = flightDetails?.travelers || [];
     const contactInfo = getContactInfo(ticketData);
+
+  // useEffect(() => {
+  //   dispatch(resetSearch());
+  //   dispatch(resetBooking());
+  // }, []);
   
     return (
       <Paper key={index} sx={{ p: 3, mb: 3, borderRadius: 1, border: "1px solid #e0e0e0" }}>
@@ -133,11 +140,11 @@ const BookingConfirmationPage: React.FC<BookingConfirmationProps> = ({
               </Typography>
               <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1 }}>
                 <Typography variant="h6" sx={{ fontWeight: 600, letterSpacing: 1 }}>
-                  {ticketData?.ticketBookingDetails?.pnr}
+                  {ticketData.ticketBookingDetails?.pnr}
                 </Typography>
                 <Button
                   size="small"
-                  onClick={() => handleCopyReference(ticketData?.ticketBookingDetails?.pnr, 'pnr')}
+                  onClick={() => handleCopyReference(ticketData.ticketBookingDetails?.pnr, 'pnr')}
                   sx={{
                     minWidth: "auto",
                     p: 0.5,
@@ -161,11 +168,11 @@ const BookingConfirmationPage: React.FC<BookingConfirmationProps> = ({
               </Typography>
               <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1 }}>
                 <Typography variant="h6" sx={{ fontWeight: 600, letterSpacing: 1 }}>
-                  {ticketData?.ticketBookingDetails?.bookingId}
+                  {ticketData.ticketBookingDetails?.bookingId}
                 </Typography>
                 <Button
                   size="small"
-                  onClick={() => handleCopyReference(ticketData?.ticketBookingDetails?.bookingId, 'bookingId')}
+                  onClick={() => handleCopyReference(ticketData.ticketBookingDetails?.bookingId, 'bookingId')}
                   sx={{
                     minWidth: "auto",
                     p: 0.5,
@@ -412,17 +419,31 @@ const BookingConfirmationPage: React.FC<BookingConfirmationProps> = ({
     );
   };
 
+  // Render booking response data (if needed in the future)
+  const renderBookingResponse = (bookingData: any, index: number) => {
+    return (
+      <Paper key={index} sx={{ p: 3, mb: 3, borderRadius: 1, border: "1px solid #e0e0e0" }}>
+        <Typography variant="h6" gutterBottom>
+          Booking Response {index + 1}
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          Booking response data display can be implemented here when needed
+        </Typography>
+      </Paper>
+    );
+  };
+
   return (
     <Box sx={{ maxWidth: 900, mx: "auto", p: { xs: 2, md: 3 }, bgcolor: "#f5f5f5", minHeight: "100vh" }}>
       {/* Render all ticket responses */}
-      {bookingData.map((ticketData, index) => 
+      {hasTicketResponses && bookingData.ticketResponses.map((ticketData, index) => 
         renderTicketResponse(ticketData, index)
       )}
 
       {/* Render all booking responses (if any) */}
-      {/* {hasBookingResponses && bookingData.bookingResponses.map((bookingData, index) => 
+      {hasBookingResponses && bookingData.bookingResponses.map((bookingData, index) => 
         renderBookingResponse(bookingData, index)
-      )} */}
+      )}
 
       {/* Action Buttons */}
       <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mb: 3 }}>

@@ -1,7 +1,6 @@
 import { Box, Typography, Container, CircularProgress, Alert } from "@mui/material";
 import { useAppSelector } from "../../redux/store/hooks";
 import FlightCard from "./FlightCard";
-import FlightCardNew from "./FlightCardNew";
 
 interface FetchFlightsProps {
   filteredData?: any[];
@@ -64,7 +63,7 @@ function FetchFlights({ filteredData }: FetchFlightsProps) {
   return (
     <Box>
       {displayData.map((flight: any, index: number) => (
-        <FlightCardNew
+        <FlightCard
           key={index}
           flight={flight}
           flightType={currentStep === 'return' ? 'return' : 'outbound'}

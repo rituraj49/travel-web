@@ -597,12 +597,11 @@ const ChatBot: React.FC = () => {
             zIndex: 1000,
           }}
         >
-          {/* <Lottie
+          <Lottie
             animationData={robotAnimation}
             loop={true}
             style={{ width: "100%", height: "100%" }}
-          /> */}
-          <CircularProgress />
+          />
         </button>
       )}
 
