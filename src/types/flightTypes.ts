@@ -322,19 +322,9 @@ export interface TBOFlight {
     lcc: boolean;
 }
 
-// For International flights - all flights in outboundFlights with tripType differentiation
-export interface TBOFlightsAvailableInternational {
+export interface TBOFlightsAvailable {
     outboundFlights: TBOFlight[];
 }
-
-// For Domestic flights - separate arrays for outbound and inbound
-export interface TBOFlightsAvailableDomestic {
-    outboundFlights: TBOFlight[];
-    inboundFlights: TBOFlight[];
-}
-
-// Union type to handle both response structures
-export type TBOFlightsAvailable = TBOFlightsAvailableInternational | TBOFlightsAvailableDomestic;
 
 export interface TBOSearchResponse {
     traceId: string;

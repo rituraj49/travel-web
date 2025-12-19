@@ -228,27 +228,17 @@ const flightSearchSlice = createSlice({
             state.loading = false;
             state.traceId = response.traceId;
             
-            // Check if response is domestic (has inboundFlights array) or international (all in outboundFlights)
-            const flightsAvailable = response.flightsAvailable;
+            // Separate outbound and return flights based on tripType in flightLegs
+            const allFlights = response.flightsAvailable.outboundFlights;
+            const outboundFlights = allFlights.filter(flight => 
+                flight.flightLegs.some(leg => leg.tripType === 'OUTBOUND')
+            );
+            const returnFlights = allFlights.filter(flight => 
+                flight.flightLegs.some(leg => leg.tripType === 'RETURN')
+            );
             
-            // Type guard to check if it's domestic response
-            if ('inboundFlights' in flightsAvailable && Array.isArray(flightsAvailable.inboundFlights)) {
-                // Domestic flights: separate arrays for outbound and inbound
-                state.onwardFlights = flightsAvailable.outboundFlights || [];
-                state.returnFlights = flightsAvailable.inboundFlights || [];
-            } else {
-                // International flights: all flights in outboundFlights, differentiated by tripType
-                const allFlights = flightsAvailable.outboundFlights;
-                const outboundFlights = allFlights.filter(flight => 
-                    flight.flightLegs.some(leg => leg.tripType === 'OUTBOUND')
-                );
-                const returnFlights = allFlights.filter(flight => 
-                    flight.flightLegs.some(leg => leg.tripType === 'RETURN')
-                );
-                
-                state.onwardFlights = outboundFlights;
-                state.returnFlights = returnFlights;
-            }
+            state.onwardFlights = outboundFlights;
+            state.returnFlights = returnFlights;
         })
         .addCase(searchFlights.rejected, (state, action) => {
             state.loading = false;

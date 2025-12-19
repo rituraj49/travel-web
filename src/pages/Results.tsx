@@ -21,28 +21,18 @@ function Results() {
     const flights = localStorage.getItem("flights");
     if (flights) {
       const flightData = JSON.parse(flights);
-      const flightsAvailable = flightData.flightsAvailable;
+      const allFlights = flightData.flightsAvailable?.outboundFlights || [];
 
-      // Check if response is domestic (has inboundFlights array) or international (all in outboundFlights)
-      const hasInboundFlights = flightsAvailable?.inboundFlights && Array.isArray(flightsAvailable.inboundFlights);
+      // Separate outbound and return flights based on tripType in flightLegs
+      const outboundFlights = allFlights.filter(flight =>
+        flight.flightLegs.some(leg => leg.tripType === 'OUTBOUND')
+      );
+      const returnFlights = allFlights.filter(flight =>
+        flight.flightLegs.some(leg => leg.tripType === 'RETURN')
+      );
 
-      if (hasInboundFlights) {
-        // Domestic flights: separate arrays for outbound and inbound
-        dispatch(setOnwardFlights(flightsAvailable.outboundFlights || []));
-        dispatch(setReturnFlights(flightsAvailable.inboundFlights || []));
-      } else {
-        // International flights: all flights in outboundFlights, differentiated by tripType
-        const allFlights = flightsAvailable?.outboundFlights || [];
-        const outboundFlights = allFlights.filter(flight =>
-          flight.flightLegs.some(leg => leg.tripType === 'OUTBOUND')
-        );
-        const returnFlights = allFlights.filter(flight =>
-          flight.flightLegs.some(leg => leg.tripType === 'RETURN')
-        );
-
-        dispatch(setOnwardFlights(outboundFlights));
-        dispatch(setReturnFlights(returnFlights));
-      }
+      dispatch(setOnwardFlights(outboundFlights));
+      dispatch(setReturnFlights(returnFlights));
     } else {
       dispatch(setOnwardFlights([]));
       dispatch(setReturnFlights([]));
