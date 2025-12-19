@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Box,
   Typography,
@@ -140,103 +140,56 @@ function SortAndFilter<T = any>({
       case 'slider':
         return (
           <Box sx={{ 
-            px: { xs: 1.5, sm: 2 }, 
+            px: { xs: 0.5, sm: 1 }, 
             width: '100%',
             maxWidth: '100%',
-            overflow: 'visible',
-            mb: 0.5,
-            mx: { xs: -0.5, sm: -1 },
-            position: 'relative'
+            overflow: 'hidden'
           }}>
             <Typography 
               variant="caption" 
               sx={{ 
-                mb: 1.5, 
+                mb: 1, 
                 display: 'block', 
-                color: 'text.primary',
-                fontSize: { xs: '0.75rem', sm: '0.8rem' },
-                fontWeight: 500,
-                px: { xs: 0.5, sm: 1 }
+                color: 'text.secondary',
+                fontSize: { xs: '0.75rem', sm: '0.8rem' }
               }}
             >
               {currentValue?.min || filter.min} - {currentValue?.max || filter.max}
             </Typography>
-            <Box sx={{ 
-              width: '100%',
-              position: 'relative',
-              px: { xs: 0.5, sm: 1 }
-            }}>
-              <Slider
-                value={[currentValue?.min || filter.min || 0, currentValue?.max || filter.max || 1000]}
-                onChange={(_, newValue) => {
-                  const [min, max] = newValue as number[];
-                  handleFilterChange(filter.key, { min, max });
-                }}
-                valueLabelDisplay="auto"
-                min={filter.min || 0}
-                max={filter.max || 1000}
-                step={filter.step || 1}
-                sx={{ 
-                  color: 'primary.main',
-                  width: '100%',
-                  maxWidth: '100%',
-                  height: 6,
-                  padding: '12px 0',
-                  '& .MuiSlider-thumb': {
-                    borderRadius: '50%',
-                    width: { xs: 18, sm: 20 },
-                    height: { xs: 18, sm: 20 },
-                    backgroundColor: 'white',
-                    border: '2px solid',
-                    borderColor: 'primary.main',
-                    boxShadow: '0 2px 4px rgba(0,0,0,0.15)',
-                    transition: 'all 0.2s ease-in-out',
-                    '&:hover': {
-                      boxShadow: '0 4px 8px rgba(0,0,0,0.25)',
-                      transform: 'scale(1.15)',
-                    },
-                    '&:focus': {
-                      boxShadow: '0 4px 8px rgba(0,0,0,0.25)',
-                    },
-                    '&.Mui-active': {
-                      boxShadow: '0 4px 12px rgba(239, 119, 34, 0.4)',
-                      transform: 'scale(1.2)',
-                    }
-                  },
-                  '& .MuiSlider-track': {
-                    height: 6,
-                    borderRadius: '3px',
-                    border: 'none',
-                    backgroundColor: 'primary.main',
-                    opacity: 1
-                  },
-                  '& .MuiSlider-rail': {
-                    height: 6,
-                    borderRadius: '3px',
-                    backgroundColor: 'grey.300',
-                    opacity: 1
-                  },
-                  '& .MuiSlider-valueLabel': {
-                    backgroundColor: 'grey.800',
-                    color: 'white',
-                    borderRadius: '6px',
-                    padding: '4px 8px',
-                    fontSize: '0.75rem',
-                    fontWeight: 500,
-                    '&:before': {
-                      display: 'none'
-                    }
-                  }
-                }}
-              />
-            </Box>
+            <Slider
+              value={[currentValue?.min || filter.min || 0, currentValue?.max || filter.max || 1000]}
+              onChange={(_, newValue) => {
+                const [min, max] = newValue as number[];
+                handleFilterChange(filter.key, { min, max });
+              }}
+              valueLabelDisplay="auto"
+              min={filter.min || 0}
+              max={filter.max || 1000}
+              step={filter.step || 1}
+              sx={{ 
+                color: 'primary.main',
+                width: '100%',
+                maxWidth: '100%',
+                '& .MuiSlider-thumb': {
+                  borderRadius: '8px',
+                  width: { xs: 8, sm: 10 },
+                  height: { xs: 8, sm: 10 }
+                },
+                '& .MuiSlider-track': {
+                  height: { xs: 1.1, sm: 2 }
+                },
+                '& .MuiSlider-rail': {
+                  height: { xs: 2, sm: 2 }
+                }
+              }}
+            />
           </Box>
         );
 
       case 'timeSlider':
         const timeMin = filter.min || 0;
         const timeMax = filter.max || 24;
-        const timeValue: [number, number] = currentValue && typeof currentValue === 'object' && 
+        const timeValue = currentValue && typeof currentValue === 'object' && 
           typeof currentValue.min === 'number' && typeof currentValue.max === 'number' 
           ? [currentValue.min, currentValue.max] 
           : [timeMin, timeMax];
@@ -254,9 +207,9 @@ function SortAndFilter<T = any>({
 
       case 'multiSelect':
         const selectedValues = Array.isArray(currentValue) ? currentValue : [];
-        const selectedOptions = selectedValues
-          .map(value => filter.options?.find(option => option.value === value))
-          .filter((option): option is { value: any; label: string } => option !== undefined);
+        const selectedOptions = selectedValues.map(value => 
+          filter.options?.find(option => option.value === value)
+        ).filter(Boolean);
         
         return (
           <Autocomplete
@@ -318,8 +271,7 @@ function SortAndFilter<T = any>({
       width: '100%', 
       maxWidth: '100%',
       boxSizing: 'border-box',
-      overflow: 'visible',
-      position: 'relative'
+      overflow: 'visible'
     }}>
       <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, color: 'text.primary' }}>
         {title}
@@ -363,7 +315,7 @@ function SortAndFilter<T = any>({
           <Box key={filter.key} sx={{ 
             width: '100%', 
             maxWidth: '100%',
-            overflow: 'visible'
+            overflow: 'hidden'
           }}>
             <Typography 
               variant="body2" 
@@ -377,7 +329,7 @@ function SortAndFilter<T = any>({
             >
               {filter.label}
             </Typography>
-            <Box sx={{ width: '100%', maxWidth: '100%', overflow: 'visible' }}>
+            <Box sx={{ width: '100%', maxWidth: '100%' }}>
               {renderFilterControl(filter)}
             </Box>
           </Box>

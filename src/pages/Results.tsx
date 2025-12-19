@@ -1,4 +1,4 @@
-import { Box, Typography, Container, Stack, Chip, Paper, CircularProgress, Drawer, IconButton, useMediaQuery, useTheme } from "@mui/material";
+import { Box, Typography, Container, Stack, Chip, Paper, CircularProgress } from "@mui/material";
 import { useState, useEffect, useCallback } from "react";
 import { useAppDispatch, useAppSelector } from "../redux/store/hooks";
 import FlightSortAndFilter from "../components/FlightSortAndFilter";
@@ -16,21 +16,16 @@ import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoff';
 import FlightLandIcon from '@mui/icons-material/FlightLand';
 import SummarizeIcon from '@mui/icons-material/Summarize';
-import FilterListIcon from '@mui/icons-material/FilterList';
-import CloseIcon from '@mui/icons-material/Close';
 import { useTranslation } from "react-i18next";
 import type { TBOFlight, FlightSearchApiParams } from "../types/flightTypes";
 
 function Results() {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const dispatch = useAppDispatch();
   const { params, onwardFlights, returnFlights, currentStep, selectedOutboundFlight, selectedReturnFlight } = useAppSelector((state) => state.flightSearch);
   const isOneWay = !params.returnDate;
   const [filteredFlights, setFilteredFlights] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
 
   useEffect(() => {
     const initializeFlights = async () => {
@@ -189,21 +184,9 @@ function Results() {
 
   if (isLoading) {
     return (
-      <Box sx={{ 
-        display: 'flex', 
-        flexDirection: { xs: 'column', sm: 'row' },
-        justifyContent: 'center', 
-        alignItems: 'center', 
-        height: '50vh',
-        gap: { xs: 2, sm: 2 },
-        px: { xs: 2, sm: 0 }
-      }}>
-        <CircularProgress size={isMobile ? 40 : 60} />
-        <Typography variant="h6" sx={{ 
-          ml: { xs: 0, sm: 2 },
-          fontSize: { xs: '1rem', sm: '1.25rem' },
-          textAlign: 'center'
-        }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
+        <CircularProgress />
+        <Typography variant="h6" sx={{ ml: 2 }}>
           Searching for flights...
         </Typography>
       </Box>
@@ -212,57 +195,28 @@ function Results() {
 
   return (
     <>
-      <Stack direction={"column"} alignContent={"center"} sx={{ bgcolor: 'white', minHeight: '100vh' }}>
-        <Box sx={{ 
-          alignContent: "center", 
-          mt: { xs: 0.75, sm: 2 }, 
-          mx: { xs: 0.75, sm: 2, md: 3 },
-          mb: { xs: 0.75, sm: 0 }
-        }}>
+      <Stack direction={"column"} alignContent={"center"}>
+        <Box sx={{ alignContent: "center", mt: 2, ml: 3 }}>
           <FlightSearchBar />
         </Box>
-        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' } }}>
-          {/* Filter Button for Mobile */}
-          {isMobile && ((currentStep === 'outbound' && onwardFlights && onwardFlights.length > 0) ||
-            (currentStep === 'return' && returnFlights && returnFlights.length > 0)) && (
-            <Box sx={{ px: { xs: 1.5, sm: 2 }, mt: { xs: 0.5, sm: 1 }, mb: { xs: 0.5, sm: 1 } }}>
-              <IconButton
-                onClick={() => setFilterDrawerOpen(true)}
-                sx={{
-                  bgcolor: 'primary.main',
-                  color: 'white',
-                  '&:hover': { bgcolor: 'primary.dark' },
-                  borderRadius: 2,
-                  px: { xs: 1.5, sm: 2 },
-                  py: { xs: 0.75, sm: 1 }
-                }}
-              >
-                <FilterListIcon sx={{ mr: { xs: 0.5, sm: 1 }, fontSize: { xs: '18px', sm: '20px' } }} />
-                <Typography variant="body2" sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>
-                  {t('sortFilter.title')}
-                </Typography>
-              </IconButton>
-            </Box>
-          )}
-
-          {/* Left Sidebar - Filters (Desktop) */}
-          {!isMobile && ((currentStep === 'outbound' && onwardFlights && onwardFlights.length > 0) ||
+        <Box sx={{ display: 'flex' }}>
+          {/* Left Sidebar - Filters */}
+          {((currentStep === 'outbound' && onwardFlights && onwardFlights.length > 0) ||
             (currentStep === 'return' && returnFlights && returnFlights.length > 0)) && (
               <Box
                 sx={{
-                  width: { md: 320, lg: 360 },
-                  minWidth: { md: 320, lg: 360 },
-                  bgcolor: 'white',
-                  border: '1px solid',
-                  borderColor: 'grey.300',
+                  width: 320,
+                  minWidth: 320,
+                  bgcolor: 'background.paper',
+                  borderRight: '1px solid',
+                  borderColor: 'divider',
                   position: 'sticky',
                   top: 0,
                   mt: 2,
-                  borderRadius: { md: '20px 0 0 20px', lg: '20px' },
-                  ml: { md: 2 },
+                  borderRadius: '20px',
+                  ml: 2,
                   alignSelf: 'flex-start',
-                  maxHeight: 'calc(100vh - 120px)',
-                  overflowY: 'auto'
+                  // display: { sm: 'none', md: 'block'}
                 }}
               >
                 <FlightSortAndFilter
@@ -272,53 +226,21 @@ function Results() {
               </Box>
             )}
 
-          {/* Filter Drawer (Mobile) */}
-          <Drawer
-            anchor="left"
-            open={filterDrawerOpen}
-            onClose={() => setFilterDrawerOpen(false)}
-            PaperProps={{
-              sx: {
-                width: { xs: '85vw', sm: 320 },
-                maxWidth: 400,
-                bgcolor: 'white'
-              }
-            }}
-          >
-            <Box sx={{ p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid', borderColor: 'grey.300', bgcolor: 'white' }}>
-              <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                {t('sortFilter.title')}
-              </Typography>
-              <IconButton onClick={() => setFilterDrawerOpen(false)} size="small">
-                <CloseIcon />
-              </IconButton>
-            </Box>
-            <Box sx={{ overflowY: 'auto', flex: 1 }}>
-              <FlightSortAndFilter
-                flights={currentStep === 'return' ? returnFlights : onwardFlights}
-                onFilteredFlightsChange={handleFilteredFlightsChange}
-              />
-            </Box>
-          </Drawer>
-
           {/* Main Content - Results */}
-          <Box sx={{ flex: 1, overflow: 'hidden', width: '100%' }}>
+          <Box sx={{ flex: 1, overflow: 'hidden' }}>
             <Paper
-              elevation={0}
+              elevation={1}
               sx={{
-                mx: { xs: 0.75, sm: 2, md: 3 },
-                mt: { xs: 0.5, sm: 2 },
-                p: { xs: 1, sm: 2 },
-                bgcolor: 'white',
+                mx: 3,
+                mt: 2,
+                p: 2,
+                bgcolor: 'background.paper',
                 borderRadius: 2,
                 border: '1px solid',
-                borderColor: 'grey.300',
+                borderColor: 'divider',
                 display: 'flex',
-                flexDirection: { xs: 'column', sm: 'row' },
-                alignItems: { xs: 'flex-start', sm: 'center' },
-                gap: { xs: 1, sm: 2 },
-                flexWrap: 'wrap',
-                boxShadow: 'none'
+                alignItems: 'center',
+                gap: 2
               }}
             >
               <Typography
@@ -326,30 +248,22 @@ function Results() {
                 sx={{
                   fontWeight: 600,
                   color: 'text.secondary',
-                  display: { xs: 'none', sm: 'block' }
+                  mr: 1
                 }}
               >
                 Select Flight:
               </Typography>
-              <Box sx={{ 
-                display: 'flex', 
-                alignItems: 'center', 
-                gap: { xs: 0.5, sm: 1 },
-                flexWrap: 'wrap',
-                width: '100%'
-              }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Chip
-                  icon={<FlightTakeoffIcon sx={{ fontSize: { xs: 16, sm: 20 } }} />}
+                  icon={<FlightTakeoffIcon />}
                   label={t("results.outbound")}
                   onClick={() => handleStepChange("outbound")}
                   color={currentStep === 'outbound' ? 'primary' : 'default'}
                   variant={currentStep === 'outbound' ? 'filled' : 'outlined'}
-                  size={isMobile ? "small" : "medium"}
                   sx={{
                     cursor: 'pointer',
                     fontWeight: currentStep === 'outbound' ? 600 : 400,
-                    px: { xs: 0.5, sm: 1 },
-                    fontSize: { xs: '0.75rem', sm: '0.875rem' },
+                    px: 1,
                     transition: 'all 0.2s ease-in-out',
                     '&:hover': {
                       transform: 'translateY(-2px)',
@@ -359,24 +273,18 @@ function Results() {
                 />
                 {returnFlights.length > 0 && (
                   <>
-                    <NavigateNextIcon sx={{ 
-                      color: 'text.secondary', 
-                      fontSize: { xs: 16, sm: 20 },
-                      display: { xs: 'none', sm: 'block' }
-                    }} />
+                    <NavigateNextIcon sx={{ color: 'text.secondary', fontSize: 20 }} />
                     <Chip
-                      icon={<FlightLandIcon sx={{ fontSize: { xs: 16, sm: 20 } }} />}
+                      icon={<FlightLandIcon />}
                       label={t("results.return")}
                       onClick={() => handleStepChange("return")}
                       color={currentStep === 'return' ? 'primary' : 'default'}
                       variant={currentStep === 'return' ? 'filled' : 'outlined'}
                       disabled={!selectedOutboundFlight || !returnFlights || returnFlights.length === 0}
-                      size={isMobile ? "small" : "medium"}
                       sx={{
                         cursor: (selectedOutboundFlight && returnFlights && returnFlights.length > 0) ? 'pointer' : 'not-allowed',
                         fontWeight: currentStep === 'return' ? 600 : 400,
-                        px: { xs: 0.5, sm: 1 },
-                        fontSize: { xs: '0.75rem', sm: '0.875rem' },
+                        px: 1,
                         transition: 'all 0.2s ease-in-out',
                         '&:hover': {
                           transform: (selectedOutboundFlight && returnFlights && returnFlights.length > 0) ? 'translateY(-2px)' : 'none',
@@ -386,24 +294,18 @@ function Results() {
                     />
                   </>
                 )}
-                <NavigateNextIcon sx={{ 
-                  color: 'text.secondary', 
-                  fontSize: { xs: 16, sm: 20 },
-                  display: { xs: 'none', sm: 'block' }
-                }} />
+                <NavigateNextIcon sx={{ color: 'text.secondary', fontSize: 20 }} />
                 <Chip
-                  icon={<SummarizeIcon sx={{ fontSize: { xs: 16, sm: 20 } }} />}
+                  icon={<SummarizeIcon />}
                   label={t("results.summary")}
                   onClick={() => handleStepChange("summary")}
                   color={currentStep === 'summary' ? 'primary' : 'default'}
                   variant={currentStep === 'summary' ? 'filled' : 'outlined'}
                   disabled={!selectedOutboundFlight || (!isOneWay && !selectedReturnFlight)}
-                  size={isMobile ? "small" : "medium"}
                   sx={{
                     cursor: (selectedOutboundFlight && (isOneWay || selectedReturnFlight)) ? 'pointer' : 'not-allowed',
                     fontWeight: currentStep === 'summary' ? 600 : 400,
-                    px: { xs: 0.5, sm: 1 },
-                    fontSize: { xs: '0.75rem', sm: '0.875rem' },
+                    px: 1,
                     transition: 'all 0.2s ease-in-out',
                     '&:hover': {
                       transform: (selectedOutboundFlight && (isOneWay || selectedReturnFlight)) ? 'translateY(-2px)' : 'none',
@@ -413,21 +315,15 @@ function Results() {
                 />
               </Box>
             </Paper>
-            <Container 
-              maxWidth="lg" 
-              sx={{ 
-                py: { xs: 0.75, sm: 2 },
-                px: { xs: 0.75, sm: 2, md: 3 }
-              }}
-            >
+            <Container maxWidth="lg" sx={{ py: 2 }}>
               {currentStep === "outbound" && <FetchFlights filteredData={filteredFlights} />}
               {currentStep === "return" && <FetchFlights filteredData={filteredFlights} />}
               {currentStep === "summary" && (
                 <Box sx={{ textAlign: 'center', py: 4 }}>
-                  <Typography variant="h5" sx={{ mb: 2, fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
+                  <Typography variant="h5" sx={{ mb: 2 }}>
                     {t("results.flightSummary")}
                   </Typography>
-                  <Typography variant="body1" color="text.secondary" sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}>
+                  <Typography variant="body1" color="text.secondary">
                     {t("results.bothFlightsSelected")}
                   </Typography>
                 </Box>
