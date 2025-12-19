@@ -45,6 +45,11 @@ function FlightSortAndFilter({ flights, onFilteredFlightsChange }: FlightSortAnd
       key: 'publishedFare',
       label: t('sortFilter.priceHighLow'),
       direction: 'desc'
+    },
+    {
+      key: 'seatsAvailable',
+      label: t('sortFilter.seatsAvailable'),
+      direction: 'desc'
     }
   ];
 
@@ -61,24 +66,29 @@ function FlightSortAndFilter({ flights, onFilteredFlightsChange }: FlightSortAnd
     {
       key: 'carrierName',
       label: t('sortFilter.airlines'),
-      type: 'multiSelect',
+      type: 'select',
       options: uniqueCarriers
     },
     {
       key: 'departureTime',
-      label: t('sortFilter.departureTimeRange'),
-      type: 'timeSlider',
-      min: 0,
-      max: 24,
-      step: 1
+      label: t('sortFilter.departureTime'),
+      type: 'select',
+      options: [
+        { value: 'morning', label: t('sortFilter.morning') },
+        { value: 'afternoon', label: t('sortFilter.afternoon') },
+        { value: 'evening', label: t('sortFilter.evening') },
+        { value: 'night', label: t('sortFilter.night') }
+      ]
     },
     {
-      key: 'returnTime',
-      label: t('sortFilter.returnTimeRange'),
-      type: 'timeSlider',
-      min: 0,
-      max: 24,
-      step: 1
+      key: 'seatsAvailable',
+      label: t('sortFilter.seatsAvailable'),
+      type: 'select',
+      options: [
+        { value: 1, label: t('sortFilter.seatsPlus1') },
+        { value: 5, label: t('sortFilter.seatsPlus5') },
+        { value: 10, label: t('sortFilter.seatsPlus10') }
+      ]
     }
   ];
 
@@ -96,37 +106,31 @@ function FlightSortAndFilter({ flights, onFilteredFlightsChange }: FlightSortAnd
       });
     }
 
-    // Carrier name filter (multiple selection)
-    if (filters.carrierName && Array.isArray(filters.carrierName) && filters.carrierName.length > 0) {
+    // Carrier name filter
+    if (filters.carrierName) {
       result = result.filter(flight => {
-        return flight.flightLegs.some(leg => 
-          filters.carrierName.includes(leg.carrierName)
-        );
+        return flight.flightLegs.some(leg => leg.carrierName === filters.carrierName);
       });
     }
 
-    // Departure time range filter
-    if (filters.departureTime && typeof filters.departureTime === 'object') {
+    // Departure time filter
+    if (filters.departureTime) {
       result = result.filter(flight => {
         return flight.flightLegs.some(leg => {
-          const departureDate = new Date(leg.departureDateTime);
-          const hour = departureDate.getHours() + departureDate.getMinutes() / 60;
-          return hour >= filters.departureTime.min && hour <= filters.departureTime.max;
+          const hour = new Date(leg.departureDateTime).getHours();
+          let timeOfDay = 'night';
+          if (hour >= 6 && hour < 12) timeOfDay = 'morning';
+          else if (hour >= 12 && hour < 18) timeOfDay = 'afternoon';
+          else if (hour >= 18 && hour < 24) timeOfDay = 'evening';
+          return timeOfDay === filters.departureTime;
         });
       });
     }
 
-    // Return time range filter
-    if (filters.returnTime && typeof filters.returnTime === 'object') {
-      result = result.filter(flight => {
-        return flight.flightLegs.some(leg => {
-          const returnDate = new Date(leg.departureDateTime);
-          const hour = returnDate.getHours() + returnDate.getMinutes() / 60;
-          return hour >= filters.returnTime.min && hour <= filters.returnTime.max;
-        });
-      });
+    // Seats available filter
+    if (filters.seatsAvailable !== null && filters.seatsAvailable !== undefined) {
+      result = result.filter(flight => flight.flightLegs[0].seatsAvailable >= filters.seatsAvailable);
     }
-
 
     return result;
   }, []); // Empty dependency array since this function doesn't depend on any props or state

@@ -1,5 +1,5 @@
 import type { ActivitySearchParams } from "../../types/activityTypes"
-import type { FlightOrderParams, FlightOrderRequest, FlightPricingParams, FlightSearchApiParams } from "../../types/flightTypes"
+import type { FlightOrderParams, FlightPricingParams, FlightSearchApiParams } from "../../types/flightTypes"
 import axiosInstance from "./axios.config"
 
 export const locations = {
@@ -15,7 +15,7 @@ export const flights = {
     confirmPrice: (params: FlightPricingParams) => {
         return axiosInstance.get("flights/price", { params });
     },
-    bookFlight: (params: FlightOrderRequest) => {
+    bookFlight: (params: FlightOrderParams) => {
         return axiosInstance.post("flights/flight-order", params);
     },
     fetchFlightOrder: (orderId: string) => {

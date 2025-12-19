@@ -6,12 +6,8 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  Slider,
-  Autocomplete,
-  TextField,
-  Chip
+  Slider
 } from '@mui/material';
-import TimeSlider from './commons/TimeSlider';
 
 // Generic types for maximum reusability
 export interface SortOption<T = any> {
@@ -23,7 +19,7 @@ export interface SortOption<T = any> {
 export interface FilterOption {
   key: string; // Changed from keyof T to string for custom filter keys
   label: string;
-  type: 'select' | 'slider' | 'timeSlider' | 'multiSelect';
+  type: 'select' | 'slider';
   options?: Array<{ value: any; label: string }>;
   min?: number;
   max?: number;
@@ -139,21 +135,8 @@ function SortAndFilter<T = any>({
 
       case 'slider':
         return (
-          <Box sx={{ 
-            px: { xs: 0.5, sm: 1 }, 
-            width: '100%',
-            maxWidth: '100%',
-            overflow: 'hidden'
-          }}>
-            <Typography 
-              variant="caption" 
-              sx={{ 
-                mb: 1, 
-                display: 'block', 
-                color: 'text.secondary',
-                fontSize: { xs: '0.75rem', sm: '0.8rem' }
-              }}
-            >
+          <Box sx={{ px: 1 }}>
+            <Typography variant="caption" sx={{ mb: 1, display: 'block', color: 'text.secondary' }}>
               {currentValue?.min || filter.min} - {currentValue?.max || filter.max}
             </Typography>
             <Slider
@@ -168,96 +151,12 @@ function SortAndFilter<T = any>({
               step={filter.step || 1}
               sx={{ 
                 color: 'primary.main',
-                width: '100%',
-                maxWidth: '100%',
                 '& .MuiSlider-thumb': {
-                  borderRadius: '8px',
-                  width: { xs: 16, sm: 20 },
-                  height: { xs: 16, sm: 20 }
-                },
-                '& .MuiSlider-track': {
-                  height: { xs: 3, sm: 4 }
-                },
-                '& .MuiSlider-rail': {
-                  height: { xs: 3, sm: 4 }
+                  borderRadius: '8px'
                 }
               }}
             />
           </Box>
-        );
-
-      case 'timeSlider':
-        const timeMin = filter.min || 0;
-        const timeMax = filter.max || 24;
-        const timeValue = currentValue && typeof currentValue === 'object' && 
-          typeof currentValue.min === 'number' && typeof currentValue.max === 'number' 
-          ? [currentValue.min, currentValue.max] 
-          : [timeMin, timeMax];
-        
-        return (
-          <TimeSlider
-            value={timeValue}
-            onChange={(value) => handleFilterChange(filter.key, { min: value[0], max: value[1] })}
-            label={filter.label}
-            min={timeMin}
-            max={timeMax}
-            step={filter.step || 1}
-          />
-        );
-
-      case 'multiSelect':
-        const selectedValues = Array.isArray(currentValue) ? currentValue : [];
-        const selectedOptions = selectedValues.map(value => 
-          filter.options?.find(option => option.value === value)
-        ).filter(Boolean);
-        
-        return (
-          <Autocomplete
-            multiple
-            size="small"
-            options={filter.options || []}
-            value={selectedOptions}
-            onChange={(_, newValue) => {
-              const values = newValue.map(option => option.value);
-              handleFilterChange(filter.key, values);
-            }}
-            getOptionLabel={(option) => option.label}
-            isOptionEqualToValue={(option, value) => option.value === value.value}
-            renderTags={(value, getTagProps) =>
-              value.map((option, index) => (
-                <Chip
-                  {...getTagProps({ index })}
-                  key={option.value}
-                  label={option.label}
-                  size="small"
-                  sx={{ 
-                    fontSize: '0.75rem',
-                    height: 24,
-                    '& .MuiChip-deleteIcon': {
-                      fontSize: '0.875rem'
-                    }
-                  }}
-                />
-              ))
-            }
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                placeholder={`Select ${filter.label.toLowerCase()}...`}
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    borderRadius: '8px',
-                    minHeight: '40px'
-                  }
-                }}
-              />
-            )}
-            sx={{
-              '& .MuiAutocomplete-inputRoot': {
-                padding: '4px 8px'
-              }
-            }}
-          />
         );
 
       default:
@@ -266,19 +165,13 @@ function SortAndFilter<T = any>({
   };
 
   return (
-    <Box sx={{ 
-      p: { xs: 1, sm: 2 }, 
-      width: '100%', 
-      maxWidth: '100%',
-      boxSizing: 'border-box',
-      overflow: 'visible'
-    }}>
+    <Box sx={{ p: 2, width: '100%', boxSizing: 'border-box' }}>
       <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, color: 'text.primary' }}>
         {title}
       </Typography>
 
       {/* Sort Controls */}
-      <Box sx={{ mb: 1.5, width: '100%' }}>
+      <Box sx={{ mb: 2, width: '100%' }}>
         <FormControl size="small" fullWidth>
           <InputLabel>Sort by</InputLabel>
           <Select
@@ -304,34 +197,13 @@ function SortAndFilter<T = any>({
       </Box>
 
       {/* Filter Controls */}
-      <Box sx={{ 
-        display: 'flex', 
-        flexDirection: 'column', 
-        gap: { xs: 1, sm: 1.5 }, 
-        width: '100%',
-        maxWidth: '100%'
-      }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, width: '100%' }}>
         {filterOptions.map((filter) => (
-          <Box key={filter.key} sx={{ 
-            width: '100%', 
-            maxWidth: '100%',
-            overflow: 'hidden'
-          }}>
-            <Typography 
-              variant="body2" 
-              sx={{ 
-                mb: 1, 
-                fontWeight: 500, 
-                color: 'text.primary',
-                fontSize: { xs: '0.875rem', sm: '0.9rem' },
-                wordBreak: 'break-word'
-              }}
-            >
+          <Box key={filter.key} sx={{ width: '100%' }}>
+            <Typography variant="body2" sx={{ mb: 1, fontWeight: 500, color: 'text.primary' }}>
               {filter.label}
             </Typography>
-            <Box sx={{ width: '100%', maxWidth: '100%' }}>
-              {renderFilterControl(filter)}
-            </Box>
+            {renderFilterControl(filter)}
           </Box>
         ))}
       </Box>
