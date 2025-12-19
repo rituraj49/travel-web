@@ -157,7 +157,6 @@
         "dateOfBirth": "Geburtsdatum",
         "phone": "Telefon",
         "layover": "Zwischenstopp",
-        "at": "in",
         "terminal": "Terminal",
         "enterOrderId": "Bitte geben Sie eine Bestell-ID ein",
         "fetchError": "Buchung konnte nicht abgerufen werden. Überprüfen Sie die Bestell-ID."

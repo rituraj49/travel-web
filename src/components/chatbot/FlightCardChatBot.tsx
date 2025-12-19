@@ -1,6 +1,5 @@
 import React from 'react';
 import { Paper, Box, Typography, Button } from '@mui/material';
-import { useTranslation } from 'react-i18next';
 import type { TBOFlight } from '../../types/flightTypes';
 
 interface FlightLeg {
@@ -82,8 +81,6 @@ const calculateFlightDuration = (flight: TBOFlight): number => {
 };
 
 const FlightCardChatBot: React.FC<FlightCardProps> = ({ flight, flightParams, index, onBookFlight }) => {
-  const { t } = useTranslation();
-  
   if (!flight.flightLegs || flight.flightLegs.length === 0) {
     console.warn("Invalid flight data:", flight);
     return null;
@@ -143,36 +140,6 @@ const FlightCardChatBot: React.FC<FlightCardProps> = ({ flight, flightParams, in
           {firstLeg.departureAirport} → {lastLeg.arrivalAirport}
         </Typography>
       </Box>
-      {/* Layover Information */}
-      {flight.flightLegs.length > 1 && flight.flightLegs.some((leg: any) => leg.layoverDuration) && (
-        <Box sx={{ mt: 1.5 }}>
-          {flight.flightLegs.map((leg: any, legIndex: number) => {
-            // Show layover information after each leg except the last one
-            if (leg.layoverDuration && legIndex < flight.flightLegs.length - 1) {
-              return (
-                <Box 
-                  key={legIndex}
-                  sx={{ 
-                    display: 'flex', 
-                    alignItems: 'center',
-                    py: 0.5,
-                    px: 1,
-                    mb: 0.5,
-                    bgcolor: '#f8f9fa',
-                    borderRadius: 1,
-                    border: '1px solid #e0e0e0'
-                  }}
-                >
-                  <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.75rem' }}>
-                    <strong>{t('checkBooking.layover')}:</strong> {leg.layoverDuration} {t('checkBooking.at')} {leg.arrivalCityName ? `${leg.arrivalCityName} (${leg.arrivalAirport})` : leg.arrivalAirport}
-                  </Typography>
-                </Box>
-              );
-            }
-            return null;
-          })}
-        </Box>
-      )}
       <Button
         variant="contained"
         color="primary"

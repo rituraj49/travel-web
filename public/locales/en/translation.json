@@ -192,7 +192,6 @@
         "dateOfBirth": "Date of Birth",
         "phone": "Phone",
         "layover": "Layover",
-        "at": "at",
         "terminal": "Terminal",
         "enterOrderId": "Please enter an order ID",
         "fetchError": "Failed to fetch booking. Please check the order ID."

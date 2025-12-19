@@ -221,18 +221,12 @@ const flightSearchSlice = createSlice({
         .addCase(searchFlights.pending, (state) => {
             state.loading = true;
             state.error = null;
-            // Reset flight selection and step when starting a new search
-            state.selectedOutboundFlight = null;
-            state.selectedReturnFlight = null;
-            state.currentStep = 'outbound';
         })
         .addCase(searchFlights.fulfilled, (state, action) => {
             const response: TBOSearchResponse = action.payload;
             localStorage.setItem("flights", JSON.stringify(response));
             state.loading = false;
             state.traceId = response.traceId;
-            // Ensure currentStep is set to 'outbound' when search completes
-            state.currentStep = 'outbound';
             
             // Check if response is domestic (has inboundFlights array) or international (all in outboundFlights)
             const flightsAvailable = response.flightsAvailable;
@@ -245,32 +239,12 @@ const flightSearchSlice = createSlice({
             } else {
                 // International flights: all flights in outboundFlights, differentiated by tripType
                 const allFlights = flightsAvailable.outboundFlights;
-                
-                // Split each flight into separate outbound and return flights based on tripType
-                const outboundFlights: TBOFlight[] = [];
-                const returnFlights: TBOFlight[] = [];
-                
-                allFlights.forEach((flight) => {
-                    // Split legs by tripType
-                    const outboundLegs = flight.flightLegs.filter(leg => leg.tripType === 'OUTBOUND');
-                    const returnLegs = flight.flightLegs.filter(leg => leg.tripType === 'RETURN');
-                    
-                    // Create separate flight object for outbound if it has OUTBOUND legs
-                    if (outboundLegs.length > 0) {
-                        outboundFlights.push({
-                            ...flight,
-                            flightLegs: outboundLegs
-                        });
-                    }
-                    
-                    // Create separate flight object for return if it has RETURN legs
-                    if (returnLegs.length > 0) {
-                        returnFlights.push({
-                            ...flight,
-                            flightLegs: returnLegs
-                        });
-                    }
-                });
+                const outboundFlights = allFlights.filter(flight => 
+                    flight.flightLegs.some(leg => leg.tripType === 'OUTBOUND')
+                );
+                const returnFlights = allFlights.filter(flight => 
+                    flight.flightLegs.some(leg => leg.tripType === 'RETURN')
+                );
                 
                 state.onwardFlights = outboundFlights;
                 state.returnFlights = returnFlights;

@@ -157,7 +157,6 @@
         "dateOfBirth": "Fecha de Nacimiento",
         "phone": "Teléfono",
         "layover": "Escala",
-        "at": "en",
         "terminal": "Terminal",
         "enterOrderId": "Por favor ingrese un ID de pedido",
         "fetchError": "Error al obtener la reserva. Verifique el ID de pedido."
