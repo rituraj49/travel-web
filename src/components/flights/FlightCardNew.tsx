@@ -121,9 +121,6 @@ function FlightCardNew({ flight, flightType = 'outbound' }: FlightCardProps) {
         currencyCode: flight.currency,
         seatsAvailable: flight.flightLegs[0]?.seatsAvailable || 0,
         totalTravelers: params.adults + params.children + params.infants,
-        adults: params.adults,
-        children: params.children,
-        infants: params.infants,
         outbound: selectedOutboundFlight,
         return: flight
       };

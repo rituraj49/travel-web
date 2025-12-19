@@ -28,12 +28,12 @@ const Booking: React.FC = () => {
     const dispatch = useAppDispatch();
 
     const [activeStep, setActiveStep] = useState(0);
-
+    
     // Define the steps in the booking process (inside component to access t())
     const bookingSteps = [
         t("bookingPage.passengerDetails"),
         t("bookingPage.payment"),
-        t("bookingPage.seatSelection"),
+        t("bookingPage.seatSelection"), 
         t("bookingPage.addOns"),
         t("bookingPage.confirmation")
     ];
@@ -123,47 +123,45 @@ const Booking: React.FC = () => {
 
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
-
+      
     // Show loading state while fare quote is being fetched
-    // if (!flightBooking) {
-    //     if (selectedFlight.return && loading && !fareQuote) {
-    //         return (
-    //             <Container maxWidth="md" sx={{ py: 4, textAlign: "center" }}>
-    //                 <CircularProgress size={60} sx={{ color: 'primary.main', mb: 2 }} />
-    //                 <Typography variant="h6" sx={{ color: 'text.secondary' }}>
-    //                     Fetching updated flight prices...
-    //                 </Typography>
-    //             </Container>
-    //         );
-    //     }
+    if (selectedFlight.return && loading && !fareQuote) {
+        return (
+            <Container maxWidth="md" sx={{ py: 4, textAlign: "center" }}>
+                <CircularProgress size={60} sx={{ color: 'primary.main', mb: 2 }} />
+                <Typography variant="h6" sx={{ color: 'text.secondary' }}>
+                    Fetching updated flight prices...
+                </Typography>
+            </Container>
+        );
+    }
 
-    //     // Show error if fare quote failed
-    //     if (selectedFlight.return && error && !fareQuote) {
-    //         return (
-    //             <Container maxWidth="md" sx={{ py: 4 }}>
-    //                 <Alert severity="warning" sx={{ mb: 2 }}>
-    //                     {error}
-    //                 </Alert>
-    //                 <Button variant="contained" onClick={() => navigate("/results")}>
-    //                     {t("bookingPage.goBackToResults")}
-    //                 </Button>
-    //             </Container>
-    //         );
-    //     }
-    //     if (!selectedFlight) {
-    //         return (
-    //             <Container maxWidth="md" sx={{ py: 4, textAlign: "center" }}>
-    //                 <Typography variant="h5" sx={{ mb: 2 }}>
-    //                     {t("bookingPage.noFlightSelected")}
-    //                 </Typography>
-    //                 <Button variant="contained" onClick={() => navigate("/results")}>
-    //                     {t("bookingPage.goBackToResults")}
-    //                 </Button>
-    //             </Container>
-    //         );
-    //     }
-    // }
+        // Show error if fare quote failed
+    if (selectedFlight.return && error && !fareQuote) {
+        return (
+            <Container maxWidth="md" sx={{ py: 4 }}>
+                <Alert severity="warning" sx={{ mb: 2 }}>
+                    {error}
+                </Alert>
+                <Button variant="contained" onClick={() => navigate("/results")}>
+                    {t("bookingPage.goBackToResults")}
+                </Button>
+            </Container>
+        );
+    }
 
+      if (!selectedFlight) {
+        return (
+            <Container maxWidth="md" sx={{ py: 4, textAlign: "center" }}>
+                <Typography variant="h5" sx={{ mb: 2 }}>
+                    {t("bookingPage.noFlightSelected")}
+                </Typography>
+                <Button variant="contained" onClick={() => navigate("/results")}>
+                    {t("bookingPage.goBackToResults")}
+                </Button>
+            </Container>
+        );
+    }
 
     return (
         <Box sx={{ minHeight: "100vh", bgcolor: "grey.100" }}>
@@ -189,12 +187,12 @@ const Booking: React.FC = () => {
                             }
                         </Typography>
                     </Stack>
-
+                    
                     {/* Progress Stepper - Always show but highlight current step */}
-                    <Paper
+                    <Paper 
                         elevation={2}
-                        sx={{
-                            p: 1,
+                        sx={{ 
+                            p: 1, 
                             mb: 0,
                             borderRadius: 2,
                             bgcolor: "transparent"
@@ -203,7 +201,7 @@ const Booking: React.FC = () => {
                         <Stepper activeStep={activeStep} alternativeLabel>
                             {bookingSteps.map((label, index) => (
                                 <Step key={label}>
-                                    <StepLabel
+                                    <StepLabel 
                                         sx={{
                                             "& .MuiStepLabel-label": {
                                                 fontSize: "0.875rem",
@@ -230,14 +228,14 @@ const Booking: React.FC = () => {
 
                 <Box sx={{ display: "flex", gap: 3, flexDirection: "row" }}>
                     {/* Main Content - Full width on confirmation step */}
-                    <Box sx={{
+                    <Box sx={{ 
                         flex: 1,
                         maxWidth: activeStep === 4 && flightBooking ? "100%" : undefined,
                         p: 0,
                         mt: 1
                     }}>
                         {renderStepContent()}
-
+                        
                         {/* Show policy components only on the first step */}
                         {activeStep === 0 && (
                             <>
@@ -250,9 +248,71 @@ const Booking: React.FC = () => {
 
                     {/* Flight Summary Sidebar - Only show on first 3 steps */}
                     {showFlightSummary && (
-                        <Box sx={{ mt: 1, width: { xs: "100%", lg: 350 } }}>
+                        <Box sx={{ mt: 1, width: { xs: "100%", lg: 350 } }}>                            
                             <FlightSummary />
+                        <Box sx={{ width: { xs: "100%", lg: 350 } }}>
+                            <Paper 
+                                elevation={8}
+                                sx={{ 
+                                    p: 3, 
+                                    borderRadius: 2, 
+                                    bgcolor: "background",
+                                    boxShadow: 8,
+                                    position: { lg: "sticky" }, 
+                                    top: 90,
+                                    width: "100%"
+                                }}
+                            >
+                                {
+                                    selectedFlight && selectedFlight?.trips > 0 &&
+                                    selectedFlight.trips.map((trip: any, _: number) => {
+                                        // const trip = selectedFlight.trips[0];
+                                        const firstLeg = trip.legs[0];
+                                        const lastLeg = trip.legs[trip.legs.length - 1];
+
+                                        return (
+                                            <>
+                                                <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
+                                                    {t("bookingPage.flightSummary")}
+                                                </Typography>
+                                                
+                                                <Box sx={{ mb: 2 }}>
+                                                    <Typography variant="body2" color="text.secondary">
+                                                        {firstLeg.departureAirport} → {lastLeg.arrivalAirport}
+                                                    </Typography>
+                                                    <Typography variant="body2" color="text.secondary">
+                                                        {formatDate(firstLeg.departureDateTime)} • {trip.totalFlightDuration}
+                                                    </Typography>
+                                                    <Typography variant="body2" color="text.secondary">
+                                                        {trip.stops === 0 ? t("flightCard.nonStop") : `${trip.stops} ${trip.stops === 1 ? t("flightCard.stop") : t("flightCard.stops")}`}
+                                                    </Typography>
+                                                </Box>
+
+                                                <Box sx={{ borderTop: 1, borderColor: "divider", pt: 2 }}>
+                                                    <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
+                                                        <Typography variant="body2">
+                                                            {t("bookingPage.passenger", { count: passengersCount })}
+                                                        </Typography>
+                                                        <Typography variant="body2">
+                                                            {selectedFlight.currencyCode} {selectedFlight.totalPrice}
+                                                        </Typography>
+                                                    </Box>
+                                                    
+                                                    <Box sx={{ display: "flex", justifyContent: "space-between", fontWeight: 600 }}>
+                                                        <Typography variant="h6">{t("bookingPage.total")}</Typography>
+                                                        <Typography variant="h6" sx={{ color: "primary.main" }}>
+                                                            {selectedFlight.currencyCode} {selectedFlight.totalPrice}
+                                                        </Typography>
+                                                    </Box>
+                                                </Box>
+                                            </>
+                                        )
+                                    })
+                                }
+                                
+                            </Paper>
                         </Box>
+                    </Box>
                     )}
                 </Box>
             </Container>

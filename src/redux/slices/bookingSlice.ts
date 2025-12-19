@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { BookingState, Passenger, Contact, TBOFareQuoteRequest, TBOFlightBookRequest, TboFetchFlightBookingRequest, TBOFareRulesRequest, PaymentInitiateRequest } from "../../types/flightTypes";
+import type { BookingState, Passenger, Contact, TBOFareQuoteRequest, TBOFlightBookRequest, TboFetchFlightBookingRequest, TBOFareRulesRequest } from "../../types/flightTypes";
 import { flights } from "../../config/api/endpoints";
 
 const initialState: BookingState = {
@@ -39,7 +39,6 @@ const initialState: BookingState = {
   fareRules: null,
   loading: false,
   error: null,
-  paymentData: {}
 };
 
 export const fetchFareQuote = createAsyncThunk(
@@ -71,24 +70,10 @@ export const bookFlight = createAsyncThunk(
   async (params: TBOFlightBookRequest, { rejectWithValue }) => {
     try {
       const response = await flights.bookTboFlight(params);
-      // console.log("booking response: ", response);
+      console.log("booking response: ", response);
       return response.data;
     } catch (err: any) {
       return rejectWithValue(err.response?.data || "Failed to book flight");
-    }
-  }
-);
-
-export const initiatePayment = createAsyncThunk(
-  "flights/payment",
-  async (params: PaymentInitiateRequest, { rejectWithValue }) => {
-    try {
-      const response = await flights.bookingPayment(params);
-      console.log("payment response: ", response);
-      return response.data;
-    } catch (err: any) {
-      console.error(err)
-      return rejectWithValue(err.response?.data || "Payment request failed");
     }
   }
 );
@@ -114,21 +99,21 @@ export const initiatePayment = createAsyncThunk(
 
 const createPassenger = (travelerType: string) => {
   return {
-    title: "Mr",
-    firstName: "",
-    lastName: "",
-    dob: "",
-    gender: "",
-    travelerType,
-    passport: "",
-    nationality: "",
-    expiryDate: "",
-    addressLine1: "",
-    addressLine2: "",
-    city: "",
-    country: "",
-    countryCode: "",
-  };
+          title: "Mr",
+          firstName: "",
+          lastName: "",
+          dob: "",
+          gender: "",
+          travelerType,
+          passport: "",
+          nationality: "",
+          expiryDate: "",
+          addressLine1: "",
+          addressLine2: "",
+          city: "",
+          country: "",
+          countryCode: "",
+      };
 }
 const bookingSlice = createSlice({
   name: "booking",
@@ -138,21 +123,21 @@ const bookingSlice = createSlice({
       state.selectedFlight = action.payload;
       console.log("set sel flight payload: ", action.payload)
       state.passengers = [];
-
-      if (action.payload.adults > 0) {
-        Array.from({ length: action.payload.adults }, (_, index) => {
+      
+      if(action.payload.adults > 0) {
+        Array.from({ length: action.payload.adults }, (_,index) => {
           state.passengers.push(createPassenger("ADULT"));
         });
       }
-      if (action.payload.children > 0) {
-        Array.from({ length: action.payload.children }, (_, index) => {
+      if(action.payload.children > 0) {
+        Array.from({ length: action.payload.children }, (_,index) => {
           state.passengers.push(createPassenger("CHILD"));
-        });
+        });  
       }
-      if (action.payload.infants > 0) {
-        Array.from({ length: action.payload.infants }, (_, index) => {
+      if(action.payload.infants > 0) {
+        Array.from({ length: action.payload.infants }, (_,index) => {
           state.passengers.push(createPassenger("INFANT"));
-        });
+        });  
       }
       console.log('state passengers afrter setting: ', state.passengers)
       state.passengersCount = action.payload.totalTravelers;
@@ -182,13 +167,13 @@ const bookingSlice = createSlice({
         state.passengers[index] = { ...state.passengers[index], ...passenger };
       }
     },
-    addPassenger(state, action: PayloadAction<{ travelerType: string }>) {
+    addPassenger(state, action: PayloadAction<{travelerType: string}>) {
       // const travelerType = action.payload.travelerType;
       // const newPass = createPassenger(travelerType);
       // state.passengers.push(newPass);
       state.passengersCount += 1;
     },
-    removePassenger(state, action: PayloadAction<{ travelerType: string }>) {
+    removePassenger(state, action: PayloadAction<{travelerType: string}>) {
       // const travelerType = action.payload.travelerType;
       // const index = state.passengers.findIndex(p => p.travelerType === travelerType);
 
@@ -198,10 +183,6 @@ const bookingSlice = createSlice({
       // state.passengers.splice(action.payload, 1);
       state.passengersCount -= 1;
 
-    },
-    setFlightBooking(state, action: PayloadAction<any>) {
-      console.log("setting flight booking data manually: ", action.payload)
-      state.flightBooking = action.payload;
     },
     updateContact(state, action: PayloadAction<Partial<Contact>>) {
       state.contact = { ...state.contact, ...action.payload };
@@ -287,19 +268,6 @@ const bookingSlice = createSlice({
       .addCase(bookFlight.rejected, (state, action) => {
         state.loading = false;
         state.error = (action.payload as string) || "Failed to book flight";
-      })
-      .addCase(initiatePayment.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(initiatePayment.fulfilled, (state, action: PayloadAction<any>) => {
-        state.loading = false;
-        state.paymentData = action.payload;
-        state.error = null;
-      })
-      .addCase(initiatePayment.rejected, (state, action) => {
-        state.loading = false;
-        state.error = (action.payload as string) || "Failed to initiate payment";
       });
   },
 });
@@ -309,7 +277,6 @@ export const {
   updatePassenger,
   addPassenger,
   removePassenger,
-  setFlightBooking,
   updateContact,
   resetBooking,
 } = bookingSlice.actions;

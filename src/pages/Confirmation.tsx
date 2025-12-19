@@ -1,7 +1,6 @@
 import { useAppSelector } from "../redux/store/hooks";
 import BookingConfirmationPage from "../components/booking/BookingConfirmationPage";
 import { Box, Button, Typography } from "@mui/material";
-import BookingSummary from "../components/booking/BookingSummary";
 
 function Confirmation() {
     const { flightBooking } = useAppSelector((state) => state.booking);
@@ -21,8 +20,7 @@ function Confirmation() {
     }
 
     return (
-        // <BookingConfirmationPage bookingData={flightBooking} />
-        <BookingSummary bookingData={[flightBooking]} />
+        <BookingConfirmationPage bookingData={flightBooking} />
     );
 }
 
