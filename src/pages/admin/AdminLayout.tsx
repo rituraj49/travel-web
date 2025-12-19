@@ -40,8 +40,8 @@ function AdminLayout() {
           { key: 'price-rules', text: "Price Rules", icon: <SettingsIcon /> },
         ].map((item) => (
           <ListItem
-            key={item.text}
-            disablePadding
+            key={item.text} 
+            disablePadding 
             sx={{ backgroundColor: `${location.includes(item.key) ? 'primary.main' : 'inherit'}`, color: `${location.includes(item.key) ? 'white' : 'inherit'}` }}
             onClick={() => navigate(`/admin/${item.key}`)}
           >
@@ -72,7 +72,7 @@ function AdminLayout() {
               aria-label="open drawer"
               edge="start"
               onClick={handleDrawerToggle}
-              sx={{ mr: 2, display: {} }}
+              sx={{ mr: 2, display: {  } }}
             >
               <MenuIcon />
             </IconButton>
@@ -80,7 +80,7 @@ function AdminLayout() {
               Admin Dashboard
             </Typography>
           </Box>
-          <Box sx={{ flexGrow: 1 }}>
+          <Box sx={{ flexGrow: 1}}>
             {
               keycloak.authenticated ? (
                 <>
@@ -99,7 +99,7 @@ function AdminLayout() {
         sx={{ width: { sm: drawerWidth }, flexShrink: { sm: 0 } }}
         aria-label="admin sidebar"
       >
-        {/* Mobile View */}
+      {/* Mobile View */}
         <Drawer
           variant="temporary"
           open={mobileOpen}
@@ -116,7 +116,7 @@ function AdminLayout() {
           {drawer}
         </Drawer>
 
-        {/* Desktop View */}
+      {/* Desktop View */}
         {/* <Drawer
           variant="permanent"
           sx={{
@@ -131,17 +131,17 @@ function AdminLayout() {
           {drawer}
         </Drawer> */}
       </Box>
-      <Box
-        component="main"
-        sx={{
-          flexGrow: 1,
-          p: 3,
-          // width: { sm: `calc(100% - ${drawerWidth}px)` },
-          mt: 8,
-        }}
-      >
-        <Outlet />
-      </Box>
+        <Box
+          component="main"
+          sx={{
+            flexGrow: 1,
+            p: 3,
+            // width: { sm: `calc(100% - ${drawerWidth}px)` },
+            mt: 8,
+          }}
+        >
+            <Outlet />
+        </Box>
     </>
   )
 }
