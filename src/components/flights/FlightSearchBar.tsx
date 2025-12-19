@@ -31,6 +31,7 @@ import TravelerAndClassSelector from "./TravelerAndClassSelector";
 import { useTranslation } from "react-i18next";
 import { DateCalendar } from "@mui/x-date-pickers";
 import { locations } from "../../config/api/endpoints";
+import { resetBooking } from "../../redux/slices/bookingSlice";
 import { SwapHoriz } from "@mui/icons-material";
 
 interface MultiCitySegment {
@@ -361,32 +362,7 @@ function FlightSearchBar() {
   };
 
   return (
-    <Box sx={{ width: '100%', maxWidth: '1200px', mx: 'auto' }}>
-
-      {/* Top Bar: Trip Type & Travelers */}
-      <Box sx={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        mb: 2,
-        px: 1
-      }}>
-        <TripTypeSelector tripType={tripType} onTripTypeChange={setTripType} />
-
-        <Box sx={{
-          display: 'flex',
-          alignItems: 'center',
-          bgcolor: 'white',
-          borderRadius: 2,
-          px: 1,
-          py: 0.5,
-          boxShadow: '0 2px 8px rgba(0,0,0,0.05)'
-        }}>
-          <TravelerAndClassSelector fontSize="0.875rem" />
-        </Box>
-      </Box>
-
-      {/* Main Search Bar */}
+    <>
       <Paper
         elevation={0}
         sx={{
@@ -859,7 +835,7 @@ function FlightSearchBar() {
           </Box>
         )}
       </Paper>
-    </Box>
-  );
+    </>
+  )
 }
 export default FlightSearchBar;
