@@ -34,11 +34,8 @@
         "subHeader_one": "Found {{count}} flight",
         "subHeader_other": "Found {{count}} flights",
         "onward": "Onward",
-        "outbound": "Outbound",
         "return": "Return",
-        "summary": "Summary",
-        "flightSummary": "Flight Summary",
-        "bothFlightsSelected": "Both outbound and return flights have been selected. You can proceed to booking."
+        "summary": "Summary"
     },
     "booking": {
         "travelerInfo": "Traveler Information",
@@ -119,8 +116,6 @@
         "stop": "stop",
         "stops": "stops",
         "selectFlight": "Select Flight",
-        "selectOutbound": "Select Outbound",
-        "selectReturn": "Select Return",
         "duration": "Duration"
     },
     "bookingPage": {
