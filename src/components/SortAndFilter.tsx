@@ -65,15 +65,15 @@ function SortAndFilter<T = any>({
         if (value !== null && value !== undefined && value !== '') {
           result = result.filter((item) => {
             const itemValue = item[key as keyof T];
-
+            
             if (Array.isArray(value)) {
               return value.includes(itemValue);
             }
-
+            
             if (typeof value === 'object' && value.min !== undefined && value.max !== undefined) {
               return itemValue >= value.min && itemValue <= value.max;
             }
-
+            
             return itemValue === value;
           });
         }
@@ -85,16 +85,16 @@ function SortAndFilter<T = any>({
       result.sort((a, b) => {
         let aValue: any = a[sortBy.key];
         let bValue: any = b[sortBy.key];
-
+        
         // Convert to numbers if they appear to be numeric strings
         const aNum = typeof aValue === 'string' && !isNaN(parseFloat(aValue)) ? parseFloat(aValue) : aValue;
         const bNum = typeof bValue === 'string' && !isNaN(parseFloat(bValue)) ? parseFloat(bValue) : bValue;
-
+        
         // Handle null/undefined values
         if (aNum == null && bNum == null) return 0;
         if (aNum == null) return 1;
         if (bNum == null) return -1;
-
+        
         // Compare values
         if (aNum < bNum) return sortBy.direction === 'asc' ? -1 : 1;
         if (aNum > bNum) return sortBy.direction === 'asc' ? 1 : -1;
@@ -149,8 +149,8 @@ function SortAndFilter<T = any>({
 
       case 'slider':
         return (
-          <Box sx={{
-            px: { xs: 1.5, sm: 2 },
+          <Box sx={{ 
+            px: { xs: 1.5, sm: 2 }, 
             width: '100%',
             maxWidth: '100%',
             overflow: 'visible',
@@ -158,11 +158,11 @@ function SortAndFilter<T = any>({
             mx: { xs: -0.5, sm: -1 },
             position: 'relative'
           }}>
-            <Typography
-              variant="caption"
-              sx={{
-                mb: 1.5,
-                display: 'block',
+            <Typography 
+              variant="caption" 
+              sx={{ 
+                mb: 1.5, 
+                display: 'block', 
                 color: 'text.primary',
                 fontSize: { xs: '0.75rem', sm: '0.8rem' },
                 fontWeight: 500,
@@ -171,7 +171,7 @@ function SortAndFilter<T = any>({
             >
               {currentValue?.min || filter.min} - {currentValue?.max || filter.max}
             </Typography>
-            <Box sx={{
+            <Box sx={{ 
               width: '100%',
               position: 'relative',
               px: { xs: 0.5, sm: 1 }
@@ -186,7 +186,7 @@ function SortAndFilter<T = any>({
                 min={filter.min || 0}
                 max={filter.max || 1000}
                 step={filter.step || 1}
-                sx={{
+                sx={{ 
                   color: 'secondary.main',
                   width: '100%',
                   maxWidth: '100%',
@@ -246,11 +246,11 @@ function SortAndFilter<T = any>({
       case 'timeSlider':
         const timeMin = filter.min || 0;
         const timeMax = filter.max || 24;
-        const timeValue: [number, number] = currentValue && typeof currentValue === 'object' &&
-          typeof currentValue.min === 'number' && typeof currentValue.max === 'number'
-          ? [currentValue.min, currentValue.max]
+        const timeValue: [number, number] = currentValue && typeof currentValue === 'object' && 
+          typeof currentValue.min === 'number' && typeof currentValue.max === 'number' 
+          ? [currentValue.min, currentValue.max] 
           : [timeMin, timeMax];
-
+        
         return (
           <TimeSlider
             value={timeValue}
@@ -267,7 +267,7 @@ function SortAndFilter<T = any>({
         const selectedOptions = selectedValues
           .map(value => filter.options?.find(option => option.value === value))
           .filter((option): option is { value: any; label: string } => option !== undefined);
-
+        
         return (
           <Autocomplete
             multiple
@@ -287,7 +287,7 @@ function SortAndFilter<T = any>({
                   key={option.value}
                   label={option.label}
                   size="small"
-                  sx={{
+                  sx={{ 
                     fontSize: '0.75rem',
                     height: 24,
                     '& .MuiChip-deleteIcon': {
@@ -323,9 +323,9 @@ function SortAndFilter<T = any>({
   };
 
   return (
-    <Box sx={{
-      p: { xs: 1, sm: 2 },
-      width: '100%',
+    <Box sx={{ 
+      p: { xs: 1, sm: 2 }, 
+      width: '100%', 
       maxWidth: '100%',
       boxSizing: 'border-box',
       overflow: 'visible',
@@ -362,24 +362,24 @@ function SortAndFilter<T = any>({
       </Box>
 
       {/* Filter Controls */}
-      <Box sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: { xs: 1, sm: 1.5 },
+      <Box sx={{ 
+        display: 'flex', 
+        flexDirection: 'column', 
+        gap: { xs: 1, sm: 1.5 }, 
         width: '100%',
         maxWidth: '100%'
       }}>
         {filterOptions.map((filter) => (
-          <Box key={filter.key} sx={{
-            width: '100%',
+          <Box key={filter.key} sx={{ 
+            width: '100%', 
             maxWidth: '100%',
             overflow: 'visible'
           }}>
-            <Typography
-              variant="body2"
-              sx={{
-                mb: 1,
-                fontWeight: 500,
+            <Typography 
+              variant="body2" 
+              sx={{ 
+                mb: 1, 
+                fontWeight: 500, 
                 color: 'text.primary',
                 fontSize: { xs: '0.875rem', sm: '0.9rem' },
                 wordBreak: 'break-word'
