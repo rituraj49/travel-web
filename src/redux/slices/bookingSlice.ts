@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { BookingState, Passenger, Contact, TBOFareQuoteRequest, TBOFlightBookRequest, PaymentInitiateRequest } from "../../types/flightTypes";
+import type { BookingState, Passenger, Contact, TBOFareQuoteRequest, TBOFlightBookRequest, TboFetchFlightBookingRequest } from "../../types/flightTypes";
 import { flights } from "../../config/api/endpoints";
 
 const initialState: BookingState = {
@@ -86,21 +86,21 @@ export const bookFlight = createAsyncThunk(
 
 const createPassenger = (travelerType: string) => {
   return {
-    title: "Mr",
-    firstName: "",
-    lastName: "",
-    dob: "",
-    gender: "",
-    travelerType,
-    passport: "",
-    nationality: "",
-    expiryDate: "",
-    addressLine1: "",
-    addressLine2: "",
-    city: "",
-    country: "",
-    countryCode: "",
-  };
+          title: "Mr",
+          firstName: "",
+          lastName: "",
+          dob: "",
+          gender: "",
+          travelerType,
+          passport: "",
+          nationality: "",
+          expiryDate: "",
+          addressLine1: "",
+          addressLine2: "",
+          city: "",
+          country: "",
+          countryCode: "",
+      };
 }
 const bookingSlice = createSlice({
   name: "booking",
@@ -110,21 +110,21 @@ const bookingSlice = createSlice({
       state.selectedFlight = action.payload;
       console.log("set sel flight payload: ", action.payload)
       state.passengers = [];
-
-      if (action.payload.adults > 0) {
-        Array.from({ length: action.payload.adults }, (_, index) => {
+      
+      if(action.payload.adults > 0) {
+        Array.from({ length: action.payload.adults }, (_,index) => {
           state.passengers.push(createPassenger("ADULT"));
         });
       }
-      if (action.payload.children > 0) {
-        Array.from({ length: action.payload.children }, (_, index) => {
+      if(action.payload.children > 0) {
+        Array.from({ length: action.payload.children }, (_,index) => {
           state.passengers.push(createPassenger("CHILD"));
-        });
+        });  
       }
-      if (action.payload.infants > 0) {
-        Array.from({ length: action.payload.infants }, (_, index) => {
+      if(action.payload.infants > 0) {
+        Array.from({ length: action.payload.infants }, (_,index) => {
           state.passengers.push(createPassenger("INFANT"));
-        });
+        });  
       }
       console.log('state passengers afrter setting: ', state.passengers)
       state.passengersCount = action.payload.totalTravelers;
@@ -154,13 +154,13 @@ const bookingSlice = createSlice({
         state.passengers[index] = { ...state.passengers[index], ...passenger };
       }
     },
-    addPassenger(state, action: PayloadAction<{ travelerType: string }>) {
+    addPassenger(state, action: PayloadAction<{travelerType: string}>) {
       // const travelerType = action.payload.travelerType;
       // const newPass = createPassenger(travelerType);
       // state.passengers.push(newPass);
       state.passengersCount += 1;
     },
-    removePassenger(state, action: PayloadAction<{ travelerType: string }>) {
+    removePassenger(state, action: PayloadAction<{travelerType: string}>) {
       // const travelerType = action.payload.travelerType;
       // const index = state.passengers.findIndex(p => p.travelerType === travelerType);
 

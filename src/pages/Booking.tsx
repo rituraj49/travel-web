@@ -89,25 +89,23 @@ const Booking: React.FC = () => {
     const showFlightSummary = activeStep < 3; // Only show on first 3 steps (0, 1, 2)
 
     useEffect(() => {
-        if (!flightBooking) {
-            let fareQuoteRequestData = {
-                traceId: "",
-                resultIndexOutbound: ""
-            };
+        let fareQuoteRequestData = {
+            traceId: "",
+            resultIndexOutbound: ""
+        };
 
-            if (traceId) Object.assign(fareQuoteRequestData, { traceId });
+        if(traceId) Object.assign(fareQuoteRequestData, { traceId });
 
-            if (selectedOutboundFlight != null) Object.assign(fareQuoteRequestData, { resultIndexOutbound: selectedOutboundFlight.resultIndex });
+        if(selectedOutboundFlight != null) Object.assign(fareQuoteRequestData, { resultIndexOutbound: selectedOutboundFlight.resultIndex });
 
-            if (selectedReturnFlight != null) Object.assign(fareQuoteRequestData, { resultIndexInbound: selectedReturnFlight.resultIndex });
+        if(selectedReturnFlight != null) Object.assign(fareQuoteRequestData, { resultIndexInbound: selectedReturnFlight.resultIndex });
 
-            dispatch(fetchFareQuote(fareQuoteRequestData)).unwrap().catch((error) => {
-                console.error("Failed to fetch fare quote:", error);
-                alert("flight prices have changed, kindly select your flight again")
-                navigate("/results")
-                dispatch(setCurrentStep("outbound"));
-            });
-        }
+        dispatch(fetchFareQuote(fareQuoteRequestData)).unwrap().catch((error) => {
+            console.error("Failed to fetch fare quote:", error);
+            alert("flight prices have changed, kindly select your flight again")
+            navigate("/results")
+            dispatch(setCurrentStep("outbound"));
+        });
 
     }, []);
       

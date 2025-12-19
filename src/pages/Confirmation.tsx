@@ -4,7 +4,7 @@ import { Box, Button, Typography } from "@mui/material";
 
 function Confirmation() {
     const { flightBooking } = useAppSelector((state) => state.booking);
-
+    
     // If no booking data, show a message
     if (!flightBooking) {
         return (
@@ -20,8 +20,7 @@ function Confirmation() {
     }
 
     return (
-        // <BookingConfirmationPage bookingData={flightBooking} />
-        <BookingSummary bookingData={[flightBooking]} />
+        <BookingConfirmationPage bookingData={flightBooking} />
     );
 }
 
