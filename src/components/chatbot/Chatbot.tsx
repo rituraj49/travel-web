@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Box, Typography, Paper, Button, CircularProgress } from "@mui/material";
+// import { AirplanemodeActive as AirplaneIcon } from "@mui/icons-material";
 import FlightCardsContainerChatBot from "./FlightCardsContainerChatBot";
 import ActivityCardChatBot from "./ActivityCardChatBot";
 // import ActivitiesMap from "./ActivitiesMap";
@@ -122,49 +123,40 @@ const ChatBot: React.FC = () => {
   // Fetch flights from API
   const fetchFlights = async (flightParams: FlightParams): Promise<Flight[]> => {
     try {
-      console.log("Fetching flights with params:", flightParams);
+      const url = `http://127.0.0.1:8080/flights/search?originLocationCode=${flightParams.origin}&destinationLocationCode=${flightParams.destination}&departureDate=${flightParams.date}&adults=${flightParams.adults || 1}&infants=0&travelClass=ECONOMY&currencyCode=INR&max=3`;
+      const flightRes = await fetch(url);
 
-      // Build query parameters
-      const queryParams = new URLSearchParams({
-        originLocationCode: flightParams.origin,
-        destinationLocationCode: flightParams.destination,
-        departureDate: flightParams.date,
-        adults: flightParams.adults?.toString() || "1",
-        children: flightParams.children?.toString() || "0",
-        infants: flightParams.infants?.toString() || "0",
-        travelClass: "ECONOMY",
-        currencyCode: "INR",
-        max: "5",
-        nonStop: "false"
-      });
 
-      // Add returnDate if provided
-      if (flightParams.returnDate) {
-        queryParams.append("returnDate", flightParams.returnDate);
+      if (!flightRes.ok) {
+        throw new Error("Flight API failed");
       }
 
-      const url = `${FLIGHT_API_BASE_URL}?${queryParams.toString()}`;
-      console.log("Flight API URL:", url);
+      const flightData = await flightRes.json();
+      console.log(flightData);
 
-      const response = await fetch(url);
-
-      if (!response.ok) {
-        throw new Error(`Flight API failed with status: ${response.status}`);
-      }
-
-      const apiResponse: FlightAPIResponse = await response.json();
-      console.log("Flight API response:", apiResponse);
-
-      if (!apiResponse.flightsAvailable?.outboundFlights || !Array.isArray(apiResponse.flightsAvailable.outboundFlights)) {
-        throw new Error("Invalid flight data format received");
-      }
-
-      return apiResponse.flightsAvailable.outboundFlights;
+      return flightData.map((flight: any) => ({
+        totalPrice: String(flight.totalPrice || flight.basePrice || "0"),
+        currencyCode: flight.currencyCode || "INR",
+        seatsAvailable: flight.seatsAvailable || 0,
+        trips: flight.trips.map((trip: any) => ({
+          from: trip.from || flightParams.origin,
+          to: trip.to || flightParams.destination,
+          legs: trip.legs.map((leg: any) => ({
+            operatingCarrierCode: leg.operatingCarrierCode || "Unknown",
+            departureDateTime: leg.departureDateTime || "",
+            arrivalDateTime: leg.arrivalDateTime || "",
+            flightNumber: leg.flightNumber || "N/A",
+            departureAirport: leg.departureAirport || flightParams.origin,
+            arrivalAirport: leg.arrivalAirport || flightParams.destination,
+            duration: leg.duration || "",
+          })),
+          stops: trip.stops || 0,
+          totalFlightDuration: trip.totalFlightDuration || "",
+        })),
+      }));
     } catch (error) {
-      console.error("Flight API failed:", error);
-      console.warn("Using mock flight data as fallback");
-
-      // Return mock data as fallback that matches TBOFlight structure
+      console.warn("Flight API failed, using mock data");
+      // Return mock data as fallback
       return [
         {
           totalPrice: "80000",
@@ -412,13 +404,13 @@ const ChatBot: React.FC = () => {
     }
 
     const navigationState = {
-      from: flightParams.origin.toUpperCase(),
-      to: flightParams.destination.toUpperCase(),
-      departDate: flightParams.date,
-      returnDate: flightParams.returnDate || undefined,
-      adults: flightParams.adults || 1,
-      children: flightParams.children || 0,
-      tripType: flightParams.returnDate ? "roundtrip" : "oneway",
+      from: origin.toUpperCase(),
+      to: destination.toUpperCase(),
+      departDate: date,
+      returnDate: returnDate || undefined,
+      adults: adults || 1,
+      children: children || 0,
+      tripType: returnDate ? "roundtrip" : "oneway",
     };
     navigate("/results", { state: navigationState });
   };
@@ -530,14 +522,7 @@ const ChatBot: React.FC = () => {
               flexDirection: "column",
             }}
           >
-            <Button
-              onClick={() => handleSend("show me activities near me")}
-              variant="outlined"
-              size="small"
-              sx={{ mb: 1, alignSelf: 'flex-start' }}
-            >
-              Activities near me
-            </Button>
+            <Button onClick={() => handleSend("show me activities near me")}>Activities near me</Button>
 
             {messages.map((msg, idx) => (
               <div
