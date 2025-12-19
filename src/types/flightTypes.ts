@@ -76,13 +76,6 @@ export interface FlightOrderRequest {
     };
 }
 
-export interface TBOFlightBookRequest {
-    traceId: string | any;
-    resultIndexOutbound: string;
-    resultIndexInbound?: string;
-    travelers: TravelerDetails[];
-}
-
 export interface ContactInfo {
   addresseeName: {
     firstName: string;
@@ -157,20 +150,6 @@ export interface BookingResponse {
     };
 }
 
-export interface TBOFlightBookingResponse {
-     traceId: string;
-
-    resultIndexOutbound: string;
-
-    resultIndexInbound?: string;
-
-    travelers: [
-        {
-
-        }
-    ]
-}
-
 export interface AssociatedRecord {
     reference: string;
     creationDateTime: string;
@@ -242,8 +221,7 @@ export interface BookingState {
     passengers: Passenger[];
     contact: Contact;
     passengersCount: number;
-    // flightBooking: BookingResponse | null;
-    flightBooking: any | null;
+    flightBooking: BookingResponse | null;
     fareQuote: TBOFareQuoteResponse | null;
     loading: boolean;
     error: string | null;
@@ -337,7 +315,7 @@ export interface TBOSearchResponse {
 export interface TBOFareQuoteRequest {
     traceId: string;
     resultIndexOutbound: string;
-    resultIndexInbound?: string;
+    resultIndexInbound: string;
 }
 
 export interface TBOFareQuoteFlight {

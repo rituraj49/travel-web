@@ -21,7 +21,7 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { params, selectedOutboundFlight, selectedReturnFlight, traceId } = useAppSelector((state) => state.flightSearch);
+  const { params, selectedOutboundFlight, traceId } = useAppSelector((state) => state.flightSearch);
 
   const handleSelectFlight = () => {
     if (flightType === 'outbound') {
@@ -53,16 +53,6 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
         };
 
         dispatch(setSelectedFlight(transformedFlight));
-
-        // Call fare-quote API if traceId and both flights are available
-        if (traceId && flight) {
-          dispatch(fetchFareQuote({
-            traceId,
-            resultIndexOutbound: flight.resultIndex,
-          })).unwrap().catch((error) => {
-            console.error("Failed to fetch fare quote:", error);
-          });
-        }
         navigate("/booking");
       }
     } else if (flightType === 'return') {
@@ -96,14 +86,10 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
           traceId,
           resultIndexOutbound: selectedOutboundFlight.resultIndex,
           resultIndexInbound: flight.resultIndex
-        })).unwrap().catch((error) => {
-          console.error("Failed to fetch fare quote:", error);
-        });
-
-        navigate("/booking");
+        }));
       }
 
-
+      navigate("/booking");
     }
   };
 
