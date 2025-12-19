@@ -125,13 +125,12 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
     <Card
       sx={{
         mb: 1,
-        boxShadow: 2,
+        boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
         borderRadius: 2,
-        border: 1,
-        borderColor: "grey.200",
+        border: "1px solid #f0f0f0",
         transition: "all 0.2s ease-in-out",
         "&:hover": {
-          boxShadow: 4,
+          boxShadow: "0 4px 16px rgba(0,0,0,0.15)",
           transform: "translateY(-2px)"
         }
       }}
@@ -182,7 +181,7 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
 
           {/* Flight Path */}
           <Box sx={{ display: 'flex', alignItems: 'center', flex: 2, px: 1 }}>
-            <Box sx={{ flex: 1, height: '1px', bgcolor: 'divider' }} />
+            <Box sx={{ flex: 1, height: '1px', bgcolor: '#e0e0e0' }} />
             <Box sx={{
               display: 'flex',
               alignItems: 'center',
@@ -268,7 +267,7 @@ function FlightCard({ flight, flightType = 'outbound' }: FlightCardProps) {
 
           {/* Price & Select Button */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography variant="h6" sx={{ color: 'info.main', fontWeight: 700, fontSize: '1.1rem' }}>
+            <Typography variant="h6" sx={{ color: '#1976d2', fontWeight: 700, fontSize: '1.1rem' }}>
               {flight.currency} {flight.publishedFare}
             </Typography>
             <Button

@@ -26,8 +26,8 @@ function FetchFlights({ filteredData }: FetchFlightsProps) {
   if (loading) {
     return (
       <Container maxWidth="md" sx={{ py: 4, textAlign: 'center' }}>
-        <CircularProgress size={60} sx={{ color: 'primary.main' }} />
-        <Typography variant="h6" sx={{ mt: 2, color: 'text.secondary' }}>
+        <CircularProgress size={60} sx={{ color: '#EF7722' }} />
+        <Typography variant="h6" sx={{ mt: 2, color: '#666' }}>
           Searching for flights...
         </Typography>
       </Container>
@@ -47,7 +47,7 @@ function FetchFlights({ filteredData }: FetchFlightsProps) {
   if (!displayData || displayData.length === 0) {
     return (
       <Container maxWidth="md" sx={{ py: 4, textAlign: 'center' }}>
-        <Typography variant="h5" sx={{ mb: 2, color: 'text.secondary' }}>
+        <Typography variant="h5" sx={{ mb: 2, color: '#666' }}>
           {filteredData ? 'No flights match your filters' : 'No flights found'}
         </Typography>
         <Typography variant="body1" color="text.secondary">
