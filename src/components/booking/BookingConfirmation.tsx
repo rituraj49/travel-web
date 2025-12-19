@@ -26,9 +26,8 @@ import { useAppDispatch, useAppSelector } from "../../redux/store/hooks";
 import { useNavigate } from "react-router-dom";
 import BookingService from "../../services/bookingService";
 import type { FlightOrderParams, Passenger, Phone, TravelerDetails, TravelerDocument, BookingResponse, ContactInfo, FlightOrderRequest } from "../../types/flightTypes";
-import { bookFlight, resetBooking } from "../../redux/slices/bookingSlice";
+import { bookFlight } from "../../redux/slices/bookingSlice";
 import { formatDate, formatTime12, formatDateWithWeekday } from "../../utils/dateFormatter";
-import { resetSearch } from "../../redux/slices/flightSearchSlice";
 
 interface BookingConfirmationProps {
   onBack: () => void;
@@ -107,10 +106,10 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
         ]
       }
 
-      // console.log("flightOrderParams: ", flightOrderParams);
+      console.log("flightOrderParams: ", flightOrderParams);
       // Make the booking API call
       const response = await dispatch(bookFlight(flightOrderParams)).unwrap();
-      // console.log("Booking response: ", response);
+      console.log("Booking response: ", response);
 
       setBookingResponse(response);
       setShowSuccessPage(true);
@@ -119,8 +118,6 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
       setBookingError(error.message || "Booking failed. Please try again.");
     } finally {
       setIsProcessing(false);
-      dispatch(resetSearch());
-      // dispatch(resetBooking());
     }
   };
 

@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next"
 import useClientConfig from "../config/clients/useClientConfig"
 
 function Home() {
-  const {t } = useTranslation();
+  const {t, i18n } = useTranslation();
   const { backgroundImage } = useClientConfig();
   return (
     <>
