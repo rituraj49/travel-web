@@ -14,9 +14,9 @@ export type TravelerDocument = {
 }
 
 export type Phone = {
-  deviceType: DeviceType;
-  countryCallingCode: string; // e.g., "91"
-  number: string;
+    deviceType: DeviceType;
+    countryCallingCode: string; // e.g., "91"
+    number: string;
 };
 
 export type TravelerDetails = {
@@ -183,4 +183,13 @@ export interface BookingState {
     flightBooking: BookingResponse | null;
     loading: boolean;
     error: string | null;
+    paymentData: any;
+}
+
+export interface PaymentInitiateRequest {
+    amount: string;
+    firstName: string;
+    email: string;
+    phone: string;
+    bookingTicketingRequest: any;
 }

@@ -1,5 +1,5 @@
 import type { ActivitySearchParams } from "../../types/activityTypes"
-import type { FlightOrderParams, FlightPricingParams, FlightSearchApiParams } from "../../types/flightTypes"
+import type { FlightOrderParams, FlightPricingParams, FlightSearchApiParams, PaymentInitiateRequest } from "../../types/flightTypes"
 import axiosInstance from "./axios.config"
 
 export const locations = {
@@ -26,6 +26,15 @@ export const flights = {
     },
     getBooking: (orderId: string) => {
         return axiosInstance.get(`flights/flight-order/${orderId}`);
+    },
+    bookingPayment: (params: PaymentInitiateRequest) => {
+        return axiosInstance.post("payment/initiate", params);
+    },
+    paymentStatusPoll: (txnid: string | null) => {
+        return axiosInstance.get(`payment/status?txnid=${txnid}`);
+    },
+    bookingAfterPayment: (txnid: string | null) => {
+        return axiosInstance.get(`payment/bookings/${txnid}`);
     }
 }
 

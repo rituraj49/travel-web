@@ -1,12 +1,12 @@
 import axiosInstance from "../config/api/axios.config";
-import type { 
-  FlightOrderRequest, 
-  BookingResponse, 
-  TravelerDetails, 
-  ContactInfo, 
+import type {
+  FlightOrderRequest,
+  BookingResponse,
+  TravelerDetails,
+  ContactInfo,
   FormOfPayment,
   Passenger,
-  Contact 
+  Contact
 } from "../types/flightTypes";
 
 /**
@@ -16,7 +16,7 @@ import type {
 export class BookingService {
   private static readonly ENDPOINTS = {
     CREATE_ORDER: "flights/flight-order",
-    GET_ORDER: "flights/flight-order", 
+    GET_ORDER: "flights/flight-order",
     CONFIRM_PRICE: "flights/price",
     // Alternative endpoints to try
     CREATE_ORDER_ALT: "flightOrderCreate", // From Swagger URL
@@ -91,24 +91,24 @@ export class BookingService {
       // Create contact info - match the backend expected structure
       const orderContacts = contact.email || contact.phone
         ? [
-            {
-              addresseeName: {
-                firstName: passengers[0]?.firstName || "Lead",
-                lastName: passengers[0]?.lastName || "Passenger",
-              },
-              purpose: "STANDARD",
-              emailAddress: contact.email,
-              phones: contact.phone
-                ? [
-                    {
-                      deviceType: "MOBILE",
-                      countryCallingCode: contact.countryCode.replace("+", ""),
-                      number: contact.phone,
-                    },
-                  ]
-                : [],
+          {
+            addresseeName: {
+              firstName: passengers[0]?.firstName || "Lead",
+              lastName: passengers[0]?.lastName || "Passenger",
             },
-          ]
+            purpose: "STANDARD",
+            emailAddress: contact.email,
+            phones: contact.phone
+              ? [
+                {
+                  deviceType: "MOBILE",
+                  countryCallingCode: contact.countryCode.replace("+", ""),
+                  number: contact.phone,
+                },
+              ]
+              : [],
+          },
+        ]
         : [];
 
       // Create form of payment if provided
@@ -131,10 +131,10 @@ export class BookingService {
       }
 
       // Get flight offer ID - either use the provided ID or generate one from flight data
-      const flightOfferId = typeof flightOffer === 'string' 
-        ? flightOffer 
+      const flightOfferId = typeof flightOffer === 'string'
+        ? flightOffer
         : this.generateFlightOfferId(flightOffer);
-      
+
       console.log("Generated flight offer ID:", flightOfferId);
 
       // Validate that we have travelers
@@ -173,7 +173,7 @@ export class BookingService {
       // Try different approaches to find the correct API structure
       let response;
       let lastError;
-      
+
       try {
         // Try 1: With wrapper (as in old implementation)
         console.log("Trying with data wrapper...");
@@ -184,7 +184,7 @@ export class BookingService {
       } catch (error: any) {
         lastError = error;
         console.log("Failed with wrapper, trying direct structure...");
-        
+
         try {
           // Try 2: Direct structure
           response = await axiosInstance.post<BookingResponse>(
@@ -194,7 +194,7 @@ export class BookingService {
         } catch (error2: any) {
           lastError = error2;
           console.log("Failed with direct structure, trying alternative endpoint...");
-          
+
           try {
             // Try 3: Alternative endpoint with direct structure
             response = await axiosInstance.post<BookingResponse>(
@@ -213,14 +213,14 @@ export class BookingService {
       return response.data;
     } catch (error: any) {
       console.error("Booking creation failed:", error);
-      
+
       // Log the full error response for debugging
       if (error.response) {
         console.error("Error response data:", error.response.data);
         console.error("Error response status:", error.response.status);
         console.error("Error response headers:", error.response.headers);
       }
-      
+
       throw this.handleBookingError(error);
     }
   }
@@ -266,20 +266,20 @@ export class BookingService {
    */
   private static generateFlightOfferId(flight: any): string {
     if (flight.id) return flight.id;
-    
+
     // Generate ID from flight data
     const trip = flight.trips?.[0];
     const firstLeg = trip?.legs?.[0];
-    
+
     if (firstLeg) {
       const departure = firstLeg.departureAirport;
       const arrival = trip.legs[trip.legs.length - 1]?.arrivalAirport;
       const departureTime = new Date(firstLeg.departureDateTime).toISOString().slice(0, 10);
       const carrier = firstLeg.carrierName?.replace(/\s+/g, '');
-      
+
       return `${carrier}-${departure}-${arrival}-${departureTime}-${flight.totalPrice}`.toUpperCase();
     }
-    
+
     // Fallback: generate random ID
     return `FLIGHT-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
   }
@@ -291,12 +291,12 @@ export class BookingService {
    */
   private static detectCardBrand(cardNumber: string): string | null {
     const sanitized = cardNumber.replace(/\s/g, "");
-    
+
     if (/^4/.test(sanitized)) return "VISA";
     if (/^5[1-5]/.test(sanitized)) return "MASTERCARD";
     if (/^3[47]/.test(sanitized)) return "AMEX";
     if (/^6(?:011|5)/.test(sanitized)) return "DISCOVER";
-    
+
     return null;
   }
 
@@ -310,7 +310,7 @@ export class BookingService {
       // Server responded with error status
       const status = error.response.status;
       const message = error.response.data?.message || error.response.data?.error || "Booking failed";
-      
+
       switch (status) {
         case 400:
           return new Error("Invalid booking data. Please check your information and try again.");

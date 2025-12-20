@@ -66,8 +66,8 @@ const initialState: FlightSearchState = {
 
 export const fetchLocationSuggestions = createAsyncThunk(
     "flights/locations",
-    async(
-        {keyword, type}: {keyword: string, type: "from" | "to"},
+    async (
+        { keyword, type }: { keyword: string, type: "from" | "to" },
         { dispatch }
     ) => {
         const actionMap = {
@@ -90,14 +90,14 @@ export const fetchLocationSuggestions = createAsyncThunk(
 
         try {
             dispatch(setLoading(true));
-            const response = await locations.search({keyword});
-            
+            const response = await locations.search({ keyword });
+
             const suggestions = response.data.flatMap((entry: any) => {
-                return entry.groupData && entry.groupData.length > 0 
-                ? [entry, ...entry.groupData] 
-                : [entry];
+                return entry.groupData && entry.groupData.length > 0
+                    ? [entry, ...entry.groupData]
+                    : [entry];
             });
-            
+
             dispatch(setSuggestions(suggestions));
         } catch (error) {
             console.error("Error fetching suggestions:", error);
@@ -109,15 +109,15 @@ export const fetchLocationSuggestions = createAsyncThunk(
 )
 
 export const searchFlights = createAsyncThunk(
-  "flights/search",
-  async (params: FlightSearchApiParams, { rejectWithValue }) => {
-    try {
-      const response = await flights.search(params);
-      return response.data;
-    } catch (err: any) {
-      return rejectWithValue(err.response?.data || "Failed to search flights");
+    "flights/search",
+    async (params: FlightSearchApiParams, { rejectWithValue }) => {
+        try {
+            const response = await flights.search(params);
+            return response.data;
+        } catch (err: any) {
+            return rejectWithValue(err.response?.data || "Failed to search flights");
+        }
     }
-  }
 );
 
 const flightSearchSlice = createSlice({
@@ -190,19 +190,19 @@ const flightSearchSlice = createSlice({
     },
     extraReducers: (builder) => {
         builder
-        .addCase(searchFlights.pending, (state) => {
-            state.loading = true;
-            state.error = null;
-        })
-        .addCase(searchFlights.fulfilled, (state, action) => {
-            localStorage.setItem("flights", JSON.stringify(action.payload));
-            state.loading = false;
-            state.onwardFlights = action.payload;
-        })
-        .addCase(searchFlights.rejected, (state, action) => {
-            state.loading = false;
-            state.error = (action.payload as string) || "failed to search flights";
-        })
+            .addCase(searchFlights.pending, (state) => {
+                state.loading = true;
+                state.error = null;
+            })
+            .addCase(searchFlights.fulfilled, (state, action) => {
+                localStorage.setItem("flights", JSON.stringify(action.payload));
+                state.loading = false;
+                state.onwardFlights = action.payload;
+            })
+            .addCase(searchFlights.rejected, (state, action) => {
+                state.loading = false;
+                state.error = (action.payload as string) || "failed to search flights";
+            })
     }
 });
 
