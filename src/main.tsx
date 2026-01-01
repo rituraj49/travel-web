@@ -21,6 +21,7 @@ createRoot(document.getElementById('root')!).render(
         // onLoad: 'login-required',
         onLoad: 'check-sso',
         silentCheckSsoRedirectUri: window.location.origin + '/silent-check-sso.html',
+        redirectUri: window.location.origin + '/registration',
         checkLoginIframe: false
       }}
       authClient={keycloak}

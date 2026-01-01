@@ -1,4 +1,4 @@
-import type { ActivitySearchParams } from "../../types/activityTypes"
+import type { ActivitySearchParams, UserRegister } from "../../types/activityTypes"
 import type { FlightOrderParams, FlightPricingParams, FlightSearchApiParams, PaymentInitiateRequest } from "../../types/flightTypes"
 import axiosInstance from "./axios.config"
 
@@ -41,5 +41,20 @@ export const flights = {
 export const activities = {
     getActivities: (params: ActivitySearchParams) => {
         return axiosInstance.get("activities", { params });
+    }
+}
+
+export const user = {
+    userExists: () => {
+        return axiosInstance.get("user-profile/check-user-exists")
+    },
+    userRegister: (params: UserRegister) => {
+        return axiosInstance.post("user-profile/register", params)
+    },
+    getProfile: () => {
+        return axiosInstance.get("user-profile");
+    },
+    updateProfile: (params: any) => {
+        return axiosInstance.patch("user-profile", params);
     }
 }

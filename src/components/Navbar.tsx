@@ -17,7 +17,7 @@ import {
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import FlightTakeoffIcon from "@mui/icons-material/FlightTakeoff";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useKeycloak } from "@react-keycloak/web";
 import LanguageCurrencySelector from "./LanguageCurrencySelector";
@@ -147,7 +147,7 @@ const Navbar: React.FC = () => {
       >
         <Toolbar disableGutters sx={{ justifyContent: "space-between", minHeight: '72px !important' }}>
           {/* Logo */}
-          <Logo onClick={() => navigate("/")}/>
+          <Logo onClick={() => navigate("/")} />
 
           {/* Center nav for desktop */}
           {!isMobile && (
@@ -192,8 +192,6 @@ const Navbar: React.FC = () => {
               </Stack>
             </Box>
           )}
-{/* <Button onClick={()=>console.log(keycloak.tokenParsed)}>keycloak</Button>
-<Button onClick={()=>console.log(keycloak.token)}>keycloak</Button> */}
           {/* Sign In / Sign Up desktop buttons */}
           {!isMobile && (
             <Stack direction="row" spacing={1.5} alignItems="center">
@@ -234,7 +232,8 @@ const Navbar: React.FC = () => {
                 </>) : (
                   <>
                     <Typography variant="body2" sx={{ alignSelf: 'center', color: theme.palette.text.secondary }}>
-                      {t("navbar.welcome")}, {keycloak?.tokenParsed?.name || t("navbar.guest")}
+                      {t("navbar.welcome")},
+                      <Link color="#000" to="/profile">{keycloak?.tokenParsed?.name || t("navbar.guest")}</Link>
                     </Typography>
                     <Button
                       variant="contained"

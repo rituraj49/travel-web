@@ -41,3 +41,12 @@ export interface ActivityCategory {
   name: string;
   icon: string;
 }
+
+export interface UserRegister {
+  line1: string,
+  line2: string,
+  city: string,
+  state: string,
+  country: string,
+  zip: string,
+}
