@@ -17,9 +17,27 @@ interface UserProfileCardProps {
     onSave: (data: any) => void;
 }
 
+const sampleUser = {
+    firstName: "John",
+    lastName: "Doe",
+    username: "johnnie",
+    email: "john@doe.com",
+    phone: "9879879878",
+    address: {
+        line1: "asdf",
+        line2: "iuyt",
+        city: "Delhi",
+        state: "Delhi",
+        country: "India",
+        zipCode: "110023"
+    }
+}
+
 export default function UserProfileCard({ user, onSave }: UserProfileCardProps) {
     const [editMode, setEditMode] = useState(false);
-    const [form, setForm] = useState(user);
+    // const [form, setForm] = useState(user);
+    const [form, setForm] = useState(sampleUser);
+
 
     const handleChange = (field: string, value: any) => {
         setForm(prev => ({ ...prev, [field]: value }));
@@ -33,7 +51,7 @@ export default function UserProfileCard({ user, onSave }: UserProfileCardProps) 
     };
 
     const handleCancel = () => {
-        setForm(user);
+        setForm(sampleUser);
         setEditMode(false);
     };
 
@@ -42,12 +60,12 @@ export default function UserProfileCard({ user, onSave }: UserProfileCardProps) 
         setEditMode(false);
     };
 
-    useEffect(() => {
-        console.log("user updated: ", user);
-        if (user) {
-            setForm(user);
-        }
-    }, [user]);
+    // useEffect(() => {
+    //     console.log("sampleUser updated: ", user);
+    //     if (user) {
+    //         setForm(user);
+    //     }
+    // }, [user]);
 
     return (
         <Card>
@@ -67,7 +85,7 @@ export default function UserProfileCard({ user, onSave }: UserProfileCardProps) 
                                 onChange={e => handleChange("firstName", e.target.value)}
                             />
                         ) : (
-                            <Display label="First Name" value={user.firstName} />
+                            <Display label="First Name" value={sampleUser.firstName} />
                         )}
                     </Grid>
 
@@ -80,7 +98,7 @@ export default function UserProfileCard({ user, onSave }: UserProfileCardProps) 
                                 onChange={e => handleChange("lastName", e.target.value)}
                             />
                         ) : (
-                            <Display label="Last Name" value={user.lastName} />
+                            <Display label="Last Name" value={sampleUser.lastName} />
                         )}
                     </Grid>
 
@@ -93,7 +111,7 @@ export default function UserProfileCard({ user, onSave }: UserProfileCardProps) 
                                 onChange={e => handleChange("username", e.target.value)}
                             />
                         ) : (
-                            <Display label="Username" value={user.username} />
+                            <Display label="Username" value={sampleUser.username} />
                         )}
                     </Grid>
 
@@ -107,7 +125,7 @@ export default function UserProfileCard({ user, onSave }: UserProfileCardProps) 
                                 onChange={e => handleChange("email", e.target.value)}
                             />
                         ) : (
-                            <Display label="Email" value={user.email} />
+                            <Display label="Email" value={sampleUser.email} />
                         )}
                     </Grid>
 
@@ -120,7 +138,7 @@ export default function UserProfileCard({ user, onSave }: UserProfileCardProps) 
                                 onChange={e => handleChange("phone", e.target.value)}
                             />
                         ) : (
-                            <Display label="Phone" value={user.phone} />
+                            <Display label="Phone" value={sampleUser.phone} />
                         )}
                     </Grid>
 
@@ -131,14 +149,16 @@ export default function UserProfileCard({ user, onSave }: UserProfileCardProps) 
                         <Divider sx={{ mb: 2 }} />
                     </Grid>
 
-                    {[
-                        ["line1", "Address Line 1"],
-                        ["line2", "Address Line 2"],
-                        ["city", "City"],
-                        ["state", "State"],
-                        ["country", "Country"],
-                        ["zipCode", "Zip Code"]
-                    ].map(([field, label]) => (
+                    {(
+                        [
+                            ["line1", "Address Line 1"],
+                            ["line2", "Address Line 2"],
+                            ["city", "City"],
+                            ["state", "State"],
+                            ["country", "Country"],
+                            ["zipCode", "Zip Code"]
+                        ] as const
+                    ).map(([field, label]) => (
                         <Grid sx={{ xs: 12, sm: 6 }} key={field}>
                             {editMode ? (
                                 <TextField
@@ -148,7 +168,7 @@ export default function UserProfileCard({ user, onSave }: UserProfileCardProps) 
                                     onChange={e => handleAddressChange(field, e.target.value)}
                                 />
                             ) : (
-                                <Display label={label} value={user.address?.[field]} />
+                                <Display label={label} value={sampleUser.address?.[field]} />
                             )}
                         </Grid>
                     ))}
