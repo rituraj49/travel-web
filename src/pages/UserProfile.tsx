@@ -1,4 +1,4 @@
-import { Box, Button } from "@mui/material";
+import { Box, Button, Container, Paper, Typography } from "@mui/material";
 import { useKeycloak } from "@react-keycloak/web";
 import { useEffect, useState } from "react";
 import { user } from "../config/api/endpoints";
@@ -35,14 +35,37 @@ function UserProfile() {
     }, [initialized]);
 
     return (
-        <Box>
-            {/* <Button onClick={() => console.log(keycloak)}>kcv</Button>
+        <Box
+            sx={{
+                minHeight: "100vh",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                background: "linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)",
+                p: 2,
+            }}
+        >
+            <Container maxWidth="sm">
+                <Paper
+                    elevation={6}
+                    sx={{
+                        borderRadius: 4,
+                        p: 4,
+                        textAlign: "center",
+                    }}
+                >
+                    {/* <Typography variant="h5" fontWeight={600} mb={3}>
+                        Your Profile
+                    </Typography> */}
+                    {/* <Button onClick={() => console.log(keycloak)}>kcv</Button>
             <Button onClick={() => console.log(userData)}>user</Button>
             <Button onClick={() => fetchUserDetails()}>fet</Button> */}
-            <UserProfileCard
-                user={userData}
-                onSave={(e: any) => updateUserDetails(e)}
-            />
+                    <UserProfileCard
+                        user={userData}
+                        onSave={(e: any) => updateUserDetails(e)}
+                    />
+                </Paper>
+            </Container>
         </Box>
     )
 }

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
     Card,
     CardHeader,
@@ -12,15 +12,20 @@ import {
     Stack
 } from "@mui/material";
 
-export default function UserProfileCard({ user, onSave }) {
+interface UserProfileCardProps {
+    user: any;
+    onSave: (data: any) => void;
+}
+
+export default function UserProfileCard({ user, onSave }: UserProfileCardProps) {
     const [editMode, setEditMode] = useState(false);
     const [form, setForm] = useState(user);
 
-    const handleChange = (field, value) => {
+    const handleChange = (field: string, value: any) => {
         setForm(prev => ({ ...prev, [field]: value }));
     };
 
-    const handleAddressChange = (field, value) => {
+    const handleAddressChange = (field: string, value: any) => {
         setForm(prev => ({
             ...prev,
             address: { ...(prev.address || {}), [field]: value }
@@ -37,14 +42,22 @@ export default function UserProfileCard({ user, onSave }) {
         setEditMode(false);
     };
 
+    useEffect(() => {
+        console.log("user updated: ", user);
+        if (user) {
+            setForm(user);
+        }
+    }, [user]);
+
     return (
         <Card>
             <CardHeader title="User Profile" />
             <Divider />
-
+            {/* <Button onClick={() => console.log(form)}>form</Button>
+            <Button onClick={() => console.log(user)}>user</Button>
+            <Button onClick={() => console.log({ keycloak, initialized })}>ini</Button> */}
             <CardContent>
                 <Grid container spacing={2}>
-                    {/* Name */}
                     <Grid sx={{ xs: 12, sm: 6 }}>
                         {editMode ? (
                             <TextField
@@ -71,7 +84,6 @@ export default function UserProfileCard({ user, onSave }) {
                         )}
                     </Grid>
 
-                    {/* Username */}
                     <Grid sx={{ xs: 12, sm: 6 }}>
                         {editMode ? (
                             <TextField
@@ -85,7 +97,6 @@ export default function UserProfileCard({ user, onSave }) {
                         )}
                     </Grid>
 
-                    {/* Email */}
                     <Grid sx={{ xs: 12, sm: 6 }}>
                         {editMode ? (
                             <TextField
@@ -100,7 +111,6 @@ export default function UserProfileCard({ user, onSave }) {
                         )}
                     </Grid>
 
-                    {/* Phone */}
                     <Grid sx={{ xs: 12, sm: 6 }}>
                         {editMode ? (
                             <TextField
@@ -114,7 +124,6 @@ export default function UserProfileCard({ user, onSave }) {
                         )}
                     </Grid>
 
-                    {/* Address Section */}
                     <Grid sx={{ xs: 12 }}>
                         <Typography variant="h6" sx={{ mt: 2 }}>
                             Address
@@ -166,9 +175,9 @@ export default function UserProfileCard({ user, onSave }) {
     );
 }
 
-function Display({ label, value }) {
+function Display({ label, value }: { label: string; value: any }) {
     return (
-        <Stack spacing={0.5}>
+        <Stack spacing={0.5} flexDirection={"column"}>
             <Typography variant="caption" color="text.secondary">
                 {label}
             </Typography>
