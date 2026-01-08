@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
     Card,
     CardHeader,
@@ -38,8 +38,8 @@ const sampleUser = {
 
 export default function UserProfileCard({ user, onSave }: UserProfileCardProps) {
     const [editMode, setEditMode] = useState(false);
-    // const [form, setForm] = useState(user);
-    const [form, setForm] = useState(sampleUser);
+    const [form, setForm] = useState(user);
+    // const [form, setForm] = useState(sampleUser);
 
     const handleChange = (field: string, value: any) => {
         setForm(prev => ({ ...prev, [field]: value }));
@@ -53,7 +53,7 @@ export default function UserProfileCard({ user, onSave }: UserProfileCardProps) 
     };
 
     const handleCancel = () => {
-        setForm(sampleUser);
+        setForm(user);
         setEditMode(false);
     };
 
@@ -61,13 +61,12 @@ export default function UserProfileCard({ user, onSave }: UserProfileCardProps) 
         onSave?.(form);
         setEditMode(false);
     };
-    
-    // useEffect(() => {
-    //     console.log("sampleUser updated: ", user);
-    //     if (user) {
-    //         setForm(user);
-    //     }
-    // }, [user]);
+
+    useEffect(() => {
+        if (user) {
+            setForm(user);
+        }
+    }, [user]);
 
     return (
         <Card
@@ -136,7 +135,7 @@ export default function UserProfileCard({ user, onSave }: UserProfileCardProps) 
                         ["email", "Email"],
                         ["phone", "Phone"]
                     ].map(([field, label]) => (
-                        <Grid xs={12} sm={6} key={field}>
+                        <Grid sx={{ xs: 12, sm: 6 }} key={field}>
                             <Box
                                 sx={{
                                     p: 1.5,
@@ -173,7 +172,7 @@ export default function UserProfileCard({ user, onSave }: UserProfileCardProps) 
                     ))}
 
                     {/* Address Header */}
-                    <Grid xs={12}>
+                    <Grid sx={{ xs: 12 }}>
                         <Stack
                             direction="row"
                             alignItems="center"
@@ -209,7 +208,7 @@ export default function UserProfileCard({ user, onSave }: UserProfileCardProps) 
                             ["zipCode", "Zip Code"]
                         ] as const
                     ).map(([field, label]) => (
-                        <Grid xs={12} key={field}>
+                        <Grid sx={{ xs: 12 }} key={field}>
                             <Box
                                 sx={{
                                     p: 1.5,
