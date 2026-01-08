@@ -55,6 +55,6 @@ export const user = {
         return axiosInstance.get("user-profile");
     },
     updateProfile: (params: any) => {
-        return axiosInstance.patch("user-profile", params);
+        return axiosInstance.put("user-profile", params);
     }
 }

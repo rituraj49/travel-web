@@ -62,8 +62,8 @@ function UserRegistration() {
 
     return (
         <Box>
-            <Button onClick={() => checkUserExists()}>status</Button>
-            <Button onClick={() => console.log({ keycloak, initialized })}>keycloak</Button>
+            {/* <Button onClick={() => checkUserExists()}>status</Button>
+            <Button onClick={() => console.log({ keycloak, initialized })}>keycloak</Button> */}
             {
                 showRegistrationForm &&
                 <Box component="form" onSubmit={handleSubmit} sx={{ maxWidth: 500 }}>
