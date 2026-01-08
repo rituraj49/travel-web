@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
     Card,
     CardHeader,
@@ -9,7 +9,10 @@ import {
     Grid,
     Button,
     Divider,
-    Stack
+    Stack,
+    Box,
+    Avatar,
+    Chip
 } from "@mui/material";
 
 interface UserProfileCardProps {
@@ -31,13 +34,12 @@ const sampleUser = {
         country: "India",
         zipCode: "110023"
     }
-}
+};
 
 export default function UserProfileCard({ user, onSave }: UserProfileCardProps) {
     const [editMode, setEditMode] = useState(false);
     // const [form, setForm] = useState(user);
     const [form, setForm] = useState(sampleUser);
-
 
     const handleChange = (field: string, value: any) => {
         setForm(prev => ({ ...prev, [field]: value }));
@@ -59,7 +61,7 @@ export default function UserProfileCard({ user, onSave }: UserProfileCardProps) 
         onSave?.(form);
         setEditMode(false);
     };
-
+    
     // useEffect(() => {
     //     console.log("sampleUser updated: ", user);
     //     if (user) {
@@ -68,85 +70,133 @@ export default function UserProfileCard({ user, onSave }: UserProfileCardProps) 
     // }, [user]);
 
     return (
-        <Card>
-            <CardHeader title="User Profile" />
-            <Divider />
+        <Card
+            sx={{
+                maxWidth: 950,
+                mx: "auto",
+                mt: 3,
+                borderRadius: 3,
+                overflow: "hidden",
+                background:
+                    "linear-gradient(180deg, rgba(255,255,255,0.98), rgba(248,250,252,1))",
+                boxShadow: editMode
+                    ? "0 20px 50px rgba(239,119,34,0.25)"
+                    : "0 12px 34px rgba(0,0,0,0.08)",
+                border: editMode ? "2px solid #EF7722" : "1px solid",
+                borderColor: editMode ? "#EF7722" : "divider",
+                transition: "all 0.25s ease"
+            }}
+        >
+            {/* ===== Header ===== */}
+            <CardHeader
+                sx={{
+                    py: 2,
+                    background:
+                        "linear-gradient(135deg, #EF7722 0%, #F59E0B 100%)",
+                    color: "white"
+                }}
+                avatar={
+                    <Avatar
+                        sx={{
+                            bgcolor: "white",
+                            color: "#EF7722",
+                            width: 48,
+                            height: 48,
+                            fontWeight: 900,
+                            boxShadow: "0 6px 16px rgba(0,0,0,0.25)"
+                        }}
+                    >
+                        {form.firstName.charAt(0)}
+                    </Avatar>
+                }
+                title={
+                    <Typography fontWeight={800} fontSize={18}>
+                        {form.firstName} {form.lastName}
+                    </Typography>
+                }
+                subheader={
+                    <Typography
+                        variant="body2"
+                        sx={{ color: "rgba(255,255,255,0.9)" }}
+                    >
+                        {form.email}
+                    </Typography>
+                }
+            />
+
             {/* <Button onClick={() => console.log(form)}>form</Button>
             <Button onClick={() => console.log(user)}>user</Button>
             <Button onClick={() => console.log({ keycloak, initialized })}>ini</Button> */}
-            <CardContent>
+            <CardContent sx={{ px: 3, py: 2 }}>
                 <Grid container spacing={2}>
-                    <Grid sx={{ xs: 12, sm: 6 }}>
-                        {editMode ? (
-                            <TextField
-                                fullWidth
-                                label="First Name"
-                                value={form.firstName || ""}
-                                onChange={e => handleChange("firstName", e.target.value)}
-                            />
-                        ) : (
-                            <Display label="First Name" value={sampleUser.firstName} />
-                        )}
-                    </Grid>
+                    {[
+                        ["firstName", "First Name"],
+                        ["lastName", "Last Name"],
+                        ["username", "Username"],
+                        ["email", "Email"],
+                        ["phone", "Phone"]
+                    ].map(([field, label]) => (
+                        <Grid xs={12} sm={6} key={field}>
+                            <Box
+                                sx={{
+                                    p: 1.5,
+                                    borderRadius: 2,
+                                    border: "1px solid",
+                                    borderColor: "divider",
+                                    backgroundColor: "#fff"
+                                }}
+                            >
+                                {editMode ? (
+                                    <TextField
+                                        size="small"
+                                        fullWidth
+                                        label={label}
+                                        value={(form as any)[field] || ""}
+                                        onChange={e =>
+                                            handleChange(field, e.target.value)
+                                        }
+                                        sx={{
+                                            "& .MuiInputBase-root": {
+                                                borderRadius: 2,
+                                                fontSize: 14
+                                            }
+                                        }}
+                                    />
+                                ) : (
+                                    <Display
+                                        label={label}
+                                        value={(form as any)[field]}
+                                    />
+                                )}
+                            </Box>
+                        </Grid>
+                    ))}
 
-                    <Grid sx={{ xs: 12, sm: 6 }}>
-                        {editMode ? (
-                            <TextField
-                                fullWidth
-                                label="Last Name"
-                                value={form.lastName || ""}
-                                onChange={e => handleChange("lastName", e.target.value)}
+                    {/* Address Header */}
+                    <Grid xs={12}>
+                        <Stack
+                            direction="row"
+                            alignItems="center"
+                            spacing={1}
+                            sx={{
+                                mt: 1,
+                                p: 1.2,
+                                borderRadius: 2,
+                                background:
+                                    "linear-gradient(#f9fafb,#eef2f7)",
+                                border: "1px solid",
+                                borderColor: "divider"
+                            }}
+                        >
+                            <Chip
+                                label="ADDRESS INFORMATION"
+                                size="small"
+                                sx={{
+                                    fontWeight: 700,
+                                    letterSpacing: 0.6
+                                }}
                             />
-                        ) : (
-                            <Display label="Last Name" value={sampleUser.lastName} />
-                        )}
-                    </Grid>
-
-                    <Grid sx={{ xs: 12, sm: 6 }}>
-                        {editMode ? (
-                            <TextField
-                                fullWidth
-                                label="Username"
-                                value={form.username || ""}
-                                onChange={e => handleChange("username", e.target.value)}
-                            />
-                        ) : (
-                            <Display label="Username" value={sampleUser.username} />
-                        )}
-                    </Grid>
-
-                    <Grid sx={{ xs: 12, sm: 6 }}>
-                        {editMode ? (
-                            <TextField
-                                fullWidth
-                                type="email"
-                                label="Email"
-                                value={form.email || ""}
-                                onChange={e => handleChange("email", e.target.value)}
-                            />
-                        ) : (
-                            <Display label="Email" value={sampleUser.email} />
-                        )}
-                    </Grid>
-
-                    <Grid sx={{ xs: 12, sm: 6 }}>
-                        {editMode ? (
-                            <TextField
-                                fullWidth
-                                label="Phone"
-                                value={form.phone || ""}
-                                onChange={e => handleChange("phone", e.target.value)}
-                            />
-                        ) : (
-                            <Display label="Phone" value={sampleUser.phone} />
-                        )}
-                    </Grid>
-
-                    <Grid sx={{ xs: 12 }}>
-                        <Typography variant="h6" sx={{ mt: 2 }}>
-                            Address
-                        </Typography>
-                        <Divider sx={{ mb: 2 }} />
+                        </Stack>
                     </Grid>
 
                     {(
@@ -159,35 +209,100 @@ export default function UserProfileCard({ user, onSave }: UserProfileCardProps) 
                             ["zipCode", "Zip Code"]
                         ] as const
                     ).map(([field, label]) => (
-                        <Grid sx={{ xs: 12, sm: 6 }} key={field}>
-                            {editMode ? (
-                                <TextField
-                                    fullWidth
-                                    label={label}
-                                    value={form.address?.[field] || ""}
-                                    onChange={e => handleAddressChange(field, e.target.value)}
-                                />
-                            ) : (
-                                <Display label={label} value={sampleUser.address?.[field]} />
-                            )}
+                        <Grid xs={12} key={field}>
+                            <Box
+                                sx={{
+                                    p: 1.5,
+                                    borderRadius: 2,
+                                    border: "1px solid",
+                                    borderColor: "divider",
+                                    backgroundColor: "#fff"
+                                }}
+                            >
+                                {editMode ? (
+                                    <TextField
+                                        size="small"
+                                        fullWidth
+                                        label={label}
+                                        value={form.address?.[field] || ""}
+                                        onChange={e =>
+                                            handleAddressChange(
+                                                field,
+                                                e.target.value
+                                            )
+                                        }
+                                        sx={{
+                                            "& .MuiInputBase-root": {
+                                                borderRadius: 2,
+                                                fontSize: 14
+                                            }
+                                        }}
+                                    />
+                                ) : (
+                                    <Display
+                                        label={label}
+                                        value={form.address?.[field]}
+                                    />
+                                )}
+                            </Box>
                         </Grid>
                     ))}
                 </Grid>
             </CardContent>
 
-            <CardActions sx={{ justifyContent: "flex-end" }}>
+            <Divider />
+
+            <CardActions
+                sx={{
+                    px: 3,
+                    py: 2,
+                    justifyContent: "flex-end",
+                    backgroundColor: "#fafafa"
+                }}
+            >
                 {editMode ? (
                     <Stack direction="row" spacing={1}>
-                        <Button variant="outlined" onClick={handleCancel}>
+                        <Button
+                            size="small"
+                            variant="outlined"
+                            onClick={handleCancel}
+                            sx={{
+                                textTransform: "none",
+                                fontWeight: 700,
+                                borderRadius: 2
+                            }}
+                        >
                             Cancel
                         </Button>
-                        <Button variant="contained" onClick={handleSave}>
-                            Save
+                        <Button
+                            size="small"
+                            variant="contained"
+                            onClick={handleSave}
+                            sx={{
+                                textTransform: "none",
+                                fontWeight: 700,
+                                px: 3,
+                                borderRadius: 2,
+                                boxShadow:
+                                    "0 6px 14px rgba(239,119,34,0.4)"
+                            }}
+                        >
+                            Save Changes
                         </Button>
                     </Stack>
                 ) : (
-                    <Button variant="contained" onClick={() => setEditMode(true)}>
-                        Edit
+                    <Button
+                        size="small"
+                        variant="contained"
+                        onClick={() => setEditMode(true)}
+                        sx={{
+                            textTransform: "none",
+                            fontWeight: 700,
+                            px: 3,
+                            borderRadius: 2
+                        }}
+                    >
+                        Edit Profile
                     </Button>
                 )}
             </CardActions>
@@ -197,11 +312,18 @@ export default function UserProfileCard({ user, onSave }: UserProfileCardProps) 
 
 function Display({ label, value }: { label: string; value: any }) {
     return (
-        <Stack spacing={0.5} flexDirection={"column"}>
-            <Typography variant="caption" color="text.secondary">
+        <Stack spacing={0.4}>
+            <Typography
+                variant="caption"
+                sx={{
+                    color: "text.secondary",
+                    fontWeight: 600,
+                    letterSpacing: 0.4
+                }}
+            >
                 {label}
             </Typography>
-            <Typography variant="body1">
+            <Typography fontSize={14.5} fontWeight={700}>
                 {value || "—"}
             </Typography>
         </Stack>
