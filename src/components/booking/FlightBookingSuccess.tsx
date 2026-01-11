@@ -1,21 +1,21 @@
 import {
-  Box,
-  Card,
-  CardHeader,
-  CardContent,
-  CardActions,
-  Typography,
-  Divider,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  Chip,
-  Button,
-  Stack,
+    Box,
+    Card,
+    CardHeader,
+    CardContent,
+    CardActions,
+    Typography,
+    Divider,
+    Accordion,
+    AccordionSummary,
+    AccordionDetails,
+    List,
+    ListItem,
+    ListItemIcon,
+    ListItemText,
+    Chip,
+    Button,
+    Stack,
 } from "@mui/material";
 import FlightTakeoffIcon from "@mui/icons-material/FlightTakeoff";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -138,7 +138,7 @@ function FlightBookingSuccess() {
                 borderRadius: 3,
                 boxShadow: 4,
             }}
-            >
+        >
             <CardHeader
                 title="Flight Booking Confirmation"
                 subheader={`Order ID: ${flightBooking.orderId}`}
@@ -148,120 +148,120 @@ function FlightBookingSuccess() {
             <CardContent>
                 {/* Price Section */}
                 <Box textAlign="center" mb={3}>
-                <Typography variant="h5" fontWeight="bold">
-                    Total Price: {flightBooking.flightOffer.totalPrice}{" "}
-                    {flightBooking.flightOffer.currencyCode}
-                </Typography>
-                <Typography color="text.secondary">
-                    Base Price: {flightBooking.flightOffer.basePrice}
-                </Typography>
+                    <Typography variant="h5" fontWeight="bold">
+                        Total Price: {flightBooking.flightOffer.totalPrice}{" "}
+                        {flightBooking.flightOffer.currencyCode}
+                    </Typography>
+                    <Typography color="text.secondary">
+                        Base Price: {flightBooking.flightOffer.basePrice}
+                    </Typography>
                 </Box>
 
                 <Divider sx={{ mb: 2 }} />
 
                 {/* Traveler Details */}
                 <Typography variant="h6" gutterBottom>
-                Traveler Details
+                    Traveler Details
                 </Typography>
 
                 {flightBooking.travelers.map((traveler: any) => (
-                <Card
-                    key={traveler.id}
-                    sx={{
-                    mb: 2,
-                    p: 2,
-                    bgcolor: "background.paper",
-                    borderRadius: 2,
-                    }}
-                >
-                    <Typography variant="subtitle1" fontWeight="bold">
-                    {traveler.firstName} {traveler.lastName} ({traveler.gender})
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                    DOB: {traveler.dateOfBirth}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                    Phone: +{traveler.phones?.[0]?.countryCallingCode}{" "}
-                    {traveler.phones?.[0]?.number}
-                    </Typography>
-                    {traveler.documents?.length > 0 && (
-                    <Typography variant="body2" color="text.secondary">
-                        Passport: {traveler.documents[0].number}
-                    </Typography>
-                    )}
-                </Card>
+                    <Card
+                        key={traveler.id}
+                        sx={{
+                            mb: 2,
+                            p: 2,
+                            bgcolor: "background.paper",
+                            borderRadius: 2,
+                        }}
+                    >
+                        <Typography variant="subtitle1" fontWeight="bold">
+                            {traveler.firstName} {traveler.lastName} ({traveler.gender})
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                            DOB: {traveler.dateOfBirth}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                            Phone: +{traveler.phones?.[0]?.countryCallingCode}{" "}
+                            {traveler.phones?.[0]?.number}
+                        </Typography>
+                        {traveler.documents?.length > 0 && (
+                            <Typography variant="body2" color="text.secondary">
+                                Passport: {traveler.documents[0].number}
+                            </Typography>
+                        )}
+                    </Card>
                 ))}
 
                 <Divider sx={{ mb: 2 }} />
 
                 {/* Flight Details */}
                 <Typography variant="h6" gutterBottom>
-                Flight Details
+                    Flight Details
                 </Typography>
 
                 {flightBooking.flightOffer.trips.map((trip: any) => (
-                <Accordion key={trip.tripNo} sx={{ mb: 1, borderRadius: 2 }}>
-                    <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                    <Typography component="div" sx={{ flexGrow: 1 }}>
-                        {trip.from} → {trip.to} | Stops: {trip.stops} | Duration:{" "}
-                        {trip.totalFlightDuration}
-                    </Typography>
-                    <Chip
-                        label={trip.tripType}
-                        color="primary"
-                        size="small"
-                        variant="outlined"
-                    />
-                    </AccordionSummary>
-                    <AccordionDetails>
-                    <List>
-                        {trip.legs.map((leg: any) => (
-                        <ListItem
-                            key={leg.legNo}
-                            alignItems="flex-start"
-                            sx={{ mb: 1 }}
-                        >
-                            <ListItemIcon>
-                              <FlightTakeoffIcon color="primary" />
-                            </ListItemIcon>
-                            <ListItemText
-                                primary={
-                                    <Typography component="div" fontWeight="bold">
-                                        {leg.departureAirport} → {leg.arrivalAirport}
-                                    </Typography>
-                                }
-                                secondary={
-                                    <>
-                                    <Typography component="div" variant="body2">
-                                        {formatDateTime(leg.departureDateTime)} →{" "}
-                                        {formatDateTime(leg.arrivalDateTime)}
-                                    </Typography>
-                                    <Typography component="div" variant="body2">
-                                        Duration: {leg.duration}
-                                    </Typography>
-                                    <Stack direction="row" spacing={1} mt={1}>
-                                        <Chip
-                                        label={`${leg.carrierCode} ${leg.flightNumber}`}
-                                        color="primary"
-                                        size="small"
-                                        />
-                                        {leg.layoverAfter && (
-                                        <Chip
-                                            label={`Layover: ${leg.layoverAfter}`}
-                                            size="small"
-                                            color="secondary"
-                                            variant="outlined"
-                                        />
-                                        )}
-                                    </Stack>
-                                    </>
-                                }
+                    <Accordion key={trip.tripNo} sx={{ mb: 1, borderRadius: 2 }}>
+                        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                            <Typography component="div" sx={{ flexGrow: 1 }}>
+                                {trip.from} → {trip.to} | Stops: {trip.stops} | Duration:{" "}
+                                {trip.totalFlightDuration}
+                            </Typography>
+                            <Chip
+                                label={trip.tripType}
+                                color="primary"
+                                size="small"
+                                variant="outlined"
                             />
-                        </ListItem>
-                        ))}
-                    </List>
-                    </AccordionDetails>
-                </Accordion>
+                        </AccordionSummary>
+                        <AccordionDetails>
+                            <List>
+                                {trip.legs.map((leg: any) => (
+                                    <ListItem
+                                        key={leg.legNo}
+                                        alignItems="flex-start"
+                                        sx={{ mb: 1 }}
+                                    >
+                                        <ListItemIcon>
+                                            <FlightTakeoffIcon color="primary" />
+                                        </ListItemIcon>
+                                        <ListItemText
+                                            primary={
+                                                <Typography component="div" fontWeight="bold">
+                                                    {leg.departureAirport} → {leg.arrivalAirport}
+                                                </Typography>
+                                            }
+                                            secondary={
+                                                <>
+                                                    <Typography component="div" variant="body2">
+                                                        {formatDateTime(leg.departureDateTime)} →{" "}
+                                                        {formatDateTime(leg.arrivalDateTime)}
+                                                    </Typography>
+                                                    <Typography component="div" variant="body2">
+                                                        Duration: {leg.duration}
+                                                    </Typography>
+                                                    <Stack direction="row" spacing={1} mt={1}>
+                                                        <Chip
+                                                            label={`${leg.carrierCode} ${leg.flightNumber}`}
+                                                            color="primary"
+                                                            size="small"
+                                                        />
+                                                        {leg.layoverAfter && (
+                                                            <Chip
+                                                                label={`Layover: ${leg.layoverAfter}`}
+                                                                size="small"
+                                                                color="secondary"
+                                                                variant="outlined"
+                                                            />
+                                                        )}
+                                                    </Stack>
+                                                </>
+                                            }
+                                        />
+                                    </ListItem>
+                                ))}
+                            </List>
+                        </AccordionDetails>
+                    </Accordion>
                 ))}
             </CardContent>
 
@@ -269,10 +269,10 @@ function FlightBookingSuccess() {
 
             <CardActions sx={{ justifyContent: "flex-end", p: 2 }}>
                 <Button variant="contained" color="primary">
-                Download Ticket
+                    Download Ticket
                 </Button>
                 <Button variant="outlined" color="secondary" sx={{ ml: 1 }}>
-                Email Itinerary
+                    Email Itinerary
                 </Button>
             </CardActions>
         </Card>

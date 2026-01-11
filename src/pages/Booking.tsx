@@ -23,7 +23,7 @@ const Booking: React.FC = () => {
     // Define the steps in the booking process (inside component to access t())
     const bookingSteps = [
         t("bookingPage.passengerDetails"),
-        t("bookingPage.payment"),
+        // t("bookingPage.payment"),
         t("bookingPage.seatSelection"),
         t("bookingPage.addOns"),
         t("bookingPage.confirmation")
@@ -63,13 +63,13 @@ const Booking: React.FC = () => {
         switch (activeStep) {
             case 0:
                 return <PassengerForm onNext={handleNext} />;
+            // case 1:
+            //     return <PaymentForm onNext={handleNext} onBack={handleBack} />;
             case 1:
-                return <PaymentForm onNext={handleNext} onBack={handleBack} />;
-            case 2:
                 return <SeatSelection onNext={handleNext} onBack={handleBack} />;
-            case 3:
+            case 2:
                 return <AddOns onNext={handleNext} onBack={handleBack} />;
-            case 4:
+            case 3:
                 return <BookingConfirmation onBack={handleBack} />;
             default:
                 return <PassengerForm onNext={handleNext} />;

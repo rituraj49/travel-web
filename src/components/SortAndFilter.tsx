@@ -6,8 +6,13 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  Slider
+  Slider,
+  Autocomplete,
+  Chip,
+  TextField
 } from '@mui/material';
+import { getNestedValue } from '../utils/commons';
+import TimeSlider from './commons/TimeSlider';
 
 // Generic types for maximum reusability
 export interface SortOption<T = any> {
@@ -19,7 +24,7 @@ export interface SortOption<T = any> {
 export interface FilterOption {
   key: string; // Changed from keyof T to string for custom filter keys
   label: string;
-  type: 'select' | 'slider';
+  type: 'select' | 'slider' | 'timeSlider' | 'multiSelect';
   options?: Array<{ value: any; label: string }>;
   min?: number;
   max?: number;
@@ -61,15 +66,15 @@ function SortAndFilter<T = any>({
         if (value !== null && value !== undefined && value !== '') {
           result = result.filter((item) => {
             const itemValue = item[key as keyof T];
-            
+
             if (Array.isArray(value)) {
               return value.includes(itemValue);
             }
-            
+
             if (typeof value === 'object' && value.min !== undefined && value.max !== undefined) {
               return itemValue >= value.min && itemValue <= value.max;
             }
-            
+
             return itemValue === value;
           });
         }
@@ -79,9 +84,20 @@ function SortAndFilter<T = any>({
     // Apply sorting
     if (sortBy) {
       result.sort((a, b) => {
-        const aValue = a[sortBy.key];
-        const bValue = b[sortBy.key];
-        
+        // const aValue = a[sortBy.key];
+        // const bValue = b[sortBy.key];
+        let aValue: any = getNestedValue(a, sortBy.key);
+        let bValue: any = getNestedValue(b, sortBy.key);
+
+        // Convert to numbers if they appear to be numeric strings
+        const aNum = typeof aValue === 'string' && !isNaN(parseFloat(aValue)) ? parseFloat(aValue) : aValue;
+        const bNum = typeof bValue === 'string' && !isNaN(parseFloat(bValue)) ? parseFloat(bValue) : bValue;
+
+        // Handle null/undefined values
+        if (aNum == null && bNum == null) return 0;
+        if (aNum == null) return 1;
+        if (bNum == null) return -1;
+
         if (aValue < bValue) return sortBy.direction === 'asc' ? -1 : 1;
         if (aValue > bValue) return sortBy.direction === 'asc' ? 1 : -1;
         return 0;
@@ -149,7 +165,7 @@ function SortAndFilter<T = any>({
               min={filter.min || 0}
               max={filter.max || 1000}
               step={filter.step || 1}
-              sx={{ 
+              sx={{
                 color: 'primary.main',
                 '& .MuiSlider-thumb': {
                   borderRadius: '8px'
@@ -157,6 +173,80 @@ function SortAndFilter<T = any>({
               }}
             />
           </Box>
+        );
+
+      case 'timeSlider':
+        const timeMin = filter.min || 0;
+        const timeMax = filter.max || 24;
+        const timeValue: [number, number] = currentValue && typeof currentValue === 'object' &&
+          typeof currentValue.min === 'number' && typeof currentValue.max === 'number'
+          ? [currentValue.min, currentValue.max]
+          : [timeMin, timeMax];
+
+        return (
+          <TimeSlider
+            value={timeValue}
+            onChange={(value) => handleFilterChange(filter.key, { min: value[0], max: value[1] })}
+            label={filter.label}
+            min={timeMin}
+            max={timeMax}
+            step={filter.step || 1}
+          />
+        );
+
+      case 'multiSelect':
+        const selectedValues = Array.isArray(currentValue) ? currentValue : [];
+        const selectedOptions = selectedValues
+          .map(value => filter.options?.find(option => option.value === value))
+          .filter((option): option is { value: any; label: string } => option !== undefined);
+
+        return (
+          <Autocomplete
+            multiple
+            size="small"
+            options={filter.options || []}
+            value={selectedOptions}
+            onChange={(_, newValue) => {
+              const values = newValue.map(option => option.value);
+              handleFilterChange(filter.key, values);
+            }}
+            getOptionLabel={(option) => option.label}
+            isOptionEqualToValue={(option, value) => option.value === value.value}
+            renderTags={(value, getTagProps) =>
+              value.map((option, index) => (
+                <Chip
+                  {...getTagProps({ index })}
+                  key={option.value}
+                  label={option.label}
+                  size="small"
+                  sx={{
+                    fontSize: '0.75rem',
+                    height: 24,
+                    '& .MuiChip-deleteIcon': {
+                      fontSize: '0.875rem'
+                    }
+                  }}
+                />
+              ))
+            }
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                placeholder={`Select ${filter.label.toLowerCase()}...`}
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    borderRadius: '8px',
+                    minHeight: '40px'
+                  }
+                }}
+              />
+            )}
+            sx={{
+              '& .MuiAutocomplete-inputRoot': {
+                padding: '4px 8px'
+              }
+            }}
+          />
         );
 
       default:

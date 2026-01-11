@@ -12,7 +12,7 @@ const initialState: BookingState = {
     flightBooking: null,
     loading: false,
     error: null,
-    paymentData: {}
+    paymentData: null
 };
 
 export const initiatePayment = createAsyncThunk(

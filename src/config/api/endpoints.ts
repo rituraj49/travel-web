@@ -44,6 +44,18 @@ export const activities = {
     }
 }
 
+export const hotels = {
+    search: (params: any) => {
+        return axiosInstance.post("hotels/offers", params);
+    },
+    confirm: (params: string) => {
+        return axiosInstance.get(`/hotels/offer-details?offerId=${params}`);
+    },
+    book: (bookingData: any) => {
+        return axiosInstance.post("hotels/book", bookingData);
+    }
+}
+
 export const user = {
     userExists: () => {
         return axiosInstance.get("user-profile/check-user-exists")

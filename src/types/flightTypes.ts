@@ -191,5 +191,6 @@ export interface PaymentInitiateRequest {
     firstName: string;
     email: string;
     phone: string;
-    bookingTicketingRequest: any;
+    bookingType: string;
+    bookingRequest: any;
 }
