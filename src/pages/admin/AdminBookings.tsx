@@ -4,6 +4,7 @@ import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { Avatar, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, Stack, Typography } from "@mui/material";
 import { formatDateWithWeekday } from "../../utils/dateFormatter";
 import { flights } from "../../config/api/endpoints";
+import BookingSummary from "../../components/booking/BookingSummary";
 // import type { TboFetchFlightBookingRequest } from "../../types/flightTypes";
 // import BookingConfirmationPage from "../../components/booking/BookingConfirmationPage";
 // import BookingSummary from "../../components/booking/BookingSummary";
@@ -86,9 +87,9 @@ function AdminBookings() {
 
     const fetchSingleBooking = async (bookingId: string) => {
         try {
-            const params: TboFetchFlightBookingRequest = { bookingId };
+            const params: any = { bookingId };
 
-            const response = await flights.fetchTboFlightBooking(params);
+            const response = await flights.getBooking(params);
             console.log("Fetched single booking: ", response.data);
             setFetchedBooking(response.data);
             setOpen("view-booking-details");
@@ -331,7 +332,7 @@ function AdminBookings() {
                 <DialogContent dividers>
 
                     {/* <BookingConfirmationPage bookingData={[fetchedBooking]}/> */}
-                    <BookingSummary bookingData={[fetchedBooking]} />
+                    <BookingSummary />
                 </DialogContent>
 
                 <DialogActions>

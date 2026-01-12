@@ -7,6 +7,18 @@ import {
   Box, Button, Typography, TextField, Card, MenuItem
 } from "@mui/material";
 
+interface Reservation {
+  id: string;
+  bookingId: string;
+  pnr: string;
+  origin: string;
+  destination: string;
+  price: number;
+  currencyCode: string;
+  bookingStatus: string;
+  createdAt: string;
+}
+
 import { DatePicker } from "@mui/x-date-pickers";
 import { DataGrid } from "@mui/x-data-grid";
 import { tboBookings } from "../../config/api/admin-endpoints";

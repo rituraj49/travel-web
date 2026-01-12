@@ -13,6 +13,7 @@ import keycloak from "./config/keycloak.config.ts";
 
 import { theme } from './theme.ts';
 import "./config/i18n";
+import { activeTheme } from './config/clients/activeTheme.ts'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -27,7 +28,7 @@ createRoot(document.getElementById('root')!).render(
       authClient={keycloak}
     >
       <Provider store={store}>
-        <ThemeProvider theme={theme}>
+        <ThemeProvider theme={activeTheme}>
           <CssBaseline />
           <LocalizationProvider dateAdapter={AdapterDateFns}>
             <BrowserRouter>

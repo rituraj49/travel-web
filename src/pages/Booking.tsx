@@ -3,7 +3,7 @@ import { Box, Typography, Container, Paper, Button, Stepper, Step, StepLabel } f
 import { useNavigate } from "react-router-dom";
 import { useAppSelector } from "../redux/store/hooks";
 import PassengerForm from "../components/booking/PassengerForm";
-import PaymentForm from "../components/booking/PaymentForm";
+// import PaymentForm from "../components/booking/PaymentForm";
 import SeatSelection from "../components/booking/SeatSelection";
 import AddOns from "../components/booking/AddOns";
 import BookingConfirmation from "../components/booking/BookingConfirmation";

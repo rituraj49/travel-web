@@ -18,23 +18,20 @@ import {
   setAdults,
   setChildren,
   setInfants,
-  setFlightClass,
-  setMaxAdults,
-  setMaxChildren,
-  setMaxInfants
+  setFlightClass
 } from "../../redux/slices/flightSearchSlice";
 import { useTranslation } from "react-i18next";
 
 const TravelerAndClassSelector = () => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-  const { params, flightClasses, maxAdults, minAdults, maxChildren, minChildren, maxInfants, minInfants } = 
+  const { params, flightClasses, maxAdults, minAdults, maxChildren, minChildren, maxInfants, minInfants } =
     useAppSelector((state) => state.flightSearch);
-  
+
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
   const totalTravelers = params.adults + params.children + params.infants;
-  
+
   const formatTravelerText = () => {
     const count = totalTravelers;
     const classText = params.flightClass.replace('_', ' ');

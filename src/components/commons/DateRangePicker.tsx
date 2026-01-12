@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Box, Popover, TextField } from "@mui/material";
 import { DateCalendar, PickersDay } from "@mui/x-date-pickers";
-import { isAfter, isBefore, isSameDay } from "date-fns";
+import { isAfter, isBefore, isSameDay, startOfToday } from "date-fns";
 import { formatDateRangeShort } from "../../utils/dateFormatter";
 
 interface DateRangePickerProps {
@@ -9,9 +9,11 @@ interface DateRangePickerProps {
     setStartDate: (x: any) => {};
     endDate: Date | null;
     setEndDate: (x: any) => {};
+    fontSize?: string;
+    oneWay?: boolean;
 }
 export default function DateRangePicker(
-    { startDate, setStartDate, endDate, setEndDate }: DateRangePickerProps
+    { startDate, setStartDate, endDate, setEndDate, fontSize, oneWay = false }: DateRangePickerProps
 ) {
     const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
     const [hoverDate, setHoverDate] = React.useState<Date | null>(null);
@@ -27,20 +29,34 @@ export default function DateRangePicker(
     };
 
     const handleSelectDate = (date: Date | null) => {
-        if (!startDate || (startDate && endDate)) {
-            // first click resets the range
+        if (!date) return;
+
+        const today = startOfToday();
+        if (isBefore(date, today)) {
+            return;
+        }
+
+        if (oneWay) {
+            // One-way: only set start date and close immediately
             setStartDate(date);
             setEndDate(null);
-        } else if (startDate && !endDate) {
-            if (date) {
-                if (isBefore(date, startDate)) {
-                    setEndDate(startDate);
-                    setStartDate(date);
-                } else {
-                    setEndDate(date);
-                }
-            }
             handleClose();
+        } else {
+            if (!startDate || (startDate && endDate)) {
+                // first click resets the range
+                setStartDate(date);
+                setEndDate(null);
+            } else if (startDate && !endDate) {
+                if (date) {
+                    if (isBefore(date, startDate)) {
+                        setEndDate(startDate);
+                        setStartDate(date);
+                    } else {
+                        setEndDate(date);
+                    }
+                }
+                handleClose();
+            }
         }
     };
 
