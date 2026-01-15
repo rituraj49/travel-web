@@ -4,7 +4,8 @@
 export const getAirlineLogo = (carrierCode: string): string => {
   // Using the airlinelogos.co service which provides airline logos by IATA code
   // Fallback to a generic airline icon if logo is not available
-  return `https://images.kiwi.com/airlines/64x64/${carrierCode}.png`;
+  // return `https://images.kiwi.com/airlines/64x64/${carrierCode}.png`;
+  return `/assets/airlines/${carrierCode}`;
 };
 
 export const getAirlineLogoFallback = (carrierCode: string): string => {
@@ -24,7 +25,7 @@ export const airlineNameToCode: Record<string, string> = {
   "Alaska Airlines": "AS",
   "Spirit Airlines": "NK",
   "Frontier Airlines": "F9",
-  
+
   // Major European Airlines
   "British Airways": "BA",
   "Lufthansa": "LH",
@@ -41,7 +42,7 @@ export const airlineNameToCode: Record<string, string> = {
   "Scandinavian Airlines": "SK",
   "Finnair": "AY",
   "Aeroflot": "SU",
-  
+
   // Middle Eastern Airlines
   "Emirates": "EK",
   "Qatar Airways": "QR",
@@ -49,7 +50,7 @@ export const airlineNameToCode: Record<string, string> = {
   "Saudi Arabian Airlines": "SV",
   "Kuwait Airways": "KU",
   "Oman Air": "WY",
-  
+
   // Asian Airlines
   "Singapore Airlines": "SQ",
   "Cathay Pacific": "CX",
@@ -70,26 +71,26 @@ export const airlineNameToCode: Record<string, string> = {
   "SpiceJet": "SG",
   "Vistara": "UK",
   "AirAsia": "AK",
-  
+
   // Australian/Oceania Airlines
   "Qantas": "QF",
   "Virgin Australia": "VA",
   "Air New Zealand": "NZ",
-  
+
   // Latin American Airlines
   "LATAM Airlines": "LA",
   "Avianca": "AV",
   "Aeromexico": "AM",
   "Copa Airlines": "CM",
   "Gol Transportes Aéreos": "G3",
-  
+
   // African Airlines
   "Ethiopian Airlines": "ET",
   "South African Airways": "SA",
   "Kenya Airways": "KQ",
   "EgyptAir": "MS",
   "Royal Air Maroc": "AT",
-  
+
   // Canadian Airlines
   "Air Canada": "AC",
   "WestJet": "WS",
@@ -101,19 +102,19 @@ export const extractCarrierCode = (carrierNameOrCode: string): string => {
   if (/^[A-Z0-9]{2}$/.test(carrierNameOrCode)) {
     return carrierNameOrCode;
   }
-  
+
   // Try to find in the mapping
   const code = airlineNameToCode[carrierNameOrCode];
   if (code) {
     return code;
   }
-  
+
   // Try to extract from patterns like "AA123" or "AA 123"
   const match = carrierNameOrCode.match(/^([A-Z0-9]{2})/);
   if (match) {
     return match[1];
   }
-  
+
   // Return the original string if no match found
   return carrierNameOrCode;
 };

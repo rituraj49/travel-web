@@ -90,7 +90,7 @@
             "country": "Japan",
             "description": "Modern metropolis meets tradition"
         },
-        "newYork": {
+        "newyork": {
             "name": "New York",
             "country": "USA",
             "description": "The city that never sleeps"
@@ -160,6 +160,61 @@
         "terminal": "Terminal",
         "enterOrderId": "Please enter an order ID",
         "fetchError": "Failed to fetch booking. Please check the order ID."
+    },
+    "hotelSearch": {
+        "city": "City",
+        "cityPlaceholder": "Search City (e.g. PAR)",
+        "radius": "Radius",
+        "unit": "Unit",
+        "amenities": "Amenities (optional)",
+        "guests": "Guests",
+        "rooms": "Rooms",
+        "checkIn": "Check-In",
+        "checkOut": "Check-Out",
+        "searchHotels": "Search Hotels",
+        "searching": "Searching...",
+        "km": "KM",
+        "mile": "MILE"
+    },
+    "hotelBooking": {
+        "title": "Hotel Booking",
+        "subtitle": "Complete your reservation in just a few steps",
+        "guestInformation": "Guest Information",
+        "paymentDetails": "Payment Details",
+        "reviewConfirm": "Review & Confirm",
+        "guestInfo": "Guest Information",
+        "paymentInfo": "Payment Information",
+        "cardType": "Card Type",
+        "cardholderName": "Cardholder Name",
+        "cardNumber": "Card Number",
+        "expiryDate": "Expiry Date",
+        "expiryFormat": "Format: MMYY",
+        "securityInfo": "Your payment information is secured with industry-standard encryption",
+        "reviewInfo": "Please review all information carefully before confirming your booking",
+        "name": "Name",
+        "email": "Email",
+        "phone": "Phone",
+        "back": "Back",
+        "next": "Next",
+        "confirmBooking": "Confirm Booking",
+        "bookingSuccess": "Booking submitted successfully! Check console for booking data.",
+        "visa": "Visa",
+        "mastercard": "Mastercard",
+        "amex": "American Express",
+        "dinersClub": "Diners Club",
+        "errors": {
+            "firstNameRequired": "First name is required",
+            "lastNameRequired": "Last name is required",
+            "emailRequired": "Email is required",
+            "emailInvalid": "Invalid email format",
+            "phoneRequired": "Phone number is required",
+            "phoneInvalid": "Invalid phone number format",
+            "cardholderRequired": "Cardholder name is required",
+            "cardNumberRequired": "Card number is required",
+            "cardNumberInvalid": "Invalid card number",
+            "expiryRequired": "Expiry date is required",
+            "expiryInvalid": "Invalid format (use MMYY)"
+        }
     },
     "payment": {
         "title": "Payment Information",

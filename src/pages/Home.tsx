@@ -7,8 +7,13 @@ import useClientConfig from "../config/clients/useClientConfig"
 import { useEffect } from "react"
 import { resetBooking } from "../redux/slices/bookingSlice"
 import { useAppDispatch } from "../redux/store/hooks"
+import HotelSearchBar from "../components/hotels/HotelSearchBar"
 
-function Home() {
+interface HomeProps {
+  searchType?: 'flights' | 'hotels';
+}
+
+function Home({ searchType = 'flights' }: HomeProps) {
   const { t, i18n } = useTranslation();
   const { backgroundImage } = useClientConfig();
   const dispatch = useAppDispatch();
@@ -63,7 +68,7 @@ function Home() {
             {t("headerHome")}
           </Typography>
         </Box>
-        <FlightSearchBar />
+        {searchType === 'flights' ? <FlightSearchBar /> : <HotelSearchBar />}
       </Box>
       <PopularDestinations />
     </>

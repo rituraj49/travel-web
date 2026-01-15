@@ -1,4 +1,4 @@
-import { Box, Typography, Container, Card, CardContent, CardMedia } from "@mui/material";
+import { Box, Typography, Container, Card, CardContent, CardMedia, Button } from "@mui/material";
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import { useTranslation } from 'react-i18next';
 
@@ -13,7 +13,7 @@ interface Destination {
 
 function PopularDestinations() {
   const { t } = useTranslation();
-  
+
   const destinations: Destination[] = [
     {
       id: 1,
@@ -33,7 +33,7 @@ function PopularDestinations() {
     },
     {
       id: 3,
-      name: "New York",
+      name: "NewYork",
       country: "USA",
       image: "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=300&h=200&fit=crop",
       price: "From $199",
@@ -68,11 +68,11 @@ function PopularDestinations() {
   return (
     <Container maxWidth="lg" sx={{ py: 0, mt: 5, border: '2px solid #E0E0E0', borderRadius: 10, boxShadow: 1, p: 4 }}>
       <Box sx={{ textAlign: 'center', mb: 4 }}>
-        <Typography 
-          variant="h4" 
-          sx={{ 
-            fontWeight: 'bold', 
-            color: '#333', 
+        <Typography
+          variant="h4"
+          sx={{
+            fontWeight: 'bold',
+            color: '#333',
             mb: 1,
             fontFamily: '"Playfair Display", serif'
           }}
@@ -84,21 +84,21 @@ function PopularDestinations() {
         </Typography>
       </Box>
 
-      <Box sx={{ 
-        display: 'grid', 
-        gridTemplateColumns: { 
-          xs: 'repeat(2, 1fr)', 
-          sm: 'repeat(3, 1fr)', 
+      <Box sx={{
+        display: 'grid',
+        gridTemplateColumns: {
+          xs: 'repeat(2, 1fr)',
+          sm: 'repeat(3, 1fr)',
           md: 'repeat(4, 1fr)',
           lg: 'repeat(6, 1fr)'
-        }, 
+        },
         gap: 2
       }}>
         {destinations.map((destination) => (
-          <Card 
+          <Card
             key={destination.id}
-            sx={{ 
-              height: '100%', 
+            sx={{
+              height: '100%',
               cursor: 'pointer',
               borderRadius: 4,
               transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
@@ -109,6 +109,8 @@ function PopularDestinations() {
               }
             }}
           >
+            {/* <Button onClick={() => console.log(destination)}>name</Button>
+            <Button onClick={() => console.log(t(`destinations.${destination.name.toLowerCase().replace(' ', '')}.name`))}>tr</Button> */}
             <CardMedia
               component="img"
               height="120"
@@ -119,10 +121,10 @@ function PopularDestinations() {
             <CardContent sx={{ p: 1.5 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
                 <LocationOnIcon sx={{ color: '#EF7722', fontSize: '14px', mr: 0.25 }} />
-                <Typography 
-                  variant="subtitle1" 
-                  sx={{ 
-                    fontWeight: 'bold', 
+                <Typography
+                  variant="subtitle1"
+                  sx={{
+                    fontWeight: 'bold',
                     color: '#333',
                     fontFamily: '"Playfair Display", serif',
                     fontSize: '0.9rem'
@@ -131,15 +133,15 @@ function PopularDestinations() {
                   {t(`destinations.${destination.name.toLowerCase().replace(' ', '')}.name`)}
                 </Typography>
               </Box>
-              
+
               <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, display: 'block' }}>
                 {t(`destinations.${destination.name.toLowerCase().replace(' ', '')}.country`)}
               </Typography>
-              
+
               <Typography variant="caption" sx={{ mb: 1, color: '#666', display: 'block', fontSize: '0.7rem' }}>
                 {t(`destinations.${destination.name.toLowerCase().replace(' ', '')}.description`)}
               </Typography>
-              
+
               <Typography variant="subtitle2" sx={{ color: '#EF7722', fontWeight: 'bold', fontSize: '0.8rem' }}>
                 {t('destinations.from')} {destination.price}
               </Typography>
