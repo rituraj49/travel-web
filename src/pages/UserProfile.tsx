@@ -29,6 +29,8 @@ function UserProfile() {
     }
 
     useEffect(() => {
+        console.log('initialized:', initialized);
+        console.log('keycloak:', keycloak);
         if (initialized) {
             fetchUserDetails();
         }
@@ -58,8 +60,9 @@ function UserProfile() {
                         Your Profile
                     </Typography> */}
                     {/* <Button onClick={() => console.log(keycloak)}>kcv</Button>
-            <Button onClick={() => console.log(userData)}>user</Button>
-            <Button onClick={() => fetchUserDetails()}>fet</Button> */}
+                    <Button onClick={() => console.log(initialized)}>init</Button>
+                    <Button onClick={() => console.log(userData)}>user</Button>
+                    <Button onClick={() => fetchUserDetails()}>fet</Button> */}
                     <UserProfileCard
                         user={userData}
                         onSave={(e: any) => updateUserDetails(e)}

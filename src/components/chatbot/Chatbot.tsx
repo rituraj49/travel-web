@@ -6,6 +6,7 @@ import FlightCardsContainerChatBot from "./FlightCardsContainerChatBot";
 import ActivityCardChatBot from "./ActivityCardChatBot";
 // import ActivitiesMap from "./ActivitiesMap";
 import ActivityMap from "../activities/ActivityMap";
+import { config } from "../../config/api/api.config";
 
 interface FlightParams {
   origin: string;
@@ -123,7 +124,7 @@ const ChatBot: React.FC = () => {
   // Fetch flights from API
   const fetchFlights = async (flightParams: FlightParams): Promise<Flight[]> => {
     try {
-      const url = `http://127.0.0.1:8080/flights/search?originLocationCode=${flightParams.origin}&destinationLocationCode=${flightParams.destination}&departureDate=${flightParams.date}&adults=${flightParams.adults || 1}&infants=0&travelClass=ECONOMY&currencyCode=INR&max=3`;
+      const url = `${config.chatbot_url}/flights/search?originLocationCode=${flightParams.origin}&destinationLocationCode=${flightParams.destination}&departureDate=${flightParams.date}&adults=${flightParams.adults || 1}&infants=0&travelClass=ECONOMY&currencyCode=INR&max=3`;
       const flightRes = await fetch(url);
 
 
@@ -299,7 +300,7 @@ const ChatBot: React.FC = () => {
       }));
       const apiUserMessage = { role: userMessage.role, content: userMessage.text };
 
-      const response = await fetch("http://localhost:8000", {
+      const response = await fetch(config.chatbot_url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

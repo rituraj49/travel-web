@@ -53,7 +53,7 @@ function HotelSearchResults() {
         // }
 
         dispatch(confirmHotelPricing(hotelItem.offers[0].id)).unwrap()
-            .then(() => {
+            .then((data) => {
                 // navigate("/hotels/booking");
                 console.log("fetched confirmed hotel pricing ", selectedHotelOffer)
             })
@@ -73,6 +73,7 @@ function HotelSearchResults() {
     const handleBookNow = (hotelItem: any) => {
         console.log("Booking hotel item: ", hotelItem);
         dispatch(setSelectedHotel(hotelItem));
+        navigate("/hotels/booking");
     }
 
     return (

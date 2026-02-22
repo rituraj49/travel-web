@@ -123,6 +123,7 @@ const bookingDataOffline = {
 
 function HotelBookingPage() {
     const { bookingData } = useAppSelector((state) => state.hotelBooking);
+    const hotelBooking = bookingData || bookingDataOffline;
     return (
         <>
             {/* SUCCESS HEADER */}
@@ -141,7 +142,7 @@ function HotelBookingPage() {
                 </Typography>
             </Box>
             <HotelBookingConfirmation
-                booking={bookingDataOffline}
+                booking={hotelBooking}
             />
         </>
     )

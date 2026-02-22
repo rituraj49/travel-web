@@ -24,7 +24,7 @@ import type { TravelerDetails } from "../../types/flightTypes";
 import { formatDateTime } from "../../utils/dateFormatter";
 
 
-const flightBooking = {
+const flightBookingData = {
     "orderId": "eJzTd9e3jLR0dvQEAAq8Aj4",
     "travelers": [
         {
@@ -128,7 +128,8 @@ const flightBooking = {
 }
 
 function FlightBookingSuccess() {
-    // const { flightBooking } = useAppSelector((state) => state.booking);
+    const { flightBooking } = useAppSelector((state) => state.booking);
+    const flightData = flightBooking || flightBookingData;
     return (
         <Card
             sx={{
@@ -141,7 +142,7 @@ function FlightBookingSuccess() {
         >
             <CardHeader
                 title="Flight Booking Confirmation"
-                subheader={`Order ID: ${flightBooking.orderId}`}
+                subheader={`Order ID: ${flightData.orderId}`}
             />
             <Divider />
 
@@ -149,11 +150,11 @@ function FlightBookingSuccess() {
                 {/* Price Section */}
                 <Box textAlign="center" mb={3}>
                     <Typography variant="h5" fontWeight="bold">
-                        Total Price: {flightBooking.flightOffer.totalPrice}{" "}
-                        {flightBooking.flightOffer.currencyCode}
+                        Total Price: {flightData.flightOffer.totalPrice}{" "}
+                        {flightData.flightOffer.currencyCode}
                     </Typography>
                     <Typography color="text.secondary">
-                        Base Price: {flightBooking.flightOffer.basePrice}
+                        Base Price: {flightData.flightOffer.basePrice}
                     </Typography>
                 </Box>
 
@@ -164,7 +165,7 @@ function FlightBookingSuccess() {
                     Traveler Details
                 </Typography>
 
-                {flightBooking.travelers.map((traveler: any) => (
+                {flightData.travelers.map((traveler: any) => (
                     <Card
                         key={traveler.id}
                         sx={{
@@ -199,7 +200,7 @@ function FlightBookingSuccess() {
                     Flight Details
                 </Typography>
 
-                {flightBooking.flightOffer.trips.map((trip: any) => (
+                {flightData.flightOffer.trips.map((trip: any) => (
                     <Accordion key={trip.tripNo} sx={{ mb: 1, borderRadius: 2 }}>
                         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                             <Typography component="div" sx={{ flexGrow: 1 }}>

@@ -43,7 +43,7 @@ function UserRegistration() {
     const checkUserExists = async () => {
         try {
             const res = await user.userExists();
-            console.log('user exists res', res)
+            console.log('useprofiler exists res', res)
             if (res.data == false) {
                 setShowRegistrationForm(true);
             } else {
@@ -61,7 +61,12 @@ function UserRegistration() {
     }, [initialized]);
 
     return (
-        <Box>
+        <Box sx={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            minHeight: "100vh"
+        }}>
             {/* <Button onClick={() => checkUserExists()}>status</Button>
             <Button onClick={() => console.log({ keycloak, initialized })}>keycloak</Button> */}
             {

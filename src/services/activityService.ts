@@ -1,7 +1,8 @@
 import axios from 'axios';
 import type { Activity, ActivitySearchParams, LocationSearchResult } from '../types/activityTypes';
+import { config } from '../config/api/api.config';
 
-const ACTIVITIES_BASE_URL = 'http://localhost:8080';
+const ACTIVITIES_BASE_URL = config.api_url;
 const NOMINATIM_BASE_URL = 'https://nominatim.openstreetmap.org';
 
 export const activityService = {

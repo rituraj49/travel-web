@@ -1,5 +1,5 @@
 import { useNavigate, useSearchParams } from "react-router-dom"
-import { useAppDispatch } from "../../redux/store/hooks";
+import { useAppDispatch, useAppSelector } from "../../redux/store/hooks";
 import { useEffect, useState } from "react";
 import { flights } from "../../config/api/endpoints";
 import { setFlightBooking } from "../../redux/slices/bookingSlice";
@@ -14,6 +14,8 @@ function PaymentReturn() {
     const [bookingLoading, setBookingLoading] = useState(false);
     const [statusErrorMessage, setStatusErrorMessage] = useState<string | null>(null);
     const [bookingErrorMessage, setBookingErrorMessage] = useState<string | null>(null);
+
+    const { paymentData } = useAppSelector((state) => state.booking);
 
     useEffect(() => {
         if (!txnid) return;

@@ -25,20 +25,20 @@ const HotelBooking: React.FC = () => {
 
         console.log("payment req: ", paymentRequest)
 
-        const response = await dispatch(initiatePayment(paymentRequest)).unwrap();
-        console.log("response: ", response)
-        navigate("/payment/redirect");
-        // dispatch(bookHotel(bookingData)).unwrap()
-        //     .then(response => {
-        //         console.log('Booking successful:', response.data);
-        //     })
-        //     .catch(error => {
-        //         console.error('Booking failed:', error);
-        //     })
-        //     .finally(() => {
-        //         console.log('Booking process completed.');
-        //         navigate('/hotels/confirmation');
-        //     })
+        // const response = await dispatch(initiatePayment(paymentRequest)).unwrap();
+        // console.log("response: ", response)
+        // navigate("/payment/redirect");
+        dispatch(bookHotel(bookingData)).unwrap()
+            .then(response => {
+                console.log('Booking successful:', response.data);
+            })
+            .catch(error => {
+                console.error('Booking failed:', error);
+            })
+            .finally(() => {
+                console.log('Booking process completed.');
+                navigate('/hotels/confirmation');
+            })
     };
 
     return (
