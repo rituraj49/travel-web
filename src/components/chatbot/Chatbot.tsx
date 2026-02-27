@@ -1,663 +1,1064 @@
-import React, { useState, useRef, useEffect } from "react";
+﻿import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Avatar,
+  Box,
+  Chip,
+  CircularProgress,
+  Fade,
+  IconButton,
+  Paper,
+  TextField,
+  Tooltip,
+  Typography,
+  Zoom,
+} from "@mui/material";
+import {
+  ChatRounded as ChatIcon,
+  CheckCircleRounded,
+  CloseRounded as CloseIcon,
+  FlightTakeoffRounded,
+  HotelRounded,
+  LocalActivityRounded,
+  RestartAltRounded as ResetIcon,
+  SendRounded as SendIcon,
+  TravelExploreRounded,
+} from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
-import { Box, Typography, Paper, Button, CircularProgress } from "@mui/material";
-// import { AirplanemodeActive as AirplaneIcon } from "@mui/icons-material";
-import FlightCardsContainerChatBot from "./FlightCardsContainerChatBot";
+import { Navigation, Pagination } from "swiper/modules";
+import { Swiper, SwiperSlide } from "swiper/react";
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/pagination";
+import { useAppDispatch } from "../../redux/store/hooks";
+import { setSelectedFlight } from "../../redux/slices/bookingSlice";
+import type {
+  Activity,
+  ChatMessage,
+  ChatResponse,
+  Flight,
+  Hotel as HotelType,
+  TurnMeta,
+  ToolResult,
+  TravelPackage,
+} from "../../types/chatbotTypes";
 import ActivityCardChatBot from "./ActivityCardChatBot";
-// import ActivitiesMap from "./ActivitiesMap";
-import ActivityMap from "../activities/ActivityMap";
+import FlightCardsContainerChatBot from "./FlightCardsContainerChatBot";
+import HotelCardChatBot from "./HotelCardChatBot";
+import PackageSummaryCard from "./PackageSummaryCard";
 
-interface FlightParams {
-  origin: string;
-  destination: string;
-  date: string;
-  adults: number;
-  returnDate?: string;
-  children?: number;
-}
+const CHATBOT_API_URL = import.meta.env.VITE_CHATBOT_API_URL || "http://localhost:8000";
+const CHAT_SESSION_KEY = "skyhub_chatbot_session_id";
 
-interface Flight {
-  totalPrice: string;
-  basePrice?: string;
-  currencyCode?: string;
-  seatsAvailable?: number;
-  trips: {
-    from: string;
-    to: string;
-    legs: {
-      operatingCarrierCode: string;
-      departureDateTime: string;
-      arrivalDateTime: string;
-      flightNumber?: string;
-      departureAirport?: string;
-      arrivalAirport?: string;
-      duration?: string;
-    }[];
-    stops: number;
-    totalFlightDuration?: string;
-  }[];
-}
+const createMessageId = (): string =>
+  typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : `msg-${Math.random().toString(36).slice(2, 12)}`;
 
-interface ActivityParams {
-  location: string;
-}
-
-interface Activity {
-  id: string;
-  name: string;
-  shortDescription?: string;
-  description: string;
-  price: { amount: string; currencyCode: string };
-  bookingLink: string;
-  pictures: string[];
-  geoCode: { latitude: string; longitude: string };
-}
-
-interface Message {
-  role: "user" | "assistant";
-  text: string;
-  flightParams?: FlightParams;
-  flights?: Flight[];
-  activityParams?: { coords: { latitude: number; longitude: number } };
-  activities?: Activity[];
-}
-
-const parseBoldText = (text: unknown): string => {
-  if (typeof text !== "string") {
-    console.warn("parseBoldText received non-string input:", text);
-    return String(text ?? "⚠️ Invalid message content");
-  }
-  return text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+const modeLabelByUiMode: Record<string, string> = {
+  "travel-discovery": "Flight Discovery",
+  "hotel-selection": "Hotel Selection",
+  "activity-planning": "Activities Planning",
+  "package-finalization": "Package Finalization",
+  "concierge-chat": "Concierge Chat",
 };
 
-// Hardcoded activities for testing
-const activitiesMap = [
-  {
-    id: "65709974",
-    type: "activity",
-    title: "Four Centuries of Entertainment on London's South Bank: A Self-Guided Audio Tour",
-    subtitle: "None",
-    description: "<div><p>Walk from London Bridge to the Tate Modern while you explore the South Bank of the River Thames at your own pace on this affordable self-guided tour...</p></div>",
-    geoCode: { latitude: "51.5099787", longitude: "-0.0859812" },
-    images: [
-      "https://images.holibob.tech/eyJrZXkiOiJ...",
-      "https://images.holibob.tech/eyJrZXkiOiJ..."
-    ],
-    bookingLink: "https://amadeus.booking.holibob.tech/product/e3a959a2-4ea7-4f2c-a72f-369ede3b6376",
-    price: { currency: "GBP", amount: "6.0" },
-    duration: "45 minutes",
-    additionalInfo: "None"
+const escapeHtml = (raw: string): string =>
+  raw
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+const parseBoldText = (text: unknown): string => {
+  if (typeof text !== "string") return String(text ?? "");
+  const safe = escapeHtml(text);
+  return safe
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\n/g, "<br/>");
+};
+
+const getOrCreateSessionId = (): string => {
+  try {
+    const existing = localStorage.getItem(CHAT_SESSION_KEY);
+    if (existing) return existing;
+    const generated =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `session-${Math.random().toString(36).slice(2, 12)}`;
+    localStorage.setItem(CHAT_SESSION_KEY, generated);
+    return generated;
+  } catch {
+    return `session-${Math.random().toString(36).slice(2, 12)}`;
+  }
+};
+
+const buildPackageSummaryMessage = (travelPackage: TravelPackage): string => {
+  const flight = travelPackage.selected_flight;
+  const hotel = travelPackage.selected_hotel;
+  const activities = travelPackage.selected_activities;
+
+  const route = flight?.trips?.[0]
+    ? `${flight.trips[0].from} -> ${flight.trips[0].to}`
+    : "Not selected";
+  const carrier =
+    flight?.trips?.[0]?.legs?.[0]?.carrierName ||
+    flight?.trips?.[0]?.legs?.[0]?.operatingCarrierCode ||
+    "";
+  const activityCount = activities.length;
+
+  return [
+    "Your package is ready.",
+    `Flight: ${route}${carrier ? ` (${carrier})` : ""}`,
+    `Hotel: ${hotel?.hotel?.name || "Not selected"}`,
+    `Activities: ${activityCount > 0 ? `${activityCount} selected` : "None selected"}`,
+    "Opening booking checkout now.",
+  ].join("\n");
+};
+
+const bubbleStyle = {
+  assistant: {
+    color: "#122b44",
+    background: "linear-gradient(145deg, rgba(255,255,255,0.96), rgba(250,253,255,0.96))",
+    border: "1px solid rgba(180, 206, 230, 0.64)",
+    boxShadow: "0 6px 14px rgba(20, 52, 85, 0.08)",
+    borderRadius: "16px 16px 16px 5px",
   },
-  {
-    id: "137341038",
-    type: "activity",
-    title: "Build Your Own 7-hour Private London Tour in a Black Cab",
-    subtitle: "None",
-    description: "<div><p>At <strong>Black Cab Heritage Tours</strong>, we have a wide range of private tours...</p></div>",
-    geoCode: { latitude: "51.5069873", longitude: "-0.123196" },
-    images: [
-      "https://images.holibob.tech/eyJrZXkiOiJ...",
-      "https://images.holibob.tech/eyJrZXkiOiJ..."
-    ],
-    bookingLink: "https://amadeus.booking.holibob.tech/product/7cc5ca39-9bde-43d4-90c5-222469997f12",
-    price: { currency: "GBP", amount: "770.0" },
-    duration: "7 hours",
-    additionalInfo: "None"
+  user: {
+    color: "#fff",
+    background: "linear-gradient(135deg, #f07a24 0%, #de5f0a 100%)",
+    border: "1px solid rgba(255,255,255,0.34)",
+    boxShadow: "0 8px 18px rgba(187, 79, 8, 0.28)",
+    borderRadius: "16px 16px 5px 16px",
   },
-];
+};
+
+const cardRailSx = {
+  "& .swiper": {
+    paddingBottom: "30px",
+    paddingRight: "4px",
+  },
+  "& .swiper-slide": {
+    height: "auto",
+  },
+  "& .swiper-button-prev, & .swiper-button-next": {
+    width: 24,
+    height: 24,
+    borderRadius: "50%",
+    border: "1px solid rgba(15, 94, 151, 0.28)",
+    backgroundColor: "rgba(255, 255, 255, 0.94)",
+    boxShadow: "0 4px 10px rgba(13, 41, 68, 0.14)",
+    color: "#0f6eae",
+    top: "42%",
+  },
+  "& .swiper-button-prev:after, & .swiper-button-next:after": {
+    fontSize: "11px",
+    fontWeight: 900,
+  },
+  "& .swiper-button-disabled": {
+    opacity: 0.35,
+  },
+  "& .swiper-pagination-bullet": {
+    backgroundColor: "rgba(12, 88, 143, 0.28)",
+    opacity: 1,
+  },
+  "& .swiper-pagination-bullet-active": {
+    backgroundColor: "#0f6eae",
+  },
+};
+
+interface StepIndicatorProps {
+  travelPackage: TravelPackage;
+}
+
+const StepIndicator: React.FC<StepIndicatorProps> = ({ travelPackage }) => {
+  const steps = [
+    { label: "Flight", icon: <FlightTakeoffRounded sx={{ fontSize: 15 }} />, done: !!travelPackage.selected_flight },
+    { label: "Hotel", icon: <HotelRounded sx={{ fontSize: 15 }} />, done: !!travelPackage.selected_hotel },
+    {
+      label: "Activities",
+      icon: <LocalActivityRounded sx={{ fontSize: 15 }} />,
+      done: travelPackage.selected_activities.length > 0,
+    },
+  ];
+
+  return (
+    <Box sx={{ display: "flex", gap: 0.8, flexWrap: "wrap" }}>
+      {steps.map((step) => (
+        <Chip
+          key={step.label}
+          size="small"
+          label={step.label}
+          icon={
+            step.done ? (
+              <CheckCircleRounded sx={{ fontSize: 14, color: "#0b7f4f !important" }} />
+            ) : (
+              step.icon
+            )
+          }
+          sx={{
+            fontSize: "0.69rem",
+            height: 24,
+            fontWeight: 700,
+            backgroundColor: step.done ? "rgba(13,127,80,0.14)" : "rgba(255,255,255,0.14)",
+            color: step.done ? "#e8fff2" : "rgba(246,250,255,0.9)",
+            border: "1px solid rgba(255,255,255,0.22)",
+          }}
+        />
+      ))}
+    </Box>
+  );
+};
 
 const ChatBot: React.FC = () => {
+  const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+
   const [chatOpen, setChatOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
-    { role: "assistant", text: "Hi 👋, how can I help you with your **flight booking** or **activities**?" },
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      id: createMessageId(),
+      role: "assistant",
+      content:
+        "Welcome aboard. I am your **SkyHub Travel Assistant**.\nTell me your origin, destination, and travel dates to start building your trip.",
+      turn_meta: {
+        phase: "Flight",
+        ui_mode: "travel-discovery",
+      },
+    },
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [travelPackage, setTravelPackage] = useState<TravelPackage>({
+    selected_flight: null,
+    selected_hotel: null,
+    selected_activities: [],
+  });
+  const [packageFinalized, setPackageFinalized] = useState(false);
+
+  const messagesRef = useRef(messages);
+  const travelPackageRef = useRef(travelPackage);
+  const sessionIdRef = useRef(getOrCreateSessionId());
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const navigate = useNavigate();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const redirectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    messagesRef.current = messages;
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages]);
 
-  // Fetch flights from API
-  const fetchFlights = async (flightParams: FlightParams): Promise<Flight[]> => {
-    try {
-      const url = `http://127.0.0.1:8080/flights/search?originLocationCode=${flightParams.origin}&destinationLocationCode=${flightParams.destination}&departureDate=${flightParams.date}&adults=${flightParams.adults || 1}&infants=0&travelClass=ECONOMY&currencyCode=INR&max=3`;
-      const flightRes = await fetch(url);
+  useEffect(() => {
+    travelPackageRef.current = travelPackage;
+  }, [travelPackage]);
 
+  useEffect(() => {
+    if (!chatOpen) return;
+    const id = setTimeout(() => inputRef.current?.focus(), 130);
+    return () => clearTimeout(id);
+  }, [chatOpen]);
 
-      if (!flightRes.ok) {
-        throw new Error("Flight API failed");
-      }
+  useEffect(
+    () => () => {
+      if (redirectTimeoutRef.current) clearTimeout(redirectTimeoutRef.current);
+    },
+    []
+  );
 
-      const flightData = await flightRes.json();
-      console.log(flightData);
+  const starterPrompts = useMemo(
+    () => [
+      "Round trip from New York to Paris in May for 2 adults",
+      "One-way from Delhi to Singapore next Friday",
+      "Find flights to Dubai under 45000 INR",
+    ],
+    []
+  );
 
-      return flightData.map((flight: any) => ({
-        totalPrice: String(flight.totalPrice || flight.basePrice || "0"),
-        currencyCode: flight.currencyCode || "INR",
-        seatsAvailable: flight.seatsAvailable || 0,
-        trips: flight.trips.map((trip: any) => ({
-          from: trip.from || flightParams.origin,
-          to: trip.to || flightParams.destination,
-          legs: trip.legs.map((leg: any) => ({
-            operatingCarrierCode: leg.operatingCarrierCode || "Unknown",
-            departureDateTime: leg.departureDateTime || "",
-            arrivalDateTime: leg.arrivalDateTime || "",
-            flightNumber: leg.flightNumber || "N/A",
-            departureAirport: leg.departureAirport || flightParams.origin,
-            arrivalAirport: leg.arrivalAirport || flightParams.destination,
-            duration: leg.duration || "",
-          })),
-          stops: trip.stops || 0,
-          totalFlightDuration: trip.totalFlightDuration || "",
-        })),
-      }));
-    } catch (error) {
-      console.warn("Flight API failed, using mock data");
-      // Return mock data as fallback
-      return [
-        {
-          totalPrice: "80000",
-          currencyCode: "INR",
-          seatsAvailable: 10,
-          trips: [
-            {
-              from: flightParams.origin,
-              to: flightParams.destination,
-              legs: [
-                {
-                  operatingCarrierCode: "AI",
-                  departureDateTime: `${flightParams.date}T08:00:00`,
-                  arrivalDateTime: `${flightParams.date}T18:00:00`,
-                  flightNumber: "AI101",
-                  departureAirport: flightParams.origin,
-                  arrivalAirport: flightParams.destination,
-                  duration: "10h 00m",
-                },
-              ],
-              stops: 1,
-              totalFlightDuration: "10h 00m",
-            },
-          ],
-        },
-        {
-          totalPrice: "70000",
-          currencyCode: "INR",
-          seatsAvailable: 2,
-          trips: [
-            {
-              from: flightParams.origin,
-              to: flightParams.destination,
-              legs: [
-                {
-                  operatingCarrierCode: "6E",
-                  departureDateTime: `${flightParams.date}T10:00:00`,
-                  arrivalDateTime: `${flightParams.date}T20:00:00`,
-                  flightNumber: "6E202",
-                  departureAirport: flightParams.origin,
-                  arrivalAirport: flightParams.destination,
-                  duration: "10h 00m",
-                },
-              ],
-              stops: 0,
-              totalFlightDuration: "10h 00m",
-            },
-          ],
-        },
-        {
-          totalPrice: "75000",
-          currencyCode: "INR",
-          seatsAvailable: 5,
-          trips: [
-            {
-              from: flightParams.origin,
-              to: flightParams.destination,
-              legs: [
-                {
-                  operatingCarrierCode: "UK",
-                  departureDateTime: `${flightParams.date}T12:00:00`,
-                  arrivalDateTime: `${flightParams.date}T22:00:00`,
-                  flightNumber: "UK303",
-                  departureAirport: flightParams.origin,
-                  arrivalAirport: flightParams.destination,
-                  duration: "10h 00m",
-                },
-              ],
-              stops: 1,
-              totalFlightDuration: "10h 00m",
-            },
-          ],
-        },
-      ];
+  const latestTurnMeta = useMemo<TurnMeta | undefined>(() => {
+    for (let index = messages.length - 1; index >= 0; index -= 1) {
+      const candidate = messages[index];
+      if (candidate.role === "assistant" && candidate.turn_meta) return candidate.turn_meta;
     }
-  };
+    return undefined;
+  }, [messages]);
 
-  // Fetch activities data
-  const fetchActivities = async (activityParams: ActivityParams): Promise<{ activities: Activity[], coords: { latitude: number; longitude: number } }> => {
-    let coords = { latitude: 51.5074, longitude: -0.1278 }; // Default: London
+  const contextualPrompts = useMemo(
+    () => (latestTurnMeta?.suggested_prompts || []).filter(Boolean).slice(0, 4),
+    [latestTurnMeta]
+  );
 
-    if (activityParams.location === "current location") {
-      try {
-        coords = await new Promise((resolve, reject) => {
-          navigator.geolocation.getCurrentPosition(
-            (pos) => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
-            reject
-          );
-        });
-      } catch (error) {
-        console.warn("Geolocation failed, using default coords");
-      }
-    } else if (activityParams.location) {
-      try {
-        const geoRes = await fetch(
-          `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(activityParams.location)}&format=json&limit=1`
-        );
-        const geoData = await geoRes.json();
-        if (geoData[0]) {
-          coords = { latitude: parseFloat(geoData[0].lat), longitude: parseFloat(geoData[0].lon) };
-        }
-      } catch (error) {
-        console.warn("Geocoding failed, using default coords");
-      }
-    }
+  const extractFlights = (toolResults?: ToolResult[]): Flight[] =>
+    toolResults?.find((tr) => tr.tool_name === "search_flights")?.data?.flights || [];
 
-    // Map hardcoded activities to Activity interface
-    const activities: Activity[] = activitiesMap.map((act: any) => ({
-      id: act.id,
-      name: act.title,
-      shortDescription: act.subtitle,
-      description: act.description,
-      price: { amount: act.price.amount, currencyCode: act.price.currency },
-      bookingLink: act.bookingLink,
-      pictures: act.images,
-      geoCode: act.geoCode || { latitude: coords.latitude.toString(), longitude: coords.longitude.toString() },
-    }));
+  const extractHotels = (toolResults?: ToolResult[]): HotelType[] =>
+    toolResults?.find((tr) => tr.tool_name === "search_hotels")?.data?.hotels || [];
 
-    return { activities, coords };
-  };
+  const extractActivities = (toolResults?: ToolResult[]): Activity[] =>
+    toolResults?.find((tr) => tr.tool_name === "search_activities")?.data?.activities || [];
 
-  const handleSend = async (userInput?: string) => {
-    if (!userInput && input.trim() === "") {
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", text: "Please enter a message to continue." },
-      ]);
-      return;
-    }
+  const sendToAgent = async (userText: string, nextPackage?: TravelPackage) => {
+    const trimmed = userText.trim();
+    if (!trimmed || loading) return;
 
-    const userMessage: Message = { role: "user", text: userInput || input };
-    setMessages((prev) => [...prev, userMessage]);
+    const userMsg: ChatMessage = { id: createMessageId(), role: "user", content: trimmed };
+    const updatedMessages = [...messagesRef.current, userMsg];
+    const pendingAssistantId = createMessageId();
+    setMessages([
+      ...updatedMessages,
+      {
+        id: pendingAssistantId,
+        role: "assistant",
+        content: "Let me map the best options for this request.",
+        pending: true,
+      },
+    ]);
     setInput("");
     setLoading(true);
 
     try {
-      const apiMessages = messages.slice(-10).map((msg) => ({
-        role: msg.role,
-        content: msg.text,
+      const apiMessages = updatedMessages.slice(-20).map((m) => ({
+        role: m.role,
+        content: m.content,
       }));
-      const apiUserMessage = { role: userMessage.role, content: userMessage.text };
 
-      const response = await fetch("http://localhost:8000", {
+      const res = await fetch(`${CHATBOT_API_URL}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: "gpt-3.5-turbo",
-          messages: [
-            { role: "system", content: "You are SkyHub Assistant, a helpful flight booking and activities assistant." },
-            ...apiMessages,
-            apiUserMessage,
-          ],
+          messages: apiMessages,
+          travel_package: nextPackage ?? travelPackageRef.current,
+          session_id: sessionIdRef.current,
         }),
       });
 
-      if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+      if (!res.ok) throw new Error(`Server error: ${res.status}`);
 
-      const data = await response.json();
-      console.log("Backend response:", JSON.stringify(data, null, 2));
+      const data: ChatResponse = await res.json();
+      setMessages((prev) => {
+        const hasPendingMessage = prev.some((m) => m.id === pendingAssistantId);
+        const hydratedAssistant: ChatMessage = {
+          id: pendingAssistantId,
+          role: "assistant",
+          content: data.message,
+          tool_results: data.tool_results,
+          turn_meta: data.turn_meta,
+        };
 
-      const botMessageData = data.choices?.[0]?.message;
-      const botText = botMessageData?.content || "⚠️ Invalid response from server";
-      const flightParams = botMessageData?.flight_params;
-      const missingFields = botMessageData?.missing_fields || [];
-      const activityParams = botMessageData?.activity_params;
+        if (!hasPendingMessage) {
+          return [...prev, hydratedAssistant];
+        }
 
-      // 🧩 Handle missing flight fields - don't proceed with API calls
-      // In your handleSend function, after receiving the response:
-      if (missingFields && missingFields.length > 0) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: "assistant",
-            text: botText,
-            flightParams: flightParams, // This now contains accumulated params
-          },
-        ]);
-        setLoading(false);
-        return;
-      }
-
-      let flights: Flight[] = [];
-      let activities: Activity[] = [];
-      let resolvedCoords: { latitude: number; longitude: number } | undefined;
-
-      // 🛫 Only fetch flights if we have complete parameters
-      if (flightParams && flightParams.origin && flightParams.destination && flightParams.date) {
-        flights = await fetchFlights(flightParams);
-      }
-
-      // 🎯 Handle activities
-      else if (activityParams) {
-        const activityResult = await fetchActivities(activityParams);
-        activities = activityResult.activities;
-        resolvedCoords = activityResult.coords;
-      }
-
-      // 🗣️ Build and show bot response
-      const botMessage: Message = {
-        role: "assistant",
-        text: botText,
-        flightParams: flights.length > 0 ? flightParams : undefined,
-        flights: flights.length > 0 ? flights : undefined,
-        activityParams: resolvedCoords ? { coords: resolvedCoords } : undefined,
-        activities: activities.length > 0 ? activities : undefined,
-      };
-
-      setMessages((prev) => [...prev, botMessage]);
+        return prev.map((m) => (m.id === pendingAssistantId ? hydratedAssistant : m));
+      });
     } catch (error) {
       console.error("Chat error:", error);
-      const errorMessage: Message = {
-        role: "assistant",
-        text: error instanceof Error ? `⚠️ Error: ${error.message}` : "⚠️ Oops! Something went wrong. Please try again.",
-      };
-      setMessages((prev) => [...prev, errorMessage]);
+      setMessages((prev) => {
+        const hasPendingMessage = prev.some((m) => m.id === pendingAssistantId);
+        const failureMessage: ChatMessage = {
+          id: pendingAssistantId,
+          role: "assistant",
+          content:
+            "I could not connect to the booking assistant service. Please verify the backend is running at " +
+            CHATBOT_API_URL,
+        };
+        if (!hasPendingMessage) return [...prev, failureMessage];
+        return prev.map((m) => (m.id === pendingAssistantId ? failureMessage : m));
+      });
     } finally {
       setLoading(false);
     }
   };
 
+  const handleSend = () => {
+    if (!input.trim() || loading) return;
+    void sendToAgent(input);
+  };
 
+  const handleQuickPrompt = (prompt: string) => {
+    setInput(prompt);
+    void sendToAgent(prompt);
+  };
 
-  const handleSeeMore = (flightParams?: FlightParams) => {
-    if (!flightParams) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          text: "⚠️ No flight details available. Please provide a flight query (e.g., 'flights from JFK to LAX on 2025-10-01').",
-        },
-      ]);
-      return;
-    }
+  const handleSelectFlight = (flight: Flight) => {
+    const nextPackage: TravelPackage = { ...travelPackageRef.current, selected_flight: flight };
+    setTravelPackage(nextPackage);
+    const route = `${flight.trips?.[0]?.from || ""} -> ${flight.trips?.[0]?.to || ""}`;
+    void sendToAgent(`I selected this flight: ${route}. Please continue with hotel suggestions.`, nextPackage);
+  };
 
-    const { origin, destination, date, adults, returnDate, children } = flightParams;
-    if (!origin || !destination || !date) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          text: "⚠️ Sorry, I couldn't find complete flight details. Please provide origin, destination, and date.",
-        },
-      ]);
-      return;
-    }
+  const handleSelectHotel = (hotel: HotelType) => {
+    const nextPackage: TravelPackage = { ...travelPackageRef.current, selected_hotel: hotel };
+    setTravelPackage(nextPackage);
+    const name = hotel.hotel?.name || "selected hotel";
+    void sendToAgent(`I selected this hotel: ${name}. Please continue with activities or a package summary.`, nextPackage);
+  };
 
-    const navigationState = {
-      from: origin.toUpperCase(),
-      to: destination.toUpperCase(),
-      departDate: date,
-      returnDate: returnDate || undefined,
-      adults: adults || 1,
-      children: children || 0,
-      tripType: returnDate ? "roundtrip" : "oneway",
+  const handleAddActivity = (activity: Activity) => {
+    if (travelPackageRef.current.selected_activities.some((a) => a.id === activity.id)) return;
+    const nextPackage: TravelPackage = {
+      ...travelPackageRef.current,
+      selected_activities: [...travelPackageRef.current.selected_activities, activity],
     };
-    navigate("/results", { state: navigationState });
+    setTravelPackage(nextPackage);
+    void sendToAgent(`Add this activity: ${activity.name}.`, nextPackage);
   };
 
-  const handleBookFlight = (flight: Flight, flightParams: FlightParams) => {
-    if (!flightParams.origin || !flightParams.destination || !flightParams.date) {
+  const handleRemoveActivity = (activityId: string) => {
+    setTravelPackage((prev) => ({
+      ...prev,
+      selected_activities: prev.selected_activities.filter((a) => a.id !== activityId),
+    }));
+  };
+
+  const hasFlight = !!travelPackage.selected_flight;
+  const hasHotel = !!travelPackage.selected_hotel;
+  const canProceedToBooking = hasFlight && hasHotel;
+  const showStarterPrompts = !loading && !hasFlight && messages.length <= 2 && contextualPrompts.length === 0;
+
+  const handleFinalizePackage = () => {
+    if (packageFinalized) return;
+    if (!canProceedToBooking) {
       setMessages((prev) => [
         ...prev,
         {
           role: "assistant",
-          text: "⚠️ Incomplete flight details. Please provide origin, destination, and date.",
+          content: "Select a flight and a hotel first, then I can move you to booking.",
         },
       ]);
       return;
     }
 
-    const passengers = (flightParams.adults || 0) + (flightParams.children || 0);
-    navigate("/passenger-details", {
-      state: {
-        flight: {
-          ...flight,
-          trips: [flight.trips[0]], // One-way flight
+    const packageToBook = travelPackageRef.current;
+    setPackageFinalized(true);
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: createMessageId(),
+        role: "assistant",
+        content: buildPackageSummaryMessage(packageToBook),
+        turn_meta: {
+          phase: "Summary",
+          ui_mode: "package-finalization",
         },
-        passengers,
       },
-    });
+    ]);
+
+    if (packageToBook.selected_flight) {
+      dispatch(
+        setSelectedFlight({
+          ...packageToBook.selected_flight,
+          totalTravelers:
+            typeof packageToBook.selected_flight.totalTravelers === "number" &&
+            packageToBook.selected_flight.totalTravelers > 0
+              ? packageToBook.selected_flight.totalTravelers
+              : 1,
+        })
+      );
+    }
+
+    if (redirectTimeoutRef.current) clearTimeout(redirectTimeoutRef.current);
+    redirectTimeoutRef.current = setTimeout(
+      () =>
+        navigate("/unified-booking", {
+          state: {
+            packageFlow: {
+              selectedHotel: packageToBook.selected_hotel,
+              selectedActivities: packageToBook.selected_activities,
+            },
+          },
+        }),
+      1200
+    );
   };
 
-  const handleBookActivity = (bookingLink: string) => {
-    window.open(bookingLink, '_blank');
+  const handleReset = () => {
+    setTravelPackage({
+      selected_flight: null,
+      selected_hotel: null,
+      selected_activities: [],
+    });
+    setPackageFinalized(false);
+    if (redirectTimeoutRef.current) clearTimeout(redirectTimeoutRef.current);
+    setMessages([
+      {
+        id: createMessageId(),
+        role: "assistant",
+        content: "Trip reset complete. Tell me your next destination and dates, and we will start fresh.",
+        turn_meta: {
+          phase: "Flight",
+          ui_mode: "travel-discovery",
+        },
+      },
+    ]);
   };
 
   return (
-    <div>
+    <>
       {!chatOpen && (
-        <button
-          onClick={() => setChatOpen(true)}
-          aria-label="Open chat"
-          style={{
-            position: "fixed",
-            bottom: "20px",
-            right: "20px",
-            width: "60px",
-            height: "60px",
-            borderRadius: "50%",
-            background: "#3b73df",
-            color: "white",
-            border: "none",
-            boxShadow: "0 4px 10px rgba(0,0,0,0.2)",
-            cursor: "pointer",
-            fontSize: "24px",
-            zIndex: 1000,
-          }}
-        >
-          💬
-        </button>
+        <Zoom in timeout={220}>
+          <IconButton
+            onClick={() => setChatOpen(true)}
+            aria-label="Open travel assistant"
+            sx={{
+              position: "fixed",
+              right: { xs: 16, sm: 22 },
+              bottom: { xs: 20, sm: 24 },
+              width: 66,
+              height: 66,
+              background:
+                "radial-gradient(circle at 30% 20%, rgba(255,173,112,1) 0%, rgba(240,122,36,1) 48%, rgba(187,70,0,1) 100%)",
+              color: "#fff",
+              boxShadow: "0 14px 28px rgba(163, 70, 0, 0.4)",
+              border: "1px solid rgba(255,255,255,0.55)",
+              zIndex: 1400,
+              "&:hover": { transform: "translateY(-2px) scale(1.02)" },
+            }}
+          >
+            <ChatIcon sx={{ fontSize: 30 }} />
+          </IconButton>
+        </Zoom>
       )}
 
       {chatOpen && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            right: 0,
-            width: "min(90vw, 400px)",
-            height: "100vh",
-            background: "#fff",
-            display: "flex",
-            flexDirection: "column",
-            zIndex: 2000,
-            boxShadow: "-3px 0 10px rgba(0,0,0,0.2)",
-          }}
-        >
-          <div
-            style={{
-              background: "#3b73df",
-              color: "#fff",
-              padding: "1rem",
-              fontWeight: "bold",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
+        <Fade in timeout={180}>
+          <Box
+            sx={{
+              position: "fixed",
+              inset: 0,
+              zIndex: 1450,
+              background: "rgba(10, 18, 30, 0.34)",
+              backdropFilter: "blur(4px)",
             }}
-          >
-            SkyHub Assistant
-            <button
-              onClick={() => setChatOpen(false)}
-              aria-label="Close chat"
-              style={{
-                background: "transparent",
-                color: "#fff",
-                border: "none",
-                fontSize: "20px",
-                cursor: "pointer",
-              }}
-            >
-              ✖
-            </button>
-          </div>
+            onClick={() => setChatOpen(false)}
+          />
+        </Fade>
+      )}
 
-          <div
-            style={{
-              flex: 1,
-              padding: "1rem",
-              overflowY: "auto",
-              fontSize: "0.95rem",
-              background: "#f9f9f9",
+      {chatOpen && (
+        <Fade in timeout={220}>
+          <Paper
+            elevation={0}
+            onClick={(e) => e.stopPropagation()}
+            sx={{
+              position: "fixed",
+              zIndex: 1500,
+              right: { xs: 0, sm: 18 },
+              bottom: { xs: 0, sm: 18 },
+              width: { xs: "100vw", sm: 460 },
+              height: { xs: "100dvh", sm: "min(92vh, 860px)" },
+              borderRadius: { xs: 0, sm: 5 },
+              border: { xs: "none", sm: "1px solid rgba(255,255,255,0.55)" },
+              overflow: "hidden",
               display: "flex",
               flexDirection: "column",
+              boxShadow: "0 30px 60px rgba(4, 20, 39, 0.34)",
+              background:
+                "linear-gradient(165deg, rgba(238,244,252,1) 0%, rgba(244,248,255,1) 65%, rgba(255,252,249,1) 100%)",
+              "&::before": {
+                content: '""',
+                position: "absolute",
+                right: -120,
+                top: -150,
+                width: 360,
+                height: 360,
+                borderRadius: "50%",
+                background:
+                  "radial-gradient(circle, rgba(80,173,255,0.25) 0%, rgba(80,173,255,0) 72%)",
+                pointerEvents: "none",
+              },
+              "&::after": {
+                content: '""',
+                position: "absolute",
+                left: -120,
+                bottom: -160,
+                width: 340,
+                height: 340,
+                borderRadius: "50%",
+                background:
+                  "radial-gradient(circle, rgba(244,132,52,0.2) 0%, rgba(244,132,52,0) 72%)",
+                pointerEvents: "none",
+              },
             }}
           >
-            <Button onClick={() => handleSend("show me activities near me")}>Activities near me</Button>
-
-            {messages.map((msg, idx) => (
-              <div
-                key={idx}
-                style={{
-                  display: "flex",
-                  justifyContent: msg.role === "assistant" ? "flex-start" : "flex-end",
-                  marginBottom: "0.5rem",
-                }}
-              >
-                {msg.flights && msg.flightParams ? (
-                  <FlightCardsContainerChatBot
-                    flights={msg.flights}
-                    flightParams={msg.flightParams}
-                    onBookFlight={handleBookFlight}
-                    onSeeMore={handleSeeMore}
-                  />
-                ) : msg.activities && msg.activityParams ? (
-                  <Box sx={{ width: "100%" }}>
-                    <Typography variant="body1" sx={{ mb: 1 }} dangerouslySetInnerHTML={{ __html: parseBoldText(msg.text) }} />
-                    {msg.activities.length > 0 ? (
-                      <>
-                        {msg.activities.map((activity, actIdx) => (
-                          <ActivityCardChatBot
-                            key={actIdx}
-                            activity={activity}
-                            index={actIdx}
-                            onBookActivity={handleBookActivity}
-                          />
-                        ))}
-                        {/* <ActivitiesMap activities={msg.activities} coordinates={msg.activityParams.coords} /> */}
-                        <ActivityMap activities={msg.activities} userLocation={msg.activityParams.coords} />
-                      </>
-                    ) : (
-                      <Paper
-                        sx={{
-                          p: 2,
-                          borderRadius: 2,
-                          border: "1px solid",
-                          borderColor: "divider",
-                          textAlign: "center",
-                        }}
-                      >
-                        <Typography variant="body1">No activities found. Try a different location.</Typography>
-                      </Paper>
-                    )}
-                  </Box>
-                ) : (
-                  <div
-                    style={{
-                      background: msg.role === "assistant" ? "#e6e6e6" : "#3b73df",
-                      color: msg.role === "assistant" ? "#000" : "#fff",
-                      padding: "0.8rem 1rem",
-                      borderRadius: "10px",
-                      maxWidth: "70%",
-                      overflowWrap: "break-word",
-                    }}
-                    dangerouslySetInnerHTML={{ __html: parseBoldText(msg.text) }}
-                  />
-                )}
-              </div>
-            ))}
-
-            {loading && (
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-start",
-                  marginBottom: "0.5rem",
-                }}
-              >
-                <Box
-                  sx={{
-                    background: "#e6e6e6",
-                    padding: "0.8rem 1rem",
-                    borderRadius: "10px",
-                    fontStyle: "italic",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 1,
-                  }}
-                >
-                  <CircularProgress size={20} />
-                  <Typography>Typing...</Typography>
-                </Box>
-              </div>
-            )}
-
-            <div ref={messagesEndRef} />
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-              borderTop: "1px solid #ddd",
-              padding: "0.5rem",
-            }}
-          >
-            <input
-              type="text"
-              placeholder="Type a message..."
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSend()}
-              aria-label="Chat input"
-              style={{
-                flex: 1,
-                border: "1px solid #ccc",
-                borderRadius: "6px",
-                padding: "0.7rem",
-                fontSize: "0.9rem",
-                outline: "none",
-              }}
-            />
-            <button
-              onClick={() => handleSend()}
-              disabled={loading}
-              aria-label="Send message"
-              style={{
-                background: "#3b73df",
-                color: "#fff",
-                border: "none",
-                marginLeft: "0.5rem",
-                padding: "0 1.2rem",
-                borderRadius: "6px",
-                cursor: loading ? "not-allowed" : "pointer",
-                fontSize: "16px",
+            <Box
+              sx={{
+                position: "relative",
+                px: 2.2,
+                pt: 1.8,
+                pb: 1.5,
+                background:
+                  "linear-gradient(155deg, rgba(9,29,52,1) 0%, rgba(14,51,88,1) 55%, rgba(12,82,130,1) 100%)",
+                color: "#f4f8ff",
+                borderBottom: "1px solid rgba(255,255,255,0.2)",
               }}
             >
-              ➤
-            </button>
-          </div>
-        </div>
+              <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1.2 }}>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1.2 }}>
+                  <Avatar
+                    sx={{
+                      width: 34,
+                      height: 34,
+                      background:
+                        "linear-gradient(145deg, rgba(245,153,74,1) 0%, rgba(233,111,28,1) 100%)",
+                      color: "#fff",
+                    }}
+                  >
+                    <TravelExploreRounded fontSize="small" />
+                  </Avatar>
+                  <Box>
+                    <Typography
+                      variant="subtitle2"
+                      sx={{ fontWeight: 800, letterSpacing: "0.01em", lineHeight: 1.1 }}
+                    >
+                      SkyHub Concierge
+                    </Typography>
+                    <Typography
+                      variant="caption"
+                      sx={{ opacity: 0.82, fontWeight: 500, letterSpacing: "0.01em" }}
+                    >
+                      Plan, compare, and book in one flow
+                    </Typography>
+                  </Box>
+                </Box>
+
+                <Box sx={{ display: "flex", alignItems: "center" }}>
+                  <Tooltip title="Start a new trip">
+                    <span>
+                      <IconButton
+                        size="small"
+                        onClick={handleReset}
+                        sx={{ color: "rgba(238, 247, 255, 0.92)", mr: 0.4 }}
+                      >
+                        <ResetIcon fontSize="small" />
+                      </IconButton>
+                    </span>
+                  </Tooltip>
+                  <Tooltip title="Close assistant">
+                    <IconButton
+                      size="small"
+                      onClick={() => setChatOpen(false)}
+                      sx={{ color: "rgba(238, 247, 255, 0.95)" }}
+                    >
+                      <CloseIcon fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                </Box>
+              </Box>
+              <StepIndicator travelPackage={travelPackage} />
+              {latestTurnMeta?.ui_mode && (
+                <Box sx={{ mt: 1.1, display: "flex", gap: 0.7, flexWrap: "wrap" }}>
+                  <Chip
+                    size="small"
+                    label={modeLabelByUiMode[latestTurnMeta.ui_mode] || "Adaptive Mode"}
+                    sx={{
+                      height: 22,
+                      fontSize: "0.66rem",
+                      fontWeight: 800,
+                      color: "#ddf3ff",
+                      border: "1px solid rgba(154, 219, 255, 0.4)",
+                      backgroundColor: "rgba(21, 112, 177, 0.3)",
+                    }}
+                  />
+                  {typeof latestTurnMeta.progress?.activities_count === "number" && (
+                    <Chip
+                      size="small"
+                      label={`Activities picked: ${latestTurnMeta.progress.activities_count}`}
+                      sx={{
+                        height: 22,
+                        fontSize: "0.66rem",
+                        fontWeight: 700,
+                        color: "rgba(234, 247, 255, 0.95)",
+                        border: "1px solid rgba(255,255,255,0.24)",
+                        backgroundColor: "rgba(255,255,255,0.08)",
+                      }}
+                    />
+                  )}
+                </Box>
+              )}
+            </Box>
+
+            <Box
+              sx={{
+                position: "relative",
+                flex: 1,
+                overflowY: "auto",
+                px: { xs: 1.25, sm: 1.5 },
+                pt: 1.4,
+                pb: 1.6,
+                display: "flex",
+                flexDirection: "column",
+                gap: 1.1,
+                "&::-webkit-scrollbar": { width: 7 },
+                "&::-webkit-scrollbar-thumb": {
+                  background: "linear-gradient(180deg, rgba(12,96,164,0.52), rgba(240,122,36,0.52))",
+                  borderRadius: 8,
+                },
+              }}
+            >
+              {messages.map((msg, idx) => {
+                const flights = extractFlights(msg.tool_results);
+                const hotels = extractHotels(msg.tool_results);
+                const activities = extractActivities(msg.tool_results);
+
+                return (
+                  <Box
+                    key={msg.id || `${msg.role}-${idx}`}
+                    sx={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: msg.role === "assistant" ? "flex-start" : "flex-end",
+                      gap: 0.8,
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        maxWidth: msg.tool_results?.length ? "100%" : "86%",
+                        px: 1.6,
+                        py: 1.15,
+                        borderRadius:
+                          msg.role === "assistant"
+                            ? bubbleStyle.assistant.borderRadius
+                            : bubbleStyle.user.borderRadius,
+                        color: msg.role === "assistant" ? bubbleStyle.assistant.color : bubbleStyle.user.color,
+                        background:
+                          msg.role === "assistant"
+                            ? bubbleStyle.assistant.background
+                            : bubbleStyle.user.background,
+                        border: msg.role === "assistant" ? bubbleStyle.assistant.border : bubbleStyle.user.border,
+                        boxShadow:
+                          msg.role === "assistant"
+                            ? bubbleStyle.assistant.boxShadow
+                            : bubbleStyle.user.boxShadow,
+                        fontSize: "0.89rem",
+                        lineHeight: 1.52,
+                        opacity: msg.pending ? 0.82 : 1,
+                        animation: msg.pending ? "skyhubPulse 1.2s ease-in-out infinite" : "none",
+                        "@keyframes skyhubPulse": {
+                          "0%, 100%": { transform: "scale(1)" },
+                          "50%": { transform: "scale(1.01)" },
+                        },
+                      }}
+                      dangerouslySetInnerHTML={{ __html: parseBoldText(msg.content) }}
+                    />
+
+                    {flights.length > 0 && (
+                      <Box sx={{ width: "100%" }}>
+                        <FlightCardsContainerChatBot
+                          flights={flights}
+                          onSelectFlight={handleSelectFlight}
+                        />
+                      </Box>
+                    )}
+
+                    {hotels.length > 0 && (
+                      <Box sx={{ width: "100%" }}>
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            mb: 0.8,
+                            px: 0.2,
+                            fontWeight: 800,
+                            color: "#153051",
+                            letterSpacing: "0.01em",
+                          }}
+                        >
+                          Hotel options ({hotels.length})
+                        </Typography>
+                        <Box sx={cardRailSx}>
+                          <Swiper
+                            modules={[Navigation, Pagination]}
+                            navigation={hotels.length > 1}
+                            pagination={{ clickable: true, dynamicBullets: true }}
+                            spaceBetween={12}
+                            slidesPerView={1.04}
+                            breakpoints={{
+                              420: { slidesPerView: 1.1 },
+                              620: { slidesPerView: 1.24 },
+                              900: { slidesPerView: 1.48 },
+                            }}
+                          >
+                            {hotels.map((hotel, i) => (
+                              <SwiperSlide key={`${hotel.hotel?.hotelId || "hotel"}-${i}`}>
+                                <HotelCardChatBot
+                                  hotel={hotel}
+                                  index={i}
+                                  onSelectHotel={handleSelectHotel}
+                                />
+                              </SwiperSlide>
+                            ))}
+                          </Swiper>
+                        </Box>
+                      </Box>
+                    )}
+
+                    {activities.length > 0 && (
+                      <Box sx={{ width: "100%" }}>
+                        <Paper
+                          sx={{
+                            p: 1.4,
+                            mb: 1,
+                            borderRadius: 3,
+                            border: "1px dashed rgba(233,111,28,0.55)",
+                            background: "linear-gradient(155deg, #fff6ef 0%, #fff9f3 100%)",
+                          }}
+                        >
+                          <Typography
+                            variant="caption"
+                            sx={{ display: "block", fontWeight: 800, color: "#8d430a", mb: 0.5 }}
+                          >
+                            Activity short-list
+                          </Typography>
+
+                          {travelPackage.selected_activities.length > 0 ? (
+                            <Box sx={{ display: "flex", gap: 0.5, flexWrap: "wrap" }}>
+                              {travelPackage.selected_activities.map((activity) => (
+                                <Chip
+                                  key={activity.id}
+                                  size="small"
+                                  label={activity.name}
+                                  onDelete={() => handleRemoveActivity(activity.id)}
+                                  sx={{
+                                    fontWeight: 600,
+                                    backgroundColor: "rgba(243, 126, 43, 0.14)",
+                                    border: "1px solid rgba(229, 98, 0, 0.32)",
+                                  }}
+                                />
+                              ))}
+                            </Box>
+                          ) : (
+                            <Typography variant="caption" sx={{ color: "#76553b" }}>
+                              Activities are optional. Add any that match your itinerary.
+                            </Typography>
+                          )}
+
+                          <Box
+                            sx={{
+                              mt: 1,
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 0.8,
+                            }}
+                          >
+                            <Typography variant="caption" sx={{ color: "#6e4a2d" }}>
+                              {canProceedToBooking
+                                ? "Core package is ready. Continue from the package snapshot below."
+                                : "Select a flight and hotel to proceed to booking."}
+                            </Typography>
+                          </Box>
+                        </Paper>
+
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            mb: 0.8,
+                            px: 0.2,
+                            fontWeight: 800,
+                            color: "#153051",
+                            letterSpacing: "0.01em",
+                          }}
+                        >
+                          Activity options ({activities.length})
+                        </Typography>
+                        <Box sx={cardRailSx}>
+                          <Swiper
+                            modules={[Navigation, Pagination]}
+                            navigation={activities.length > 1}
+                            pagination={{ clickable: true, dynamicBullets: true }}
+                            spaceBetween={12}
+                            slidesPerView={1.04}
+                            breakpoints={{
+                              420: { slidesPerView: 1.1 },
+                              620: { slidesPerView: 1.24 },
+                              900: { slidesPerView: 1.48 },
+                            }}
+                          >
+                            {activities.map((activity, i) => (
+                              <SwiperSlide key={`${activity.id}-${i}`}>
+                                <ActivityCardChatBot
+                                  activity={activity}
+                                  index={i}
+                                  onAddActivity={handleAddActivity}
+                                  isSelected={travelPackage.selected_activities.some((a) => a.id === activity.id)}
+                                />
+                              </SwiperSlide>
+                            ))}
+                          </Swiper>
+                        </Box>
+                      </Box>
+                    )}
+                  </Box>
+                );
+              })}
+
+              {contextualPrompts.length > 0 && !loading && (
+                <Paper
+                  sx={{
+                    p: 1.2,
+                    borderRadius: 3,
+                    border: "1px solid rgba(3, 129, 108, 0.26)",
+                    background: "linear-gradient(145deg, #f0fffa 0%, #f6fffd 100%)",
+                  }}
+                >
+                  <Typography
+                    variant="caption"
+                    sx={{ fontWeight: 800, color: "#0c6654", mb: 0.8, display: "block" }}
+                  >
+                    Suggested next actions
+                  </Typography>
+                  <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.7 }}>
+                    {contextualPrompts.map((prompt) => (
+                      <Chip
+                        key={prompt}
+                        label={prompt}
+                        onClick={() => handleQuickPrompt(prompt)}
+                        clickable
+                        sx={{
+                          borderRadius: "999px",
+                          fontSize: "0.74rem",
+                          backgroundColor: "rgba(4, 138, 116, 0.1)",
+                          color: "#135a4d",
+                          border: "1px solid rgba(12, 114, 98, 0.25)",
+                        }}
+                      />
+                    ))}
+                  </Box>
+                </Paper>
+              )}
+
+              {showStarterPrompts && (
+                <Paper
+                  sx={{
+                    p: 1.2,
+                    borderRadius: 3,
+                    border: "1px solid rgba(26, 93, 150, 0.22)",
+                    background: "linear-gradient(145deg, #f4f9ff 0%, #f8fcff 100%)",
+                  }}
+                >
+                  <Typography variant="caption" sx={{ fontWeight: 800, color: "#204567", mb: 0.8, display: "block" }}>
+                    Fast-start prompts
+                  </Typography>
+                  <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.7 }}>
+                    {starterPrompts.map((prompt) => (
+                      <Chip
+                        key={prompt}
+                        label={prompt}
+                        onClick={() => handleQuickPrompt(prompt)}
+                        clickable
+                        sx={{
+                          borderRadius: "999px",
+                          fontSize: "0.75rem",
+                          backgroundColor: "rgba(10, 103, 175, 0.1)",
+                          color: "#184162",
+                          border: "1px solid rgba(15, 99, 164, 0.26)",
+                        }}
+                      />
+                    ))}
+                  </Box>
+                </Paper>
+              )}
+
+              {loading && (
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1, py: 0.4, px: 0.3 }}>
+                  <CircularProgress size={16} sx={{ color: "#0f7bcb" }} />
+                  <Typography variant="caption" sx={{ color: "#4f6782", fontStyle: "italic" }}>
+                    Concierge is preparing your next best move
+                  </Typography>
+                  <Box sx={{ display: "inline-flex", gap: 0.35, ml: 0.5 }}>
+                    {[0, 1, 2].map((dot) => (
+                      <Box
+                        key={dot}
+                        sx={{
+                          width: 4,
+                          height: 4,
+                          borderRadius: "50%",
+                          backgroundColor: "#0f7bcb",
+                          animation: "skyhubDotPulse 0.9s ease-in-out infinite",
+                          animationDelay: `${dot * 0.15}s`,
+                          "@keyframes skyhubDotPulse": {
+                            "0%, 100%": { opacity: 0.28 },
+                            "50%": { opacity: 1 },
+                          },
+                        }}
+                      />
+                    ))}
+                  </Box>
+                </Box>
+              )}
+
+              {canProceedToBooking && (
+                <Box sx={{ width: "100%", pt: 0.2 }}>
+                  <PackageSummaryCard
+                    travelPackage={travelPackage}
+                    onContinueToBooking={handleFinalizePackage}
+                    canContinueToBooking={canProceedToBooking}
+                    isRedirecting={packageFinalized}
+                  />
+                </Box>
+              )}
+
+              <div ref={messagesEndRef} />
+            </Box>
+
+            <Box
+              sx={{
+                display: "flex",
+                gap: 1,
+                alignItems: "flex-end",
+                px: 1.6,
+                py: { xs: 1.2, sm: 1.3 },
+                borderTop: "1px solid rgba(175, 196, 220, 0.54)",
+                background: "linear-gradient(180deg, #ffffff 0%, #f9fcff 100%)",
+                pb: "calc(10px + env(safe-area-inset-bottom))",
+              }}
+            >
+              <TextField
+                fullWidth
+                multiline
+                maxRows={3}
+                inputRef={inputRef}
+                placeholder="Describe your travel plan"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSend();
+                  }
+                }}
+                disabled={loading}
+                sx={{
+                  "& .MuiInputBase-root": {
+                    borderRadius: 3,
+                    px: 0.8,
+                    py: 0.35,
+                    background: "#f5f9ff",
+                    border: "1px solid rgba(20, 104, 172, 0.24)",
+                    fontSize: "0.92rem",
+                  },
+                }}
+              />
+              <IconButton
+                onClick={handleSend}
+                disabled={loading || !input.trim()}
+                aria-label="Send message"
+                sx={{
+                  width: 44,
+                  height: 44,
+                  borderRadius: 2.8,
+                  color: "#fff",
+                  background:
+                    loading || !input.trim()
+                      ? "linear-gradient(135deg, #c7d3df, #b7c4d1)"
+                      : "linear-gradient(135deg, rgba(242,127,45,1) 0%, rgba(224,94,12,1) 100%)",
+                }}
+              >
+                <SendIcon sx={{ fontSize: 20 }} />
+              </IconButton>
+            </Box>
+          </Paper>
+        </Fade>
       )}
-    </div>
+    </>
   );
 };
 

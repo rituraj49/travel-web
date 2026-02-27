@@ -1,60 +1,25 @@
-import React from 'react';
-import { Paper, Box, Typography, Button } from '@mui/material';
-
-interface FlightLeg {
-  operatingCarrierCode: string;
-  departureDateTime: string;
-  arrivalDateTime: string;
-  flightNumber?: string;
-  departureAirport?: string;
-  arrivalAirport?: string;
-  duration?: string;
-}
-
-interface FlightTrip {
-  from: string;
-  to: string;
-  legs: FlightLeg[];
-  stops: number;
-  totalFlightDuration?: string;
-}
-
-interface Flight {
-  totalPrice: string;
-  basePrice?: string;
-  currencyCode?: string;
-  seatsAvailable?: number;
-  trips: FlightTrip[];
-}
-
-interface FlightParams {
-  origin: string;
-  destination: string;
-  date: string;
-  adults: number;
-  returnDate?: string;
-  children?: number;
-}
+import React from "react";
+import { Box, Button, Chip, Divider, Paper, Typography } from "@mui/material";
+import {
+  FlightLandRounded,
+  FlightTakeoffRounded,
+  LuggageRounded,
+} from "@mui/icons-material";
+import type { Flight, FlightParams } from "../../types/chatbotTypes";
 
 interface FlightCardProps {
   flight: Flight;
-  flightParams: FlightParams;
+  flightParams?: FlightParams;
   index: number;
-  onBookFlight: (flight: Flight, flightParams: FlightParams) => void;
+  onSelectFlight: (flight: Flight) => void;
 }
 
-const airlinesData: { [key: string]: { name: string; icon: string } } = {
+const airlinesData: Record<string, { name: string; icon: string }> = {
   DL: { name: "Delta Air Lines", icon: "https://content.airhex.com/content/logos/airlines_DL_75_75_s.png" },
   AA: { name: "American Airlines", icon: "https://content.airhex.com/content/logos/airlines_AA_75_75_s.png" },
   UA: { name: "United Airlines", icon: "https://content.airhex.com/content/logos/airlines_UA_75_75_s.png" },
-  WN: { name: "Southwest Airlines", icon: "https://content.airhex.com/content/logos/airlines_WN_75_75_s.png" },
-  B6: { name: "JetBlue Airways", icon: "https://content.airhex.com/content/logos/airlines_B6_75_75_s.png" },
-  NK: { name: "Spirit Airlines", icon: "https://content.airhex.com/content/logos/airlines_NK_75_75_s.png" },
-  F9: { name: "Frontier Airlines", icon: "https://content.airhex.com/content/logos/airlines_F9_75_75_s.png" },
   AI: { name: "Air India", icon: "https://content.airhex.com/content/logos/airlines_AI_75_75_s.png" },
   "6E": { name: "IndiGo", icon: "https://content.airhex.com/content/logos/airlines_6E_75_75_s.png" },
-  SG: { name: "SpiceJet", icon: "https://content.airhex.com/content/logos/airlines_SG_75_75_s.png" },
-  UK: { name: "Vistara", icon: "https://content.airhex.com/content/logos/airlines_UK_75_75_s.png" },
   TK: { name: "Turkish Airlines", icon: "https://content.airhex.com/content/logos/airlines_TK_75_75_s.png" },
 };
 
@@ -62,99 +27,183 @@ const getAirlineName = (code: string) => airlinesData[code]?.name || code;
 const getAirlineIconURL = (code: string) =>
   airlinesData[code]?.icon || `https://content.airhex.com/content/logos/airlines_${code.toUpperCase()}_75_75_s.png`;
 
-const formatPrice = (price: string | number) => {
-  const num = typeof price === "string" ? parseFloat(price) : price;
+const formatPrice = (price: string | number, currency = "INR") => {
+  const amount = typeof price === "string" ? parseFloat(price) : price;
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
-    currency: "INR",
+    currency,
     maximumFractionDigits: 0,
-  }).format(num || 0);
+  }).format(amount || 0);
 };
 
-const mapStopsToLabel = (stops: number | undefined) => {
-  if (stops === undefined || stops === null) return "Unknown";
+const mapStopsToLabel = (stops?: number) => {
+  if (stops === undefined || stops === null) return "Stops unknown";
   if (stops === 0) return "Non-stop";
   if (stops === 1) return "1 stop";
   return `${stops} stops`;
 };
 
-const calculateFlightDuration = (flight: Flight): number => {
-  if (!flight.trips?.[0]?.legs) return 0;
-  const legs = flight.trips[0].legs;
-  const first = legs[0],
-    last = legs[legs.length - 1];
-  if (!first?.departureDateTime || !last?.arrivalDateTime) return 0;
-  return Math.floor((new Date(last.arrivalDateTime).getTime() - new Date(first.departureDateTime).getTime()) / 60000);
+const formatTime = (dateTime?: string) => {
+  if (!dateTime) return "--:--";
+  const parsed = new Date(dateTime);
+  if (Number.isNaN(parsed.getTime())) return "--:--";
+  return parsed.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 };
 
-const FlightCardChatBot: React.FC<FlightCardProps> = ({ flight, flightParams, index, onBookFlight }) => {
-  if (!flight.trips?.[0]?.legs?.[0]) {
-    console.warn("Invalid flight data:", flight);
-    return null;
-  }
+const FlightCardChatBot: React.FC<FlightCardProps> = ({ flight, index, onSelectFlight }) => {
+  if (!flight.trips?.[0]?.legs?.[0]) return null;
 
   const trip = flight.trips[0];
   const firstLeg = trip.legs[0];
   const lastLeg = trip.legs[trip.legs.length - 1];
   const airlineCode = firstLeg.operatingCarrierCode;
-  const duration = calculateFlightDuration(flight);
-  const hours = Math.floor(duration / 60);
-  const minutes = duration % 60;
+  const isFeatured = index === 0;
 
   return (
     <Paper
       sx={{
-        p: 2,
-        mb: 2,
-        borderRadius: 2,
-        border: "1px solid",
-        borderColor: "divider",
-        boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+        p: 1.9,
+        borderRadius: 3.2,
+        border: isFeatured
+          ? "1px solid rgba(15, 110, 174, 0.44)"
+          : "1px solid rgba(20, 94, 152, 0.2)",
+        background: "linear-gradient(165deg, #ffffff 0%, #f4f9ff 100%)",
+        boxShadow: isFeatured
+          ? "0 10px 24px rgba(9, 68, 114, 0.16)"
+          : "0 8px 18px rgba(9, 39, 66, 0.1)",
+        transition: "all 180ms ease",
+        minHeight: 248,
+        display: "flex",
+        flexDirection: "column",
+        "&:hover": {
+          transform: "translateY(-2px)",
+          boxShadow: "0 14px 24px rgba(9, 39, 66, 0.16)",
+        },
       }}
-      aria-label={`Flight from ${trip.from} to ${trip.to} with ${getAirlineName(airlineCode)}`}
     >
-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1.1 }}>
+        <Chip
+          size="small"
+          label={isFeatured ? "Recommended" : "Flight option"}
+          sx={{
+            height: 22,
+            fontSize: "0.66rem",
+            fontWeight: 700,
+            color: isFeatured ? "#0f5f95" : "#35526f",
+            border: "1px solid rgba(15, 110, 174, 0.22)",
+            backgroundColor: isFeatured ? "rgba(15, 110, 174, 0.12)" : "rgba(18, 94, 152, 0.08)",
+          }}
+        />
+        <Typography variant="body1" sx={{ fontWeight: 900, color: "#0f6eae", lineHeight: 1.1 }}>
+          {formatPrice(flight.totalPrice, flight.currencyCode || "INR")}
+        </Typography>
+      </Box>
+
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1.2 }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.2 }}>
           <img
             src={getAirlineIconURL(airlineCode)}
             alt={getAirlineName(airlineCode)}
-            style={{ width: 40, height: 40 }}
+            style={{ width: 38, height: 38, borderRadius: 9, objectFit: "cover" }}
+            onError={(e) => {
+              (e.target as HTMLImageElement).style.display = "none";
+            }}
           />
           <Box>
-            <Typography variant="body1" fontWeight={600}>
-              {getAirlineName(airlineCode)}
+            <Typography variant="body2" sx={{ fontWeight: 800, color: "#162f4d", lineHeight: 1.2 }}>
+              {firstLeg.carrierName || getAirlineName(airlineCode)}
             </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {mapStopsToLabel(trip.stops)}
+            <Typography variant="caption" sx={{ color: "#5c7390", fontWeight: 600 }}>
+              {firstLeg.flightNumber || "Flight"} {firstLeg.flightNumber ? "" : airlineCode}
             </Typography>
           </Box>
         </Box>
-        <Box sx={{ textAlign: "right" }}>
-          <Typography variant="h6" fontWeight={700}>
-            {formatPrice(flight.totalPrice)}
+      </Box>
+
+      <Box sx={{ display: "flex", gap: 0.6, flexWrap: "wrap", mt: 0.9 }}>
+        <Chip
+          size="small"
+          label={mapStopsToLabel(trip.stops)}
+          sx={{
+            height: 22,
+            fontSize: "0.66rem",
+            fontWeight: 700,
+            border: "1px solid rgba(18, 89, 145, 0.2)",
+            backgroundColor: "rgba(18, 89, 145, 0.09)",
+          }}
+        />
+        {trip.totalFlightDuration && (
+          <Chip
+            size="small"
+            label={trip.totalFlightDuration}
+            sx={{
+              height: 22,
+              fontSize: "0.66rem",
+              fontWeight: 700,
+              border: "1px solid rgba(18, 89, 145, 0.2)",
+              backgroundColor: "rgba(18, 89, 145, 0.09)",
+            }}
+          />
+        )}
+      </Box>
+
+      <Divider sx={{ my: 1.1 }} />
+
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <Box>
+          <Typography variant="caption" sx={{ display: "block", color: "#35526f", fontWeight: 700 }}>
+            {trip.from}
           </Typography>
-          <Typography variant="body2" color="text.secondary">
-            {hours}h {minutes}m
+          <Typography variant="body2" sx={{ color: "#102d49", fontWeight: 900 }}>
+            {formatTime(firstLeg.departureDateTime)}
+          </Typography>
+        </Box>
+
+        <Box sx={{ textAlign: "center", px: 1.2 }}>
+          <FlightTakeoffRounded sx={{ fontSize: 16, color: "#5d7893" }} />
+          <Typography variant="caption" sx={{ display: "block", color: "#607c98", fontWeight: 600 }}>
+            to
+          </Typography>
+          <FlightLandRounded sx={{ fontSize: 16, color: "#5d7893" }} />
+        </Box>
+
+        <Box sx={{ textAlign: "right" }}>
+          <Typography variant="caption" sx={{ display: "block", color: "#35526f", fontWeight: 700 }}>
+            {trip.to}
+          </Typography>
+          <Typography variant="body2" sx={{ color: "#102d49", fontWeight: 900 }}>
+            {formatTime(lastLeg.arrivalDateTime)}
           </Typography>
         </Box>
       </Box>
-      <Box sx={{ mt: 1, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <Typography variant="body2">
-          {new Date(firstLeg.departureDateTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} -{" "}
-          {new Date(lastLeg.arrivalDateTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          {trip.from} → {trip.to}
-        </Typography>
-      </Box>
+
+      {!!flight.seatsAvailable && (
+        <Box sx={{ mt: 0.9, display: "flex", alignItems: "center", gap: 0.5 }}>
+          <LuggageRounded sx={{ fontSize: 14, color: "#6f8198" }} />
+          <Typography variant="caption" sx={{ color: "#6f8198", fontWeight: 600 }}>
+            {flight.seatsAvailable} seats left at this fare
+          </Typography>
+        </Box>
+      )}
+
       <Button
         variant="contained"
-        color="primary"
-        onClick={() => onBookFlight(flight, flightParams)}
-        sx={{ mt: 1, width: "100%" }}
-        aria-label={`Book flight from ${trip.from} to ${trip.to} with ${getAirlineName(airlineCode)}`}
+        size="small"
+        onClick={() => onSelectFlight(flight)}
+        sx={{
+          mt: "auto",
+          pt: 1.1,
+          width: "100%",
+          textTransform: "none",
+          fontWeight: 700,
+          borderRadius: 2.6,
+          background: "linear-gradient(135deg, #f07a24 0%, #de5f0a 100%)",
+          "&:hover": {
+            background: "linear-gradient(135deg, #f58d3c 0%, #e26a17 100%)",
+          },
+        }}
       >
-        Book
+        Select this flight
       </Button>
     </Paper>
   );
