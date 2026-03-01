@@ -109,16 +109,16 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
 
       console.log("payment req: ", paymentRequest)
 
-      const response = await dispatch(initiatePayment(paymentRequest)).unwrap();
-      console.log("response: ", response)
-      navigate("/payment/redirect");
+      // const response = await dispatch(initiatePayment(paymentRequest)).unwrap();
+      // console.log("response: ", response)
+      // navigate("/payment/redirect");
 
-      // // Make the booking API call
-      // const response = await dispatch(bookFlight(flightOrderParams)).unwrap();
-      // console.log("Booking response: ", response);
+      // Make the booking API call
+      const response = await dispatch(bookFlight(flightOrderParams)).unwrap();
+      console.log("Booking response: ", response);
 
-      // setBookingResponse(response);
-      // setShowSuccessPage(true);
+      setBookingResponse(response);
+      setShowSuccessPage(true);
     } catch (error: any) {
       console.error("Booking confirmation failed:", error);
       setBookingError(error.message || "Booking failed. Please try again.");
