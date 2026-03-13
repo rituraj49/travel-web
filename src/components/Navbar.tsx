@@ -16,8 +16,7 @@ import {
   useTheme,
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
-import FlightTakeoffIcon from "@mui/icons-material/FlightTakeoff";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useKeycloak } from "@react-keycloak/web";
 import LanguageCurrencySelector from "./LanguageCurrencySelector";
@@ -134,18 +133,16 @@ const Navbar: React.FC = () => {
           top: 0,
           left: 0,
           right: 0,
-          zIndex: 1000,
-          backgroundColor: theme.palette.background.default,
-          borderBottom: `1px solid ${theme.palette.divider}`,
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-          px: { xs: 2, md: 4 },
-          boxShadow: '0 2px 20px rgba(0, 0, 0, 0.08)',
-          borderBottomLeftRadius: 16,
-          borderBottomRightRadius: 16,
+          zIndex: 1100,
+          backgroundColor: 'rgba(255, 255, 255, 0.8)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
+          borderBottom: '1px solid rgba(0, 0, 0, 0.05)',
+          px: { xs: 2.5, md: 6 },
+          transition: 'all 0.3s ease'
         }}
       >
-        <Toolbar disableGutters sx={{ justifyContent: "space-between", minHeight: '72px !important' }}>
+        <Toolbar disableGutters sx={{ justifyContent: "space-between", minHeight: '80px !important' }}>
           {/* Logo */}
           <Logo onClick={() => navigate("/")} />
 
@@ -159,30 +156,19 @@ const Navbar: React.FC = () => {
                     onClick={() => handleNavigation(item)}
                     disableRipple
                     sx={{
-                      color: selected === item.label ? theme.palette.primary.main : theme.palette.text.secondary,
-                      fontWeight: selected === item.label ? 600 : 500,
+                      color: selected === item.label ? '#0f172a' : '#64748b',
+                      fontWeight: selected === item.label ? 700 : 500,
                       textTransform: "none",
                       fontSize: "15px",
                       px: 2.5,
                       py: 1,
-                      borderRadius: 2,
-                      backgroundColor: selected === item.label ? `${theme.palette.primary.main}10` : 'transparent',
-                      border: 'none !important',
-                      outline: 'none !important',
-                      boxShadow: 'none !important',
-                      transition: 'all 0.2s ease-in-out',
-                      "&:focus": {
-                        border: 'none !important',
-                        outline: 'none !important',
-                        boxShadow: 'none !important',
-                      },
+                      borderRadius: '12px',
+                      backgroundColor: selected === item.label ? 'rgba(0,0,0,0.03)' : 'transparent',
+                      transition: 'all 0.2s ease',
                       "&:hover": {
-                        color: theme.palette.primary.main,
-                        backgroundColor: `${theme.palette.primary.main}08`,
-                        transform: 'translateY(-1px)',
-                        border: 'none !important',
-                        outline: 'none !important',
-                        boxShadow: 'none !important',
+                        color: '#0f172a',
+                        backgroundColor: 'rgba(0,0,0,0.05)',
+                        transform: 'translateY(-1px)'
                       },
                     }}
                   >
@@ -192,22 +178,20 @@ const Navbar: React.FC = () => {
               </Stack>
             </Box>
           )}
-          {/* Sign In / Sign Up desktop buttons */}
+
+          {/* Right side Actions */}
           {!isMobile && (
-            <Stack direction="row" spacing={1.5} alignItems="center">
+            <Stack direction="row" spacing={2} alignItems="center">
               <LanguageCurrencySelector />
-              {!keycloak?.authenticated ?
-                (<>
+              {!keycloak?.authenticated ? (
+                <>
                   <Button
-                    variant="text"
                     onClick={handleLoginLogout}
                     sx={{
-                      fontWeight: 500,
-                      px: 2.5,
-                      border: 'none',
-                      '&:hover': {
-                        backgroundColor: `${theme.palette.primary.main}08`,
-                      }
+                      fontWeight: 600,
+                      color: '#475569',
+                      textTransform: 'none',
+                      '&:hover': { color: '#0f172a', bgcolor: 'transparent' }
                     }}
                   >
                     {t("navbar.signIn")}
@@ -216,48 +200,46 @@ const Navbar: React.FC = () => {
                     variant="contained"
                     onClick={handleSignup}
                     sx={{
-                      fontWeight: 500,
-                      px: 3,
-                      borderRadius: 2,
-                      border: 'none',
-                      boxShadow: `0 4px 12px ${theme.palette.primary.main}30`,
+                      fontWeight: 700,
+                      px: 4,
+                      py: 1.2,
+                      borderRadius: '100px',
+                      textTransform: 'none',
+                      bgcolor: '#EF7722',
+                      boxShadow: '0 8px 16px rgba(239, 119, 34, 0.2)',
                       '&:hover': {
-                        transform: 'translateY(-1px)',
-                        boxShadow: `0 6px 16px ${theme.palette.primary.main}40`,
-                      }
+                        bgcolor: '#d6651a',
+                        boxShadow: '0 12px 20px rgba(239, 119, 34, 0.3)',
+                        transform: 'translateY(-2px)'
+                      },
+                      transition: 'all 0.3s ease'
                     }}
                   >
                     {t("navbar.signUp")}
                   </Button>
-                </>) : (
-                  <>
-                    <Typography variant="body2" sx={{ alignSelf: 'center', color: theme.palette.text.secondary }}>
-                      {t("navbar.welcome")},
-                      <Link color="#000" to="/profile">{keycloak?.tokenParsed?.name || t("navbar.guest")}</Link>
-                    </Typography>
-                    <Button
-                      variant="contained"
-                      onClick={handleLoginLogout}
-                      sx={{
-                        fontWeight: 500,
-                        px: 3,
-                        borderRadius: 2,
-                        border: 'none',
-                        boxShadow: `0 4px 12px ${theme.palette.primary.main}30`,
-                        '&:hover': {
-                          transform: 'translateY(-1px)',
-                          boxShadow: `0 6px 16px ${theme.palette.primary.main}40`,
-                        }
-                      }}
-                    >
-                      {t("navbar.signOut")}
-                    </Button>
-                  </>
-                )
-              }
+                </>
+              ) : (
+                <Stack direction="row" spacing={2} alignItems="center">
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: '#475569' }}>
+                    {t("navbar.welcome")}, <Box component="span" sx={{ color: '#0f172a' }}>{keycloak?.tokenParsed?.name || t("navbar.guest")}</Box>
+                  </Typography>
+                  <Button
+                    variant="outlined"
+                    onClick={handleLoginLogout}
+                    sx={{
+                      borderRadius: '100px',
+                      textTransform: 'none',
+                      borderWidth: '2px',
+                      px: 3,
+                      '&:hover': { borderWidth: '2px' }
+                    }}
+                  >
+                    {t("navbar.signOut")}
+                  </Button>
+                </Stack>
+              )}
             </Stack>
-          )
-          }
+          )}
 
           {/* Mobile toggle button */}
           {isMobile && (

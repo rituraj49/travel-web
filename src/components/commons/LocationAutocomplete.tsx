@@ -1,7 +1,9 @@
-import { Autocomplete, CircularProgress, Box, Typography, Tooltip, Popper } from "@mui/material";
+import { Autocomplete, CircularProgress, Box, Typography, Popper, Paper } from "@mui/material";
 import { TextField } from "@mui/material";
 import LocationCityIcon from '@mui/icons-material/LocationCity';
 import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoff';
+import LocationOnIcon from '@mui/icons-material/LocationOn';
+import SearchIcon from '@mui/icons-material/Search';
 import { useState } from 'react';
 
 interface LocationAutocompleteProps {
@@ -11,11 +13,11 @@ interface LocationAutocompleteProps {
     inputValue: string;
     value: any;
     loading: boolean;
-    inputLabel: string;
+    inputLabel?: string;
     placeholder?: string;
     size?: "small" | "medium";
-    fontSize?: string;
-    icon?: React.ReactNode;
+    sx?: any;
+    type?: "from" | "to";
 }
 
 function LocationAutocomplete({
@@ -25,16 +27,21 @@ function LocationAutocomplete({
     inputValue,
     value,
     loading,
-    inputLabel,
     placeholder,
-    size = "medium",
-    fontSize,
-    icon
+    sx,
+    type = "from"
 }: LocationAutocompleteProps) {
     const [isOpen, setIsOpen] = useState(false);
 
     return (
         <Autocomplete
+            sx={{
+                ...sx,
+                '& .MuiAutocomplete-clearIndicator': {
+                    color: '#94a3b8',
+                    '&:hover': { color: '#ef7722' }
+                }
+            }}
             fullWidth
             freeSolo
             options={options}
@@ -61,32 +68,28 @@ function LocationAutocomplete({
                                 enabled: false,
                             },
                         ]}
-                        style={{ width: "auto", minWidth: props.style?.width }}
+                        style={{
+                            width: "auto",
+                            minWidth: props.style?.width,
+                            zIndex: 1300
+                        }}
                         placement="bottom-start"
+                    />
+                ),
+                paper: (props: any) => (
+                    <Paper
+                        {...props}
+                        elevation={0}
+                        sx={{
+                            mt: 1.5,
+                            borderRadius: '20px',
+                            border: '1px solid #e2e8f0',
+                            boxShadow: 'var(--shadow-xl)',
+                            overflow: 'hidden'
+                        }}
                     />
                 )
             }}
-            // slotProps={{
-            //     popper: {
-            //         modifiers: [
-            //             {
-            //             name: "setWidth",
-            //             enabled: true,
-            //             phase: "beforeWrite",
-            //             fn: ({ state }) => {
-            //                 state.styles.popper.width = "500px"; // force override
-            //             },
-            //             },
-            //         ],
-            //     },
-            //     // listbox: {
-            //     //     style: {
-            //     //         maxHeight: '200px',
-            //     //         // minWidth: '280px',
-            //     //         width: 500,
-            //     //         border: '2px solid red'
-            //     // }}
-            // }}
             renderOption={(props, option) => {
                 const isParentCity = option.subType === "CITY" && option.groupData && option.groupData.length > 0;
                 const isChildAirport = option.subType === "AIRPORT";
@@ -98,84 +101,116 @@ function LocationAutocomplete({
                         key={key}
                         {...restProps}
                         style={{
-                            paddingLeft: isChildAirport ? '20px' : '12px',
-                            paddingTop: '6px',
-                            paddingBottom: '6px',
-                            fontSize: '0.875rem',
+                            paddingLeft: isChildAirport ? '24px' : '16px',
+                            paddingTop: '10px',
+                            paddingBottom: '10px',
+                            fontSize: '0.95rem',
                             display: 'flex',
                             alignItems: 'center',
-                            gap: '6px',
-                            minHeight: '36px'
+                            gap: '12px',
+                            borderBottom: '1px solid #f8fafc',
+                            transition: 'background 0.2s ease'
                         }}
                     >
-                        {/* Icon */}
-                        <Box sx={{ display: 'flex', alignItems: 'center', minWidth: '20px' }}>
+                        {/* Icon Container */}
+                        <Box sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: '32px',
+                            height: '32px',
+                            borderRadius: '8px',
+                            bgcolor: isParentCity ? '#f1f5f9' : '#eff6ff'
+                        }}>
                             {isParentCity ? (
-                                <LocationCityIcon sx={{ fontSize: '16px', color: '#666' }} />
+                                <LocationCityIcon sx={{ fontSize: '18px', color: '#64748b' }} />
                             ) : isChildAirport ? (
-                                <FlightTakeoffIcon sx={{ fontSize: '14px', color: '#1976d2' }} />
-                            ) : null}
+                                <FlightTakeoffIcon sx={{ fontSize: '18px', color: '#3b82f6' }} />
+                            ) : (
+                                <LocationOnIcon sx={{ fontSize: '18px', color: '#ef7722' }} />
+                            )}
                         </Box>
 
-                        {/* Compact Text */}
-                        <Tooltip title={`${option.name}`}>
-                            <Box sx={{ flex: 1, overflow: 'hidden' }}>
-                                <Typography variant="body2" sx={{
-                                    fontSize: '0.875rem',
-                                    fontWeight: isParentCity ? 'bold' : 'normal',
-                                    color: isParentCity ? '#666' : 'inherit',
-                                    whiteSpace: 'nowrap',
-                                    overflow: 'hidden',
-                                    textOverflow: 'ellipsis'
-                                }}>
-                                    {isParentCity
-                                        ? `${option.name} (${option.iata})`
-                                        : `${option.iata} - ${option.name?.split(',')[0]}`
-                                    }
-                                </Typography>
-                            </Box>
-                        </Tooltip>
+                        {/* Text Content */}
+                        <Box sx={{ flex: 1, overflow: 'hidden' }}>
+                            <Typography variant="body2" sx={{
+                                fontSize: '0.95rem',
+                                fontWeight: isParentCity ? 700 : 500,
+                                color: '#1e293b',
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis'
+                            }}>
+                                {isParentCity
+                                    ? option.name
+                                    : option.name?.split(',')[0]
+                                }
+                            </Typography>
+                            <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 600 }}>
+                                {option.iata} {option.countryName ? `• ${option.countryName}` : ''}
+                            </Typography>
+                        </Box>
                     </li>
                 );
             }}
             renderInput={(params) => (
-                <TextField {...params}
-                    label={inputLabel}
-                    placeholder={placeholder}
-                    required
-                    size={size}
+                <TextField
+                    {...params}
+                    placeholder={placeholder || (type === 'from' ? "Where from?" : "Where to?")}
+                    variant="outlined"
                     sx={{
-                        transition: 'all 0.3s ease-in-out',
-                        zIndex: isOpen ? 1000 : 1,
-                        borderRadius: 1,
-                        '& .MuiAutocomplete-inputRoot': {
-                            transition: 'all 0.3s ease-in-out',
-                            minWidth: 'auto',
-                            height: size === 'small' ? { xs: '32px', sm: '40px' } : { xs: '36px', sm: '56px' },
-                            '& .MuiInputBase-input': {
-                                fontSize: fontSize || { xs: '0.65rem', sm: '1rem' },
-                                padding: size === 'small'
-                                    ? { xs: '5px 4px 5px 0', sm: '10px 4px 10px 0' }
-                                    : { xs: '8px 4px 8px 0', sm: '16px 4px 16px 0' }
+                        '& .MuiOutlinedInput-root': {
+                            height: '60px',
+                            borderRadius: '100px',
+                            px: 2.5,
+                            bgcolor: '#f8fafc',
+                            border: '1px solid #e2e8f0',
+                            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                            '&:hover': {
+                                bgcolor: '#f1f5f9',
+                                borderColor: '#cbd5e1',
+                                transform: 'translateY(-1px)'
+                            },
+                            '&.Mui-focused': {
+                                bgcolor: 'white',
+                                borderColor: '#ef7722',
+                                boxShadow: '0 0 0 4px rgba(239, 119, 34, 0.1)',
+                                transform: 'translateY(-2px)'
+                            },
+                            '& fieldset': { border: 'none' }
+                        },
+                        '& .MuiInputBase-input': {
+                            fontWeight: 600,
+                            color: '#1e293b',
+                            fontSize: '1.05rem',
+                            '&::placeholder': {
+                                color: '#94a3b8',
+                                opacity: 1,
+                                fontWeight: 500
                             }
                         }
                     }}
-                    slotProps={{
-                        input: {
-                            ...params.InputProps,
-                            startAdornment: icon ? icon : <FlightTakeoffIcon sx={{ mr: 0.5, color: "action.active", fontSize: 18 }} />,
-                            endAdornment: (
-                                <>
-                                    {loading ? <CircularProgress size={16} /> : null}
-                                    {params.InputProps.endAdornment}
-                                </>
-                            ),
-                        }
+                    InputProps={{
+                        ...params.InputProps,
+                        startAdornment: (
+                            <Box sx={{ display: 'flex', alignItems: 'center', mr: 1.5 }}>
+                                {type === 'from' ? (
+                                    <SearchIcon sx={{ color: '#94a3b8', fontSize: 24 }} />
+                                ) : (
+                                    <LocationOnIcon sx={{ color: '#ef7722', fontSize: 24 }} />
+                                )}
+                            </Box>
+                        ),
+                        endAdornment: (
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                {loading && <CircularProgress size={20} sx={{ color: '#ef7722' }} />}
+                                {params.InputProps.endAdornment}
+                            </Box>
+                        ),
                     }}
                 />
             )}
         />
     );
 }
-
 export default LocationAutocomplete;
