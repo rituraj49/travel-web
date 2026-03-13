@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Avatar,
   Box,
@@ -29,7 +29,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
-import { useAppDispatch } from "../../redux/store/hooks";
+import { useAppDispatch, useAppSelector } from "../../redux/store/hooks";
 import { setSelectedFlight } from "../../redux/slices/bookingSlice";
 import type {
   Activity,
@@ -213,6 +213,7 @@ const StepIndicator: React.FC<StepIndicatorProps> = ({ travelPackage }) => {
 const ChatBot: React.FC = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+  const { language, currency } = useAppSelector((state) => state.preferences);
 
   const [chatOpen, setChatOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -264,6 +265,36 @@ const ChatBot: React.FC = () => {
     },
     []
   );
+
+  // ── Initialise session with user preferences on first mount ──────────
+  useEffect(() => {
+    const initSession = async () => {
+      try {
+        const res = await fetch(`${CHATBOT_API_URL}/session/preferences`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ language, currency }),
+        });
+
+        if (!res.ok) throw new Error(`Server error: ${res.status}`);
+
+        const data: ChatResponse = await res.json();
+
+        // Persist the session ID returned by the server
+        if (data.session_id) {
+          sessionIdRef.current = data.session_id;
+          localStorage.setItem(CHAT_SESSION_KEY, data.session_id);
+        }
+
+      } catch (err) {
+        console.error("Failed to initialise chatbot session:", err);
+      }
+    };
+
+    initSession();
+    // Run only once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const starterPrompts = useMemo(
     () => [
