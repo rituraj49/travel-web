@@ -8,7 +8,6 @@ import {
   Select,
   MenuItem,
   IconButton,
-  Divider,
   Button
 } from "@mui/material";
 import { Add, Remove, Person } from "@mui/icons-material";
@@ -18,12 +17,11 @@ import {
   setAdults,
   setChildren,
   setInfants,
-  setFlightClass
+  setFlightClass,
 } from "../../redux/slices/flightSearchSlice";
 import { useTranslation } from "react-i18next";
 
 const TravelerAndClassSelector = () => {
-  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const { params, flightClasses, maxAdults, minAdults, maxChildren, minChildren, maxInfants, minInfants } =
     useAppSelector((state) => state.flightSearch);
@@ -57,16 +55,18 @@ const TravelerAndClassSelector = () => {
         size="small"
         value={formatTravelerText()}
         onClick={handleOpen}
-        InputProps={{
-          readOnly: true,
-          startAdornment: (
-            <Person sx={{ mr: 1, color: "action.active", fontSize: 20 }} />
-          ),
+        slotProps={{
+          input: {
+            readOnly: true,
+            startAdornment: (
+              <Person sx={{ mr: 1, color: "#EF7722", fontSize: 24 }} />
+            ),
+          }
         }}
         sx={{
-          '& .MuiInputBase-input': {
-            cursor: 'pointer',
-          },
+          '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+          '& .MuiInputBase-root': { height: '52px', cursor: 'pointer' },
+          '& .MuiInputBase-input': { cursor: 'pointer', fontWeight: 600, color: '#1e293b' },
         }}
       />
 

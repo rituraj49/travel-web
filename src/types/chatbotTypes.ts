@@ -186,4 +186,5 @@ export interface ChatResponse {
     tool_results: ToolResult[];
     travel_package: TravelPackage | null;
     turn_meta?: TurnMeta;
+    session_id?: string;
 }

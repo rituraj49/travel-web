@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Box, Popover, TextField } from "@mui/material";
+import { Popover, TextField } from "@mui/material";
 import { DateCalendar, PickersDay } from "@mui/x-date-pickers";
 import { isAfter, isBefore, isSameDay, startOfToday } from "date-fns";
 import { formatDateRangeShort } from "../../utils/dateFormatter";
@@ -9,11 +9,11 @@ interface DateRangePickerProps {
     setStartDate: (x: any) => {};
     endDate: Date | null;
     setEndDate: (x: any) => {};
-    fontSize?: string;
+    sx?: any;
     oneWay?: boolean;
 }
 export default function DateRangePicker(
-    { startDate, setStartDate, endDate, setEndDate, fontSize, oneWay = false }: DateRangePickerProps
+    { startDate, setStartDate, endDate, setEndDate, sx, oneWay = false }: DateRangePickerProps
 ) {
     const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
     const [hoverDate, setHoverDate] = React.useState<Date | null>(null);
@@ -101,8 +101,20 @@ export default function DateRangePicker(
                 : "Select Dates"}
             </Button> */}
             <TextField
+                fullWidth
                 onClick={handleClick}
                 value={formatRange()}
+                sx={{
+                    '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+                    '& .MuiInputBase-root': { height: '52px', cursor: 'pointer' },
+                    ...sx
+                }}
+                slotProps={{
+                    input: {
+                        readOnly: true,
+                        autoComplete: 'off'
+                    }
+                }}
             />
             <Popover
                 open={open}
