@@ -55,18 +55,23 @@ const TravelerAndClassSelector = () => {
         size="small"
         value={formatTravelerText()}
         onClick={handleOpen}
+        variant="standard"
         slotProps={{
           input: {
             readOnly: true,
             startAdornment: (
-              <Person sx={{ mr: 1, color: "#EF7722", fontSize: 24 }} />
+              <Person sx={{ mr: 1, color: "#EF7722", fontSize: 24, mb: '2px' }} />
             ),
+            disableUnderline: true,
           }
         }}
         sx={{
-          '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
-          '& .MuiInputBase-root': { height: '52px', cursor: 'pointer' },
+          '& .MuiInputBase-root': { height: '100%', cursor: 'pointer', outline: 'none' },
           '& .MuiInputBase-input': { cursor: 'pointer', fontWeight: 600, color: '#1e293b' },
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          px: 1,
         }}
       />
 

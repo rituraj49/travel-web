@@ -16,20 +16,11 @@ import {
   useTheme,
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useKeycloak } from "@react-keycloak/web";
 import LanguageCurrencySelector from "./LanguageCurrencySelector";
 import useClientConfig from "../config/clients/useClientConfig";
-
-const navItems = [
-  { path: "/", label: "navbar.searchFlight" },
-  { path: "/hotels", label: "navbar.hotelSearch" },
-  { path: "/cars", label: "navbar.carRental" },
-  { path: "/packages", label: "navbar.packages" },
-  { path: "/activities", label: "navbar.activities" },
-  { path: "/check-booking", label: "navbar.fetchBooking" },
-];
 
 const Navbar: React.FC = () => {
   const { t } = useTranslation();
@@ -39,7 +30,27 @@ const Navbar: React.FC = () => {
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const isMobile = useMediaQuery("(max-width:1000px)");
   const navigate = useNavigate();
+  const location = useLocation();
   const theme = useTheme();
+
+  const [scrolled, setScrolled] = React.useState(false);
+
+  React.useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const isHome = location.pathname === "/" || location.pathname === "/hotels";
+  const isTransparent = isHome && !scrolled;
+
+  const textColor = isTransparent ? "white" : "#475569";
+  const textHoverColor = isTransparent ? "rgba(255,255,255,0.8)" : "#0f172a";
+  const activeColor = isTransparent ? "white" : "#0f172a";
+  const activeBgColor = isTransparent ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.03)";
+  const hoverBgColor = isTransparent ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.05)";
 
   const toggleMobileMenu = () => setMobileOpen(!mobileOpen);
   const handleNavigation = (item: { label: string; path: string }) => {
@@ -69,49 +80,13 @@ const Navbar: React.FC = () => {
       </Box>
 
       <List sx={{ py: 2 }}>
-        {navItems.map((item) => (
-          <ListItem key={item.label} disablePadding sx={{ mx: 1, mb: 0.5 }}>
-            <ListItemButton
-              onClick={() => handleNavigation(item)}
-              sx={{
-                borderRadius: 2,
-                backgroundColor: selected === item.label ? `${theme.palette.primary.main}15` : 'transparent',
-                border: 'none !important',
-                outline: 'none !important',
-                boxShadow: 'none !important',
-                transition: 'all 0.2s ease-in-out',
-                '&:focus': {
-                  border: 'none !important',
-                  outline: 'none !important',
-                  boxShadow: 'none !important',
-                },
-                '&:hover': {
-                  backgroundColor: `${theme.palette.primary.main}10`,
-                  border: 'none !important',
-                  outline: 'none !important',
-                  boxShadow: 'none !important',
-                }
-              }}
-            >
-              <ListItemText
-                primary={t(item.label)}
-                primaryTypographyProps={{
-                  sx: {
-                    fontWeight: selected === item.label ? 600 : 500,
-                    color: selected === item.label ? theme.palette.primary.main : theme.palette.text.primary,
-                    fontSize: '16px'
-                  },
-                }}
-              />
-            </ListItemButton>
-          </ListItem>
-        ))}
+        {/* Navigation items moved to search bar */}
       </List>
 
       <Box sx={{ p: 3, mt: 'auto' }}>
         <Stack spacing={2}>
           <Box sx={{ display: 'flex', justifyContent: 'center', mb: 1 }}>
-            <LanguageCurrencySelector />
+            <LanguageCurrencySelector isTransparent={false} />
           </Box>
           <Button onClick={handleLoginLogout} variant="text" fullWidth sx={{ py: 1.5, fontSize: '16px', fontWeight: 500, border: 'none' }}>
             {t("navbar.signIn")}
@@ -129,69 +104,45 @@ const Navbar: React.FC = () => {
       <AppBar
         position="fixed"
         elevation={0}
+        color="transparent"
         sx={{
           top: 0,
           left: 0,
           right: 0,
           zIndex: 1100,
-          backgroundColor: 'rgba(255, 255, 255, 0.8)',
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
-          borderBottom: '1px solid rgba(0, 0, 0, 0.05)',
+          background: isTransparent ? 'transparent !important' : 'rgba(255, 255, 255, 0.9) !important',
+          backdropFilter: isTransparent ? 'none' : 'blur(12px)',
+          WebkitBackdropFilter: isTransparent ? 'none' : 'blur(12px)',
+          borderBottom: isTransparent ? 'none' : '1px solid rgba(0, 0, 0, 0.05)',
+          boxShadow: 'none !important',
           px: { xs: 2.5, md: 6 },
           transition: 'all 0.3s ease'
         }}
       >
         <Toolbar disableGutters sx={{ justifyContent: "space-between", minHeight: '80px !important' }}>
           {/* Logo */}
-          <Logo onClick={() => navigate("/")} />
+          <Box sx={{ cursor: 'pointer', filter: isTransparent ? 'brightness(0) invert(1)' : 'none', transition: 'filter 0.3s ease' }}>
+            <Logo onClick={() => navigate("/")} />
+          </Box>
 
-          {/* Center nav for desktop */}
+          {/* Center nav for desktop - Removed items per user request */}
           {!isMobile && (
-            <Box sx={{ flexGrow: 1, display: "flex", justifyContent: "center" }}>
-              <Stack direction="row" spacing={1}>
-                {navItems.map((item) => (
-                  <Button
-                    key={item.label}
-                    onClick={() => handleNavigation(item)}
-                    disableRipple
-                    sx={{
-                      color: selected === item.label ? '#0f172a' : '#64748b',
-                      fontWeight: selected === item.label ? 700 : 500,
-                      textTransform: "none",
-                      fontSize: "15px",
-                      px: 2.5,
-                      py: 1,
-                      borderRadius: '12px',
-                      backgroundColor: selected === item.label ? 'rgba(0,0,0,0.03)' : 'transparent',
-                      transition: 'all 0.2s ease',
-                      "&:hover": {
-                        color: '#0f172a',
-                        backgroundColor: 'rgba(0,0,0,0.05)',
-                        transform: 'translateY(-1px)'
-                      },
-                    }}
-                  >
-                    {t(item.label)}
-                  </Button>
-                ))}
-              </Stack>
-            </Box>
+            <Box sx={{ flexGrow: 1 }} />
           )}
 
           {/* Right side Actions */}
           {!isMobile && (
             <Stack direction="row" spacing={2} alignItems="center">
-              <LanguageCurrencySelector />
+              <LanguageCurrencySelector isTransparent={isTransparent} />
               {!keycloak?.authenticated ? (
                 <>
                   <Button
                     onClick={handleLoginLogout}
                     sx={{
                       fontWeight: 600,
-                      color: '#475569',
+                      color: textColor,
                       textTransform: 'none',
-                      '&:hover': { color: '#0f172a', bgcolor: 'transparent' }
+                      '&:hover': { color: textHoverColor, bgcolor: hoverBgColor, borderRadius: '8px' }
                     }}
                   >
                     {t("navbar.signIn")}
@@ -220,8 +171,8 @@ const Navbar: React.FC = () => {
                 </>
               ) : (
                 <Stack direction="row" spacing={2} alignItems="center">
-                  <Typography variant="body2" sx={{ fontWeight: 600, color: '#475569' }}>
-                    {t("navbar.welcome")}, <Box component="span" sx={{ color: '#0f172a' }}>{keycloak?.tokenParsed?.name || t("navbar.guest")}</Box>
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: textColor }}>
+                    {t("navbar.welcome")}, <Box component="span" sx={{ color: activeColor }}>{keycloak?.tokenParsed?.name || t("navbar.guest")}</Box>
                   </Typography>
                   <Button
                     variant="outlined"
@@ -231,7 +182,9 @@ const Navbar: React.FC = () => {
                       textTransform: 'none',
                       borderWidth: '2px',
                       px: 3,
-                      '&:hover': { borderWidth: '2px' }
+                      color: activeColor,
+                      borderColor: activeBgColor,
+                      '&:hover': { borderWidth: '2px', borderColor: activeColor, bgcolor: hoverBgColor }
                     }}
                   >
                     {t("navbar.signOut")}
@@ -249,13 +202,14 @@ const Navbar: React.FC = () => {
                 p: 1.5,
                 borderRadius: 2,
                 border: 'none',
-                backgroundColor: `${theme.palette.primary.main}10`,
+                color: activeColor,
+                backgroundColor: isTransparent ? 'rgba(255,255,255,0.1)' : `${theme.palette.primary.main}10`,
                 '&:hover': {
-                  backgroundColor: `${theme.palette.primary.main}20`,
+                  backgroundColor: isTransparent ? 'rgba(255,255,255,0.2)' : `${theme.palette.primary.main}20`,
                 }
               }}
             >
-              <MenuIcon sx={{ color: theme.palette.primary.main, fontSize: 24 }} />
+              <MenuIcon sx={{ fontSize: 24 }} />
             </IconButton>
           )}
         </Toolbar>
@@ -292,7 +246,7 @@ const Navbar: React.FC = () => {
       </Drawer>
 
       {/* Spacer for fixed navbar */}
-      <Box sx={{ height: '72px' }} />
+      {!isHome && <Box sx={{ height: '72px' }} />}
     </>
   );
 };

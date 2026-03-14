@@ -16,6 +16,14 @@ import ChatBot from '../components/chatbot/Chatbot'
 import HotelSearchResults from '../pages/hotel/HotelSearchResults'
 import HotelBookingPage from '../pages/hotel/HotelBookingPage'
 import HotelBooking from '../pages/hotel/HotelBooking'
+import About from '../pages/About'
+import Careers from '../pages/Careers'
+import Press from '../pages/Press'
+import Blog from '../pages/Blog'
+import HelpCenter from '../pages/HelpCenter'
+import Terms from '../pages/Terms'
+import Privacy from '../pages/Privacy'
+import Contact from '../pages/Contact'
 
 function UserRoutes() {
     return (
@@ -23,7 +31,12 @@ function UserRoutes() {
             <Routes>
                 <Route element={<Layout />}>
                     <Route path="/" element={<Home searchType='flights' />} />
-                    <Route path="/hotels" element={<Home searchType='hotels' />} />
+                    <Route path="hotels">
+                        <Route index element={<Home searchType='hotels' />} />
+                        <Route path="results" element={<HotelSearchResults />} />
+                        <Route path="confirmation" element={<HotelBookingPage />} />
+                        <Route path="booking" element={<HotelBooking />} />
+                    </Route>
                     <Route path="profile" element={<UserProfile />} />
                     <Route path="registration" element={<UserRegistration />} />
                     <Route path="results" element={<Results />} />
@@ -31,11 +44,14 @@ function UserRoutes() {
                     <Route path="confirmation" element={<Confirmation />} />
                     <Route path="activities" element={<Activities />} />
                     <Route path="check-booking" element={<CheckBooking />} />
-                    <Route path="hotels">
-                        <Route path="results" element={<HotelSearchResults />} />
-                        <Route path="confirmation" element={<HotelBookingPage />} />
-                        <Route path="booking" element={<HotelBooking />} />
-                    </Route>
+                    <Route path="about" element={<About />} />
+                    <Route path="careers" element={<Careers />} />
+                    <Route path="press" element={<Press />} />
+                    <Route path="blog" element={<Blog />} />
+                    <Route path="help" element={<HelpCenter />} />
+                    <Route path="terms" element={<Terms />} />
+                    <Route path="privacy" element={<Privacy />} />
+                    <Route path="contact" element={<Contact />} />
                     <Route path="payment">
                         <Route path="redirect" element={<PaymentRedirect />} />
                         <Route path="return" element={<PaymentReturn />} />
@@ -43,6 +59,7 @@ function UserRoutes() {
                     </Route>
                 </Route>
             </Routes>
+
 
             <ChatBot />
         </>

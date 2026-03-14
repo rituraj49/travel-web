@@ -157,28 +157,17 @@ function LocationAutocomplete({
                 <TextField
                     {...params}
                     placeholder={placeholder || (type === 'from' ? "Where from?" : "Where to?")}
-                    variant="outlined"
+                    variant="standard"
                     sx={{
-                        '& .MuiOutlinedInput-root': {
-                            height: '60px',
-                            borderRadius: '100px',
-                            px: 2.5,
-                            bgcolor: '#f8fafc',
-                            border: '1px solid #e2e8f0',
+                        '& .MuiInputBase-root': {
+                            height: '56px',
+                            px: 1.5,
                             transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                            '&:hover': {
-                                bgcolor: '#f1f5f9',
-                                borderColor: '#cbd5e1',
-                                transform: 'translateY(-1px)'
-                            },
-                            '&.Mui-focused': {
-                                bgcolor: 'white',
-                                borderColor: '#ef7722',
-                                boxShadow: '0 0 0 4px rgba(239, 119, 34, 0.1)',
-                                transform: 'translateY(-2px)'
-                            },
                             '& fieldset': { border: 'none' }
                         },
+                        '& .MuiInput-underline:before': { borderBottom: 'none' },
+                        '& .MuiInput-underline:after': { borderBottom: 'none' },
+                        '& .MuiInput-underline:hover:not(.Mui-disabled):before': { borderBottom: 'none' },
                         '& .MuiInputBase-input': {
                             fontWeight: 600,
                             color: '#1e293b',

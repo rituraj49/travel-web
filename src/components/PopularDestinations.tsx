@@ -65,21 +65,21 @@ function PopularDestinations() {
   ];
 
   return (
-    <Container maxWidth="xl" sx={{ pt: 0, pb: 6 }}>
-      <Box sx={{ mb: 6, textAlign: 'left' }}>
+    <Container maxWidth="xl" sx={{ pt: 0, pb: 2 }}>
+      <Box sx={{ mb: 3, textAlign: 'left' }}>
         <Typography
           variant="h4"
           sx={{
             fontWeight: 800,
             color: '#0f172a',
-            mb: 1.5,
+            mb: 0.8,
             letterSpacing: '-0.02em',
-            fontSize: { xs: '1.75rem', md: '2.5rem' }
+            fontSize: { xs: '1.5rem', md: '2rem' }
           }}
         >
           {t('destinations.popularDestinations')}
         </Typography>
-        <Typography variant="body1" sx={{ color: '#64748b', fontWeight: 500, fontSize: '1.1rem' }}>
+        <Typography variant="body2" sx={{ color: '#64748b', fontWeight: 500 }}>
           {t('destinations.discoverPlaces')}
         </Typography>
       </Box>
@@ -93,7 +93,7 @@ function PopularDestinations() {
           lg: 'repeat(4, 1fr)',
           xl: 'repeat(6, 1fr)'
         },
-        gap: 4
+        gap: 2.5
       }}>
         {destinations.map((destination, index) => (
           <Card
@@ -124,7 +124,7 @@ function PopularDestinations() {
             }}
           >
             {/* Image Section */}
-            <Box sx={{ position: 'relative', overflow: 'hidden', height: 260 }}>
+            <Box sx={{ position: 'relative', overflow: 'hidden', height: 200 }}>
               <CardMedia
                 component="img"
                 className="destination-image"
@@ -156,7 +156,7 @@ function PopularDestinations() {
                   bottom: 0,
                   left: 0,
                   right: 0,
-                  p: 3,
+                  p: 2,
                   zIndex: 2,
                   transition: 'transform 0.4s ease'
                 }}
@@ -167,7 +167,7 @@ function PopularDestinations() {
                     color: 'white',
                     fontWeight: 800,
                     mb: 0.5,
-                    fontSize: '1.4rem'
+                    fontSize: '1.15rem'
                   }}
                 >
                   {destination.name}
@@ -185,11 +185,11 @@ function PopularDestinations() {
               </Box>
             </Box>
 
-            <CardContent sx={{ p: 3, bgcolor: 'white' }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+            <CardContent sx={{ p: 2, bgcolor: 'white' }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
                 <Box>
                   <Typography variant="body2" sx={{ color: '#64748b', fontWeight: 600, mb: 0.5 }}>Starting from</Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 800, color: '#EF7722' }}>{destination.price}</Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 800, color: '#EF7722' }}>{destination.price}</Typography>
                 </Box>
                 <Button
                   size="small"

@@ -1,5 +1,13 @@
 import React, { useState } from "react";
 import { Box, Button, Typography, Paper, CircularProgress, Stack, ButtonGroup } from "@mui/material";
+import {
+  FlightRounded,
+  HotelRounded,
+  DirectionsCarRounded,
+  LuggageRounded,
+  LocalActivityRounded,
+  AssignmentRounded,
+} from "@mui/icons-material";
 import LocationAutocomplete from "../commons/LocationAutocomplete";
 import { useAppDispatch, useAppSelector } from "../../redux/store/hooks";
 import {
@@ -113,91 +121,145 @@ function FlightSearchBar() {
   };
 
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: { xs: 3, md: 4.5 },
-        borderRadius: '32px',
-        bgcolor: "white",
-        maxWidth: "1200px",
-        width: "100%",
-        boxShadow: 'var(--shadow-2xl)',
-        border: '1px solid rgba(0,0,0,0.04)',
-        position: "relative",
-        zIndex: 2,
-      }}
-    >
-      <Box sx={{ position: "relative" }}>
-        <Stack spacing={4}>
-          {/* Header with Type Selector */}
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: { xs: 'column', sm: 'row' },
-              alignItems: { sm: 'center' },
-              justifyContent: 'space-between',
-              gap: 2
-            }}
-          >
-            <ButtonGroup
-              variant="text"
-              sx={{
-                bgcolor: '#f1f5f9',
-                p: 0.5,
-                borderRadius: '100px',
-                border: 'none',
-                '& .MuiButtonGroup-middleButton': { border: 'none' },
-                '& .MuiButtonGroup-lastButton': { border: 'none' },
-                '& .MuiButtonGroup-firstButton': { border: 'none' }
-              }}
-            >
-              {[
-                { id: 'roundTrip', label: 'Round Trip' },
-                { id: 'oneWay', label: 'One Way' },
-                { id: 'multiCity', label: 'Multi City' }
-              ].map((type) => (
-                <Button
-                  key={type.id}
-                  onClick={() => setFlightType(type.id)}
-                  sx={{
-                    borderRadius: '100px',
-                    px: 3,
-                    py: 1,
-                    textTransform: 'none',
-                    fontWeight: 700,
-                    color: flightType === type.id ? 'white' : '#64748b',
-                    bgcolor: flightType === type.id ? '#EF7722' : 'transparent',
-                    '&:hover': {
-                      bgcolor: flightType === type.id ? '#EF7722' : 'rgba(0,0,0,0.05)',
-                    },
-                    transition: 'all 0.3s ease'
-                  }}
-                >
-                  {type.label}
-                </Button>
-              ))}
-            </ButtonGroup>
+    <Box sx={{ width: "100%", maxWidth: "1200px", mx: "auto", position: "relative", zIndex: 2 }}>
+      {/* Main Form Card */}
+      <Paper
+        elevation={0}
+        sx={{
+          borderRadius: { xs: "24px", md: "32px" },
+          bgcolor: "white",
+          width: "100%",
+          boxShadow: "0 24px 48px rgba(0,0,0,0.08)",
+          position: "relative",
+          overflow: "hidden"
+        }}
+      >
+        {/* Main Navigation Tabs */}
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: { xs: "flex-start", md: "center" },
+            overflowX: "auto",
+            "&::-webkit-scrollbar": { display: "none" },
+            borderBottom: "1px solid #e2e8f0",
+          }}
+        >
+          {[
+            { id: "flights", path: "/", label: "navbar.searchFlight", icon: <FlightRounded sx={{ fontSize: 26, transform: 'rotate(45deg)' }} /> },
+            { id: "hotels", path: "/hotels", label: "navbar.hotelSearch", icon: <HotelRounded sx={{ fontSize: 26 }} /> },
+            { id: "cars", path: "/cars", label: "navbar.carRental", icon: <DirectionsCarRounded sx={{ fontSize: 26 }} /> },
+            { id: "packages", path: "/packages", label: "navbar.packages", icon: <LuggageRounded sx={{ fontSize: 26 }} /> },
+            { id: "activities", path: "/activities", label: "navbar.activities", icon: <LocalActivityRounded sx={{ fontSize: 26 }} /> },
+            { id: "bookings", path: "/check-booking", label: "navbar.fetchBooking", icon: <AssignmentRounded sx={{ fontSize: 26 }} /> },
+          ].map((tab) => {
+            const isActive = tab.id === "flights";
+            return (
+              <Box
+                key={tab.id}
+                onClick={() => navigate(tab.path)}
+                sx={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  px: { xs: 3, md: 4 },
+                  pt: 2.5,
+                  pb: 1.5,
+                  cursor: "pointer",
+                  color: isActive ? "#007BFF" : "#64748b",
+                  position: "relative",
+                  "&:after": {
+                    content: '""',
+                    position: "absolute",
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    height: "3px",
+                    bgcolor: isActive ? "#007BFF" : "transparent",
+                    transition: "background-color 0.2s ease",
+                  },
+                  "&:hover": {
+                    color: isActive ? "#007BFF" : "#0f172a",
+                  },
+                  transition: "color 0.2s ease",
+                }}
+              >
+                <Box sx={{ mb: 0.5, display: 'flex' }}>{tab.icon}</Box>
+                <Typography sx={{ fontWeight: isActive ? 700 : 500, fontSize: "1rem", whiteSpace: "nowrap" }}>
+                  {t(tab.label)}
+                </Typography>
+              </Box>
+            );
+          })}
+        </Box>
 
-            <TravelerAndClassSelector />
+        <Stack spacing={3.5} sx={{ p: { xs: 3, md: 4 } }}>
+          {/* Trip Type Selector */}
+          <Box sx={{ display: "flex", alignItems: "center", gap: 4 }}>
+            {[
+              { id: "roundTrip", label: "Round Trip" },
+              { id: "oneWay", label: "One Way" },
+              { id: "multiCity", label: "Multi City" },
+            ].map((type) => (
+              <Typography
+                key={type.id}
+                onClick={() => setFlightType(type.id)}
+                sx={{
+                  cursor: "pointer",
+                  fontWeight: flightType === type.id ? 800 : 500,
+                  fontSize: "0.95rem",
+                  color: flightType === type.id ? "#0f172a" : "#64748b",
+                  position: "relative",
+                  transition: "all 0.2s ease",
+                  "&:after": {
+                    content: '""',
+                    position: "absolute",
+                    bottom: -8,
+                    left: 0,
+                    width: flightType === type.id ? "100%" : "0%",
+                    height: "3px",
+                    bgcolor: "#EF7722",
+                    borderRadius: "4px",
+                    transition: "width 0.3s ease",
+                  },
+                  "&:hover": { color: "#0f172a" },
+                }}
+              >
+                {type.label}
+              </Typography>
+            ))}
           </Box>
 
-          <Box sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: '1fr 1fr 1.2fr 0.8fr' },
-            gap: 2,
-            alignItems: 'center'
-          }}>
-            {/* Location Inputs Group */}
-            <Box sx={{
-              display: 'flex',
-              gap: 2,
-              gridColumn: { md: 'span 2' },
-              bgcolor: '#f8fafc',
-              p: 1,
-              borderRadius: '100px',
-              border: '1px solid #e2e8f0'
-            }}>
-              <Box sx={{ flex: 1 }}>
+          {/* Search Inputs Grid */}
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: { xs: "1fr", lg: "1.4fr 1.4fr 1.2fr 1.2fr auto" },
+              gap: { xs: 2, lg: 1.5 },
+              alignItems: "center",
+            }}
+          >
+            {/* Location Input Wrapper */}
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: { xs: "column", sm: "row" },
+                gap: 1.5,
+                gridColumn: { lg: "span 2" },
+                position: "relative",
+              }}
+            >
+              <Box
+                sx={{
+                  flex: 1,
+                  bgcolor: "#f8fafc",
+                  p: 0.5,
+                  borderRadius: "16px",
+                  border: "1px solid #e2e8f0",
+                  transition: "all 0.2s ease",
+                  "&:focus-within": { borderColor: "#EF7722", bgcolor: "#fff", boxShadow: "0 0 0 4px rgba(239, 119, 34, 0.1)" },
+                }}
+              >
                 <LocationAutocomplete
                   options={fromSuggestions}
                   onChange={(_: React.SyntheticEvent, newVal: any) => handleLocationChange(newVal, "from")}
@@ -208,7 +270,46 @@ function FlightSearchBar() {
                   type="from"
                 />
               </Box>
-              <Box sx={{ flex: 1 }}>
+
+              {/* Swap Button Mock */}
+              <Box
+                className="hide-mobile"
+                sx={{
+                  position: "absolute",
+                  left: "50%",
+                  top: "50%",
+                  transform: "translate(-50%, -50%)",
+                  zIndex: 2,
+                  bgcolor: "white",
+                  borderRadius: "50%",
+                  border: "1px solid #e2e8f0",
+                  width: 36,
+                  height: 36,
+                  display: { xs: "none", sm: "flex" },
+                  alignItems: "center",
+                  justifyContent: "center",
+                  cursor: "pointer",
+                  boxShadow: "0 4px 12px rgba(0,0,0,0.06)",
+                  "&:hover": { borderColor: "#EF7722", color: "#EF7722" },
+                  transition: "all 0.2s ease"
+                }}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M7 16V4M7 4L3 8M7 4L11 8M17 8V20M17 20L21 16M17 20L13 16" />
+                </svg>
+              </Box>
+
+              <Box
+                sx={{
+                  flex: 1,
+                  bgcolor: "#f8fafc",
+                  p: 0.5,
+                  borderRadius: "16px",
+                  border: "1px solid #e2e8f0",
+                  transition: "all 0.2s ease",
+                  "&:focus-within": { borderColor: "#EF7722", bgcolor: "#fff", boxShadow: "0 0 0 4px rgba(239, 119, 34, 0.1)" },
+                }}
+              >
                 <LocationAutocomplete
                   options={toSuggestions}
                   onChange={(_: React.SyntheticEvent, newVal: any) => handleLocationChange(newVal, "to")}
@@ -221,16 +322,19 @@ function FlightSearchBar() {
               </Box>
             </Box>
 
-            <Box sx={{
-              gridColumn: { xs: 'span 1', md: 'auto' },
-              bgcolor: '#f8fafc',
-              p: 1,
-              borderRadius: '100px',
-              border: '1px solid #e2e8f0',
-              height: '52px',
-              display: 'flex',
-              alignItems: 'center'
-            }}>
+            <Box
+              sx={{
+                bgcolor: "#f8fafc",
+                p: { xs: 1.5, md: 0.5 },
+                borderRadius: "16px",
+                border: "1px solid #e2e8f0",
+                height: { xs: "auto", md: "56px" },
+                display: "flex",
+                alignItems: "center",
+                transition: "all 0.2s ease",
+                "&:focus-within": { borderColor: "#EF7722", bgcolor: "#fff", boxShadow: "0 0 0 4px rgba(239, 119, 34, 0.1)" },
+              }}
+            >
               <DateRangePicker
                 startDate={params.departureDate}
                 setStartDate={(date) => dispatch(setDepartureDate(date))}
@@ -239,36 +343,55 @@ function FlightSearchBar() {
               />
             </Box>
 
-            <Box>
-              <Button
-                variant="contained"
-                fullWidth
-                className="button-press"
-                onClick={handleSearch}
-                disabled={!params.from || !params.to || !params.departureDate || loading}
-                sx={{
-                  height: "60px",
-                  borderRadius: '100px',
-                  textTransform: "none",
-                  fontSize: "1.1rem",
-                  fontWeight: 800,
-                  bgcolor: '#EF7722',
-                  boxShadow: 'var(--shadow-primary)',
-                  '&:hover': {
-                    bgcolor: '#d6651a',
-                    boxShadow: '0 12px 24px rgba(239, 119, 34, 0.4)',
-                    transform: 'translateY(-2px)'
-                  },
-                  transition: 'all 0.3s ease'
-                }}
-              >
-                {loading ? <CircularProgress size={24} color="inherit" /> : 'Search Flights'}
-              </Button>
+            <Box
+              sx={{
+                bgcolor: "#f8fafc",
+                borderRadius: "16px",
+                border: "1px solid #e2e8f0",
+                height: { xs: "56px", md: "56px" },
+                display: "flex",
+                alignItems: "center",
+                transition: "all 0.2s ease",
+                "&:focus-within": { borderColor: "#EF7722", bgcolor: "#fff", boxShadow: "0 0 0 4px rgba(239, 119, 34, 0.1)" },
+              }}
+            >
+              <TravelerAndClassSelector />
             </Box>
+
+            <Button
+              variant="contained"
+              onClick={handleSearch}
+              disabled={!params.from || !params.to || !params.departureDate || loading}
+              sx={{
+                height: { xs: "56px", md: "56px" },
+                px: 4,
+                borderRadius: "16px",
+                textTransform: "none",
+                fontSize: "1.05rem",
+                fontWeight: 800,
+                bgcolor: "#EF7722",
+                color: "#fff",
+                boxShadow: "0 8px 24px rgba(239, 119, 34, 0.3)",
+                whiteSpace: "nowrap",
+                "&:hover": {
+                  bgcolor: "#d6651a",
+                  boxShadow: "0 12px 32px rgba(239, 119, 34, 0.4)",
+                  transform: "translateY(-2px)",
+                },
+                "&:disabled": {
+                  bgcolor: "#cbd5e1",
+                  color: "#94a3b8",
+                  boxShadow: "none",
+                },
+                transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+              }}
+            >
+              {loading ? <CircularProgress size={24} color="inherit" /> : 'Search'}
+            </Button>
           </Box>
         </Stack>
-      </Box>
-    </Paper>
+      </Paper>
+    </Box>
   );
 }
 

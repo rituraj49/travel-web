@@ -106,9 +106,14 @@ export default function DateRangePicker(
                 value={formatRange()}
                 sx={{
                     '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
-                    '& .MuiInputBase-root': { height: '52px', cursor: 'pointer' },
+                    '& .MuiInputBase-root': { height: '100%', cursor: 'pointer', outline: 'none' },
+                    '& .MuiInput-underline:before': { borderBottom: 'none' },
+                    '& .MuiInput-underline:after': { borderBottom: 'none' },
+                    '& .MuiInput-underline:hover:not(.Mui-disabled):before': { borderBottom: 'none' },
+                    '& .MuiInputBase-input': { fontWeight: 600, color: '#1e293b', textAlign: 'center' },
                     ...sx
                 }}
+                variant="standard"
                 slotProps={{
                     input: {
                         readOnly: true,

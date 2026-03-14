@@ -61,7 +61,7 @@ export const theme = createTheme({
           border: 'none !important',
           outline: 'none !important',
           '&:hover': {
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+            boxShadow: '0 2px 8px rgba(154, 105, 48, 0.15)',
           },
         },
         contained: {
