@@ -29,7 +29,7 @@ import {
     setCurrency,
     setResidenceCountry,
     setGuests,
-    setRoomsQuantity
+    setRoomQuantity
 } from "../../redux/slices/hotelSearchSlice";
 import { useNavigate } from "react-router-dom";
 import { createDebouncedFetcher } from "../../utils";
@@ -399,39 +399,28 @@ function HotelSearchBar() {
                                 />
                             </Box>
 
-                            {/* Rooms */}
-                            <Box
-                                sx={{
-                                    bgcolor: "#f8fafc",
-                                    p: 0.5,
-                                    borderRadius: "16px",
-                                    border: "1px solid #e2e8f0",
-                                    height: "56px",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    px: 2,
-                                    transition: "all 0.2s ease",
-                                    "&:focus-within": { borderColor: "#EF7722", bgcolor: "#fff", boxShadow: "0 0 0 4px rgba(239, 119, 34, 0.1)" },
-                                }}
-                            >
-                                <TextField
-                                    type="number"
-                                    value={params.roomsQuantity}
-                                    onChange={(e) => dispatch(setRoomsQuantity(Number(e.target.value)))}
-                                    size="small"
-                                    fullWidth
-                                    placeholder={t("hotelSearch.rooms")}
-                                    variant="standard"
-                                    InputProps={{ disableUnderline: true }}
-                                    sx={{
-                                        '& .MuiInputBase-input': {
-                                            fontSize: '0.95rem',
-                                            fontWeight: 600,
-                                            color: '#0f172a',
-                                        },
-                                    }}
-                                />
-                            </Box>
+                    <Box sx={{
+                        flex: { xs: "1 1 45%", sm: "0 0 100px" },
+                        minWidth: { xs: "45%", sm: "100px" }
+                    }}>
+                        <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
+                            {/* {t("Guests")} */}
+                            {t("hotelSearch.rooms")}
+                        </Typography>
+                        <TextField
+                            type="number"
+                            value={params.roomQuantity}
+                            onChange={(e) => dispatch(setRoomQuantity(Number(e.target.value)))}
+                            size="small"
+                            fullWidth
+                            sx={{
+                                '& .MuiInputBase-input': {
+                                    fontSize: inputFontSize,
+                                    padding: { xs: '5px 8px', sm: '10px 14px' }
+                                }
+                            }}
+                        />
+                    </Box>
 
                             {/* Search Button */}
                             <Button
