@@ -23,7 +23,7 @@ const initialState: HotelSearchState = {
         checkInDate: "",
         checkOutDate: "",
         residenceCountry: "",
-        roomsQuantity: 1,
+        roomQuantity: 1,
         priceRange: "",
         currency: "",
         bestRateOnly: true,
@@ -106,8 +106,8 @@ const hotelSearchSlice = createSlice({
         setResidenceCountry(state, action: PayloadAction<string>) {
             state.params.residenceCountry = action.payload;
         },
-        setRoomsQuantity(state, action: PayloadAction<number>) {
-            state.params.roomsQuantity = action.payload;
+        setRoomQuantity(state, action: PayloadAction<number>) {
+            state.params.roomQuantity = action.payload;
         },
         setPriceRange(state, action: PayloadAction<string>) {
             state.params.priceRange = action.payload;
@@ -175,7 +175,7 @@ export const {
     setCheckInDate,
     setCheckOutDate,
     setResidenceCountry,
-    setRoomsQuantity,
+    setRoomQuantity,
     setPriceRange,
     setCurrency,
     setBestRateOnly,

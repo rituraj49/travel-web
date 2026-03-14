@@ -35,6 +35,7 @@ function FlightSearchBar() {
   const navigate = useNavigate();
   const { params, loading, fromInput, fromSuggestions, fromLoading, toInput, toSuggestions, toLoading } =
     useAppSelector((state) => state.flightSearch);
+  const { language, currency } = useAppSelector((state) => state.preferences)
 
   const [tripType, setTripType] = useState("roundtrip");
 
@@ -113,7 +114,7 @@ function FlightSearchBar() {
       infants: params.infants.toString(),
       travelClass: params.flightClass,
       maxPrice: '140000',
-      currencyCode: 'INR',
+      currencyCode: currency,
       max: '5',
       nonStop: "false"
     };

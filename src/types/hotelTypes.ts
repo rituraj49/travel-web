@@ -7,7 +7,7 @@ export interface HotelSearchApiParams {
     checkInDate: string | null;
     checkOutDate: string | null;
     residenceCountry: string;
-    roomsQuantity: number;
+    roomQuantity: number;
     priceRange: string;
     currency: string;
     bestRateOnly: boolean;

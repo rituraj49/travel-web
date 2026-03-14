@@ -21,7 +21,7 @@ import {
     setCurrency,
     setResidenceCountry,
     setGuests,
-    setRoomsQuantity
+    setRoomQuantity
 } from "../../redux/slices/hotelSearchSlice";
 import { useNavigate } from "react-router-dom";
 import { createDebouncedFetcher } from "../../utils";
@@ -287,8 +287,8 @@ function HotelSearchBar() {
                         </Typography>
                         <TextField
                             type="number"
-                            value={params.roomsQuantity}
-                            onChange={(e) => dispatch(setRoomsQuantity(Number(e.target.value)))}
+                            value={params.roomQuantity}
+                            onChange={(e) => dispatch(setRoomQuantity(Number(e.target.value)))}
                             size="small"
                             fullWidth
                             sx={{
