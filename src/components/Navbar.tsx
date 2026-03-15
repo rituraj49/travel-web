@@ -136,34 +136,51 @@ const Navbar: React.FC = () => {
               <LanguageCurrencySelector isTransparent={isTransparent} />
               {!keycloak?.authenticated ? (
                 <>
+                  {/* Sign In — solid dark pill */}
                   <Button
+                    variant="contained"
                     onClick={handleLoginLogout}
                     sx={{
-                      fontWeight: 600,
-                      color: textColor,
+                      fontWeight: 700,
+                      px: 3.5,
+                      py: 1.2,
+                      borderRadius: '100px',
                       textTransform: 'none',
-                      '&:hover': { color: textHoverColor, bgcolor: hoverBgColor, borderRadius: '8px' }
+                      fontSize: '0.875rem',
+                      bgcolor: '#1a1a2e',
+                      color: '#fff',
+                      boxShadow: '0 4px 14px rgba(0,0,0,0.25)',
+                      '&:hover': {
+                        bgcolor: '#2d2d44',
+                        boxShadow: '0 8px 20px rgba(0,0,0,0.3)',
+                        transform: 'translateY(-2px)',
+                      },
+                      transition: 'all 0.3s ease',
                     }}
                   >
                     {t("navbar.signIn")}
                   </Button>
+
+                  {/* Sign Up — solid orange pill (primary CTA) */}
                   <Button
                     variant="contained"
                     onClick={handleSignup}
                     sx={{
                       fontWeight: 700,
-                      px: 4,
+                      px: 3.5,
                       py: 1.2,
                       borderRadius: '100px',
                       textTransform: 'none',
+                      fontSize: '0.875rem',
                       bgcolor: '#EF7722',
-                      boxShadow: '0 8px 16px rgba(239, 119, 34, 0.2)',
+                      color: '#fff',
+                      boxShadow: '0 6px 18px rgba(239,119,34,0.25)',
                       '&:hover': {
-                        bgcolor: '#d6651a',
-                        boxShadow: '0 12px 20px rgba(239, 119, 34, 0.3)',
-                        transform: 'translateY(-2px)'
+                        bgcolor: '#D65A0A',
+                        boxShadow: '0 10px 22px rgba(239,119,34,0.35)',
+                        transform: 'translateY(-2px)',
                       },
-                      transition: 'all 0.3s ease'
+                      transition: 'all 0.3s ease',
                     }}
                   >
                     {t("navbar.signUp")}

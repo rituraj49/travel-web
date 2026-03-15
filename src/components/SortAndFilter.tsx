@@ -9,8 +9,17 @@ import {
   Slider,
   Autocomplete,
   Chip,
-  TextField
+  TextField,
+  Divider,
+  Button,
+  ToggleButton,
+  ToggleButtonGroup,
 } from '@mui/material';
+import TuneIcon from '@mui/icons-material/Tune';
+import WbSunnyIcon from '@mui/icons-material/WbSunny';
+import NightsStayIcon from '@mui/icons-material/NightsStay';
+import LightModeIcon from '@mui/icons-material/LightMode';
+import WbTwilightIcon from '@mui/icons-material/WbTwilight';
 import { getNestedValue } from '../utils/commons';
 import TimeSlider from './commons/TimeSlider';
 
@@ -40,6 +49,13 @@ export interface SortAndFilterProps<T = any> {
   defaultSort?: SortOption<T>;
   customFilterLogic?: (data: T[], filters: Record<string, any>) => T[];
 }
+
+const departureTimeOptions = [
+  { value: 'morning', label: 'Morning', icon: <WbSunnyIcon sx={{ fontSize: 14 }} />, sub: '6am–12pm' },
+  { value: 'afternoon', label: 'Afternoon', icon: <LightModeIcon sx={{ fontSize: 14 }} />, sub: '12pm–6pm' },
+  { value: 'evening', label: 'Evening', icon: <WbTwilightIcon sx={{ fontSize: 14 }} />, sub: '6pm–12am' },
+  { value: 'night', label: 'Night', icon: <NightsStayIcon sx={{ fontSize: 14 }} />, sub: '12am–6am' },
+];
 
 function SortAndFilter<T = any>({
   data,
@@ -84,8 +100,6 @@ function SortAndFilter<T = any>({
     // Apply sorting
     if (sortBy) {
       result.sort((a, b) => {
-        // const aValue = a[sortBy.key];
-        // const bValue = b[sortBy.key];
         let aValue: any = getNestedValue(a, sortBy.key);
         let bValue: any = getNestedValue(b, sortBy.key);
 
@@ -123,8 +137,58 @@ function SortAndFilter<T = any>({
     }));
   };
 
+  const handleReset = () => {
+    setFilters({});
+    setSortBy(defaultSort || null);
+  };
+
   const renderFilterControl = (filter: FilterOption) => {
     const currentValue = filters[filter.key];
+
+    // Special rendering for departureTime — icon toggle buttons
+    if (filter.key === 'departureTime') {
+      return (
+        <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0.75 }}>
+          {departureTimeOptions.map((opt) => {
+            const isActive = currentValue === opt.value;
+            return (
+              <Box
+                key={opt.value}
+                onClick={() => handleFilterChange(filter.key, isActive ? '' : opt.value)}
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 0.25,
+                  py: 0.85,
+                  px: 0.5,
+                  borderRadius: '10px',
+                  cursor: 'pointer',
+                  border: isActive ? '1.5px solid #EF7722' : '1.5px solid #E8E8E8',
+                  bgcolor: isActive ? '#FFF5EE' : '#FAFAFA',
+                  color: isActive ? '#EF7722' : '#888',
+                  transition: 'all 0.18s ease',
+                  '&:hover': {
+                    borderColor: '#EF7722',
+                    bgcolor: '#FFF5EE',
+                    color: '#EF7722',
+                  },
+                }}
+              >
+                <Box sx={{ color: 'inherit', lineHeight: 1, display: 'flex' }}>{opt.icon}</Box>
+                <Typography sx={{ fontSize: '0.67rem', fontWeight: isActive ? 700 : 600, color: 'inherit', lineHeight: 1.1 }}>
+                  {opt.label}
+                </Typography>
+                <Typography sx={{ fontSize: '0.58rem', color: isActive ? '#EF7722' : '#BBBBBB', fontWeight: 500, lineHeight: 1 }}>
+                  {opt.sub}
+                </Typography>
+              </Box>
+            );
+          })}
+        </Box>
+      );
+    }
 
     switch (filter.type) {
       case 'select':
@@ -135,7 +199,10 @@ function SortAndFilter<T = any>({
               value={currentValue || ''}
               label={filter.label}
               onChange={(e) => handleFilterChange(filter.key, e.target.value)}
-              sx={{ borderRadius: '8px' }}
+              sx={{
+                borderRadius: '10px',
+                fontSize: '0.82rem',
+              }}
             >
               <MenuItem value="">
                 <em>All</em>
@@ -151,10 +218,35 @@ function SortAndFilter<T = any>({
 
       case 'slider':
         return (
-          <Box sx={{ px: 1 }}>
-            <Typography variant="caption" sx={{ mb: 1, display: 'block', color: 'text.secondary' }}>
-              {currentValue?.min || filter.min} - {currentValue?.max || filter.max}
-            </Typography>
+          <Box sx={{ px: 0.5 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.75 }}>
+              <Typography
+                variant="caption"
+                sx={{
+                  color: '#EF7722',
+                  fontWeight: 700,
+                  fontSize: '0.72rem',
+                  bgcolor: '#FFF5EE',
+                  px: 1, py: 0.25,
+                  borderRadius: '6px',
+                }}
+              >
+                {(currentValue?.min || filter.min)?.toLocaleString()}
+              </Typography>
+              <Typography
+                variant="caption"
+                sx={{
+                  color: '#EF7722',
+                  fontWeight: 700,
+                  fontSize: '0.72rem',
+                  bgcolor: '#FFF5EE',
+                  px: 1, py: 0.25,
+                  borderRadius: '6px',
+                }}
+              >
+                {(currentValue?.max || filter.max)?.toLocaleString()}
+              </Typography>
+            </Box>
             <Slider
               value={[currentValue?.min || filter.min || 0, currentValue?.max || filter.max || 1000]}
               onChange={(_, newValue) => {
@@ -166,10 +258,17 @@ function SortAndFilter<T = any>({
               max={filter.max || 1000}
               step={filter.step || 1}
               sx={{
-                color: 'primary.main',
+                color: '#EF7722',
                 '& .MuiSlider-thumb': {
-                  borderRadius: '8px'
-                }
+                  width: 16,
+                  height: 16,
+                  border: '2px solid #EF7722',
+                  bgcolor: '#fff',
+                  boxShadow: '0 2px 6px rgba(239,119,34,0.3)',
+                  '&:hover': { boxShadow: '0 2px 10px rgba(239,119,34,0.45)' },
+                },
+                '& .MuiSlider-track': { height: 3 },
+                '& .MuiSlider-rail': { height: 3, bgcolor: '#E8E8E8' },
               }}
             />
           </Box>
@@ -220,11 +319,12 @@ function SortAndFilter<T = any>({
                   label={option.label}
                   size="small"
                   sx={{
-                    fontSize: '0.75rem',
-                    height: 24,
-                    '& .MuiChip-deleteIcon': {
-                      fontSize: '0.875rem'
-                    }
+                    fontSize: '0.72rem',
+                    height: 22,
+                    bgcolor: '#FFF5EE',
+                    color: '#EF7722',
+                    border: '1px solid #FFCC99',
+                    '& .MuiChip-deleteIcon': { fontSize: '0.875rem', color: '#EF7722' }
                   }}
                 />
               ))
@@ -235,17 +335,13 @@ function SortAndFilter<T = any>({
                 placeholder={`Select ${filter.label.toLowerCase()}...`}
                 sx={{
                   '& .MuiOutlinedInput-root': {
-                    borderRadius: '8px',
-                    minHeight: '40px'
+                    borderRadius: '10px',
+                    minHeight: '40px',
+                    fontSize: '0.82rem',
                   }
                 }}
               />
             )}
-            sx={{
-              '& .MuiAutocomplete-inputRoot': {
-                padding: '4px 8px'
-              }
-            }}
           />
         );
 
@@ -255,42 +351,95 @@ function SortAndFilter<T = any>({
   };
 
   return (
-    <Box sx={{ p: 2, width: '100%', boxSizing: 'border-box' }}>
-      <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, color: 'text.primary' }}>
-        {title}
-      </Typography>
+    <Box sx={{ p: 2.5, width: '100%', boxSizing: 'border-box' }}>
 
-      {/* Sort Controls */}
-      <Box sx={{ mb: 2, width: '100%' }}>
-        <FormControl size="small" fullWidth>
-          <InputLabel>Sort by</InputLabel>
-          <Select
-            value={sortBy ? `${String(sortBy.key)}-${sortBy.direction}` : ''}
-            label="Sort by"
-            onChange={(e) => {
-              const [key, direction] = e.target.value.split('-');
-              const option = sortOptions.find(opt => String(opt.key) === key && opt.direction === direction);
-              if (option) handleSortChange(option);
-            }}
-            sx={{ borderRadius: '8px' }}
-          >
-            <MenuItem value="">
-              <em>Default</em>
-            </MenuItem>
-            {sortOptions.map((option) => (
-              <MenuItem key={`${String(option.key)}-${option.direction}`} value={`${String(option.key)}-${option.direction}`}>
-                {option.label} ({option.direction === 'asc' ? '↑' : '↓'})
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
+      {/* Sidebar Header */}
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2.5 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+          <TuneIcon sx={{ fontSize: 18, color: '#EF7722' }} />
+          <Typography sx={{ fontWeight: 800, fontSize: '1rem', color: '#1a1a2e' }}>
+            {title}
+          </Typography>
+        </Box>
+        <Button
+          size="small"
+          onClick={handleReset}
+          sx={{
+            fontSize: '0.72rem',
+            color: '#EF7722',
+            fontWeight: 600,
+            textTransform: 'none',
+            px: 1,
+            py: 0.25,
+            minWidth: 0,
+            borderRadius: '6px',
+            '&:hover': { bgcolor: '#FFF5EE' },
+          }}
+        >
+          Reset
+        </Button>
       </Box>
 
-      {/* Filter Controls */}
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, width: '100%' }}>
+      {/* Sort Section */}
+      <Box
+        sx={{
+          mb: 2,
+          p: 1.75,
+          bgcolor: '#FAFAFA',
+          borderRadius: '12px',
+          border: '1px solid #F0F0F0',
+        }}
+      >
+        <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#AAAAAA', textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1.25 }}>
+          Sort By
+        </Typography>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+          {sortOptions.map((option) => {
+            const key = `${String(option.key)}-${option.direction}`;
+            const isActive = sortBy ? `${String(sortBy.key)}-${sortBy.direction}` === key : false;
+            return (
+              <Box
+                key={key}
+                onClick={() => handleSortChange(option)}
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  px: 1.25,
+                  py: 0.75,
+                  borderRadius: '9px',
+                  cursor: 'pointer',
+                  bgcolor: isActive ? '#FFF5EE' : 'transparent',
+                  border: isActive ? '1.5px solid #EF7722' : '1.5px solid transparent',
+                  transition: 'all 0.15s',
+                  '&:hover': { bgcolor: '#FFF5EE', borderColor: '#EF7722' },
+                }}
+              >
+                <Typography sx={{ fontSize: '0.8rem', fontWeight: isActive ? 700 : 500, color: isActive ? '#EF7722' : '#444' }}>
+                  {option.label}
+                </Typography>
+                <Typography sx={{ fontSize: '0.8rem', color: isActive ? '#EF7722' : '#AAAAAA' }}>
+                  {option.direction === 'asc' ? '↑' : '↓'}
+                </Typography>
+              </Box>
+            );
+          })}
+        </Box>
+      </Box>
+
+      {/* Filter Sections */}
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
         {filterOptions.map((filter) => (
-          <Box key={filter.key} sx={{ width: '100%' }}>
-            <Typography variant="body2" sx={{ mb: 1, fontWeight: 500, color: 'text.primary' }}>
+          <Box
+            key={filter.key}
+            sx={{
+              p: 1.75,
+              bgcolor: '#FAFAFA',
+              borderRadius: '12px',
+              border: '1px solid #F0F0F0',
+            }}
+          >
+            <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#AAAAAA', textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1.25 }}>
               {filter.label}
             </Typography>
             {renderFilterControl(filter)}
