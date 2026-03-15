@@ -117,6 +117,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
       const response = await dispatch(bookFlight(flightOrderParams)).unwrap();
       console.log("Booking response: ", response);
 
+      navigate("/confirmation")
       setBookingResponse(response);
       setShowSuccessPage(true);
     } catch (error: any) {

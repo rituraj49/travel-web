@@ -10,7 +10,7 @@ export const theme = createTheme({
     warning: { main: '#FF9800' },
     info: { main: '#0BA6DF' },
     success: { main: '#4CAF50' },
-    divider: '#EBEBEB'
+    divider: '#EBEBEB',
   },
 
 

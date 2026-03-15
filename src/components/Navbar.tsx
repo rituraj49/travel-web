@@ -137,10 +137,11 @@ const Navbar: React.FC = () => {
               {!keycloak?.authenticated ? (
                 <>
                   <Button
+                    variant="outlined"
                     onClick={handleLoginLogout}
                     sx={{
                       fontWeight: 600,
-                      color: textColor,
+                      color: `${textColor} !important`,
                       textTransform: 'none',
                       '&:hover': { color: textHoverColor, bgcolor: hoverBgColor, borderRadius: '8px' }
                     }}

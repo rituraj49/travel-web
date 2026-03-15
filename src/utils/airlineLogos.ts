@@ -5,7 +5,7 @@ export const getAirlineLogo = (carrierCode: string): string => {
   // Using the airlinelogos.co service which provides airline logos by IATA code
   // Fallback to a generic airline icon if logo is not available
   // return `https://images.kiwi.com/airlines/64x64/${carrierCode}.png`;
-  return `/assets/airlines/${carrierCode}`;
+  return `/assets/airlines/${carrierCode}.gif`;
 };
 
 export const getAirlineLogoFallback = (carrierCode: string): string => {

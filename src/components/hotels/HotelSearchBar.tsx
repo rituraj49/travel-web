@@ -399,28 +399,28 @@ function HotelSearchBar() {
                                 />
                             </Box>
 
-                    <Box sx={{
-                        flex: { xs: "1 1 45%", sm: "0 0 100px" },
-                        minWidth: { xs: "45%", sm: "100px" }
-                    }}>
-                        <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
-                            {/* {t("Guests")} */}
-                            {t("hotelSearch.rooms")}
-                        </Typography>
-                        <TextField
-                            type="number"
-                            value={params.roomQuantity}
-                            onChange={(e) => dispatch(setRoomQuantity(Number(e.target.value)))}
-                            size="small"
-                            fullWidth
-                            sx={{
-                                '& .MuiInputBase-input': {
-                                    fontSize: inputFontSize,
-                                    padding: { xs: '5px 8px', sm: '10px 14px' }
-                                }
-                            }}
-                        />
-                    </Box>
+                            <Box sx={{
+                                flex: { xs: "1 1 45%", sm: "0 0 100px" },
+                                minWidth: { xs: "45%", sm: "100px" }
+                            }}>
+                                <Typography variant="caption" sx={{ mb: { xs: 0.15, sm: 0.5 }, fontWeight: 500, display: "block", fontSize: { xs: '0.55rem', sm: '0.75rem' } }}>
+                                    {/* {t("Guests")} */}
+                                    {t("hotelSearch.rooms")}
+                                </Typography>
+                                <TextField
+                                    type="number"
+                                    value={params.roomQuantity}
+                                    onChange={(e) => dispatch(setRoomQuantity(Number(e.target.value)))}
+                                    size="small"
+                                    fullWidth
+                                    sx={{
+                                        '& .MuiInputBase-input': {
+                                            fontSize: inputFontSize,
+                                            padding: { xs: '5px 8px', sm: '10px 14px' }
+                                        }
+                                    }}
+                                />
+                            </Box>
 
                             {/* Search Button */}
                             <Button

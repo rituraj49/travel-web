@@ -30,6 +30,7 @@ import { createDebouncedFetcher } from "../../utils";
 import DateRangePicker from "../commons/DateRangePicker";
 import TravelerAndClassSelector from "./TravelerAndClassSelector";
 import { useTranslation } from "react-i18next";
+import { theme } from "../../theme";
 
 function FlightSearchBar() {
   const { t } = useTranslation();
@@ -122,17 +123,21 @@ function FlightSearchBar() {
   };
 
   return (
-    <Box sx={{ width: "100%", maxWidth: "1200px", mx: "auto", position: "relative", zIndex: 2 }}>
+    <Box sx={{ width: "100%", maxWidth: "1400px", mx: "auto", position: "relative", zIndex: 2 }}>
       {/* Main Form Card */}
       <Paper
         elevation={0}
         sx={{
-          borderRadius: { xs: "24px", md: "32px" },
-          bgcolor: "white",
+          borderRadius: { xs: "24px", md: "20px" },
+          bgcolor: "#ffffff40",
+          // backgroundColor: "rgba(12, 23, 39, 0.6)",
+          // backdropFilter: "blur(50px)",
+          // background: "linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.6) 100%)",
+          // bgcolor: "#ffff",
           width: "100%",
           boxShadow: "0 24px 48px rgba(0,0,0,0.08)",
           position: "relative",
-          overflow: "hidden"
+          overflow: "hidden",
         }}
       >
         {/* Main Navigation Tabs */}
@@ -142,7 +147,18 @@ function FlightSearchBar() {
             justifyContent: { xs: "flex-start", md: "center" },
             overflowX: "auto",
             "&::-webkit-scrollbar": { display: "none" },
-            borderBottom: "1px solid #e2e8f0",
+            position: "relative",
+            paddingBottom: "1px",
+            "&:after": {
+              content: '""',
+              position: "absolute",
+              bottom: 0,
+              left: "50%",
+              transform: "translateX(-50%)",
+              width: "80%",
+              height: "1px",
+              bgcolor: "#e2e8f0",
+            },
           }}
         >
           {[
@@ -164,10 +180,10 @@ function FlightSearchBar() {
                   alignItems: "center",
                   justifyContent: "center",
                   px: { xs: 3, md: 4 },
-                  pt: 2.5,
-                  pb: 1.5,
+                  pt: 1,
+                  pb: 1,
                   cursor: "pointer",
-                  color: isActive ? "#007BFF" : "#64748b",
+                  color: isActive ? theme.palette.primary.main : "#ededed",
                   position: "relative",
                   "&:after": {
                     content: '""',
@@ -176,16 +192,16 @@ function FlightSearchBar() {
                     left: 0,
                     right: 0,
                     height: "3px",
-                    bgcolor: isActive ? "#007BFF" : "transparent",
+                    bgcolor: isActive ? theme.palette.primary.main : "transparent",
                     transition: "background-color 0.2s ease",
                   },
                   "&:hover": {
-                    color: isActive ? "#007BFF" : "#0f172a",
+                    color: isActive ? theme.palette.primary.dark : theme.palette.primary.main,
                   },
                   transition: "color 0.2s ease",
                 }}
               >
-                <Box sx={{ mb: 0.5, display: 'flex' }}>{tab.icon}</Box>
+                <Box sx={{ mb: 0, display: 'flex' }}>{tab.icon}</Box>
                 <Typography sx={{ fontWeight: isActive ? 700 : 500, fontSize: "1rem", whiteSpace: "nowrap" }}>
                   {t(tab.label)}
                 </Typography>
@@ -194,9 +210,9 @@ function FlightSearchBar() {
           })}
         </Box>
 
-        <Stack spacing={3.5} sx={{ p: { xs: 3, md: 4 } }}>
+        <Stack spacing={1} sx={{ px: { xs: 2 }, py: { xs: 0, md: 1 } }}>
           {/* Trip Type Selector */}
-          <Box sx={{ display: "flex", alignItems: "center", gap: 4 }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 3, }}>
             {[
               { id: "roundTrip", label: "Round Trip" },
               { id: "oneWay", label: "One Way" },
@@ -209,7 +225,7 @@ function FlightSearchBar() {
                   cursor: "pointer",
                   fontWeight: flightType === type.id ? 800 : 500,
                   fontSize: "0.95rem",
-                  color: flightType === type.id ? "#0f172a" : "#64748b",
+                  color: flightType === type.id ? "#dbdbdb" : "#bacfec",
                   position: "relative",
                   transition: "all 0.2s ease",
                   "&:after": {
@@ -219,11 +235,11 @@ function FlightSearchBar() {
                     left: 0,
                     width: flightType === type.id ? "100%" : "0%",
                     height: "3px",
-                    bgcolor: "#EF7722",
+                    bgcolor: theme.palette.primary.main,
                     borderRadius: "4px",
                     transition: "width 0.3s ease",
                   },
-                  "&:hover": { color: "#0f172a" },
+                  "&:hover": { color: theme.palette.primary.main },
                 }}
               >
                 {type.label}
@@ -235,9 +251,10 @@ function FlightSearchBar() {
           <Box
             sx={{
               display: "grid",
-              gridTemplateColumns: { xs: "1fr", lg: "1.4fr 1.4fr 1.2fr 1.2fr auto" },
-              gap: { xs: 2, lg: 1.5 },
+              gridTemplateColumns: { xs: "1fr", lg: "1.6fr 1.6fr 1fr 1.2fr auto" },
+              gap: { xs: 0.5, md: 1 },
               alignItems: "center",
+              mt: 0
             }}
           >
             {/* Location Input Wrapper */}
@@ -269,6 +286,9 @@ function FlightSearchBar() {
                   value={fromSuggestions.find((s: any) => s.iata === params.from) || null}
                   loading={fromLoading}
                   type="from"
+                  sx={{
+                    // width: "100%"
+                  }}
                 />
               </Box>
 
@@ -326,7 +346,7 @@ function FlightSearchBar() {
             <Box
               sx={{
                 bgcolor: "#f8fafc",
-                p: { xs: 1.5, md: 0.5 },
+                p: { xs: 1.5, md: 0 },
                 borderRadius: "16px",
                 border: "1px solid #e2e8f0",
                 height: { xs: "auto", md: "56px" },

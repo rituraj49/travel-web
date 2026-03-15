@@ -189,7 +189,7 @@ const heroImages = [
 ];
 
 const SLIDE_DURATION = 10000;  // how long each image stays fully visible (ms)
-const FADE_DURATION  = 1800;   // CSS transition duration (ms)
+const FADE_DURATION = 1800;   // CSS transition duration (ms)
 
 /* ═══════════════════════════════ COMPONENT ═══════════════════════════════ */
 
@@ -270,7 +270,7 @@ const Home = ({ searchType = 'flights' }: { searchType?: string }) => {
         />
 
         {/* ── Foreground content (text + search bar) ── */}
-        <Box className="fade-in-up" sx={{ textAlign: "center", mb: 2, maxWidth: "1000px", position: "relative", zIndex: 2 }}>
+        <Box className="fade-in-up" sx={{ mt: -5, textAlign: "center", mb: 2, maxWidth: "1000px", position: "relative", zIndex: 2 }}>
           <Typography
             variant="h1"
             sx={{
@@ -704,10 +704,10 @@ const Home = ({ searchType = 'flights' }: { searchType?: string }) => {
             }}
           >
             {offers.map((offer) => {
-              const Icon = offer.iconType === 'summer' ? BeachAccessRounded : 
-                           offer.iconType === 'bundle' ? TravelExploreRounded : 
-                           RedeemRounded;
-              
+              const Icon = offer.iconType === 'summer' ? BeachAccessRounded :
+                offer.iconType === 'bundle' ? TravelExploreRounded :
+                  RedeemRounded;
+
               return (
                 <Box
                   key={offer.id}
