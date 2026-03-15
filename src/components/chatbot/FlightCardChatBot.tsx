@@ -195,7 +195,7 @@ const FlightCardChatBot: React.FC<FlightCardProps> = ({ flight, index, onSelectF
           pt: 1.1,
           width: "100%",
           textTransform: "none",
-          fontWeight: 700,
+          // fontWeight: 700,
           borderRadius: 2.6,
           background: "linear-gradient(135deg, #f07a24 0%, #de5f0a 100%)",
           "&:hover": {

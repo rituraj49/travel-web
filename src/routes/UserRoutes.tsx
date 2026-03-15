@@ -24,6 +24,8 @@ import HelpCenter from '../pages/HelpCenter'
 import Terms from '../pages/Terms'
 import Privacy from '../pages/Privacy'
 import Contact from '../pages/Contact'
+import UnifiedBooking from '../pages/UnifiedBooking'
+import UnifiedBookingConfirmation from '../pages/UnifiedBookingConfirmation'
 
 function UserRoutes() {
     return (
@@ -44,6 +46,8 @@ function UserRoutes() {
                     <Route path="confirmation" element={<Confirmation />} />
                     <Route path="activities" element={<Activities />} />
                     <Route path="check-booking" element={<CheckBooking />} />
+                    <Route path="unified-booking" element={<UnifiedBooking />} />
+                    <Route path="unified-booking/confirmation" element={<UnifiedBookingConfirmation />} />
                     <Route path="about" element={<About />} />
                     <Route path="careers" element={<Careers />} />
                     <Route path="press" element={<Press />} />

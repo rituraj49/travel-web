@@ -3,6 +3,9 @@
  * Used across all chatbot components and services.
  */
 
+import type { FlightSearchApiParams } from "./flightTypes";
+import type { HotelSearchApiParams } from "./hotelTypes";
+
 // ── Flight Types ────────────────────────────────────────────────────────
 
 export interface FlightLeg {
@@ -142,12 +145,12 @@ export interface ToolResult {
 export interface TurnMeta {
     phase?: "Flight" | "Hotel" | "Activity" | "Summary" | "Conversational" | string;
     ui_mode?:
-        | "travel-discovery"
-        | "hotel-selection"
-        | "activity-planning"
-        | "package-finalization"
-        | "concierge-chat"
-        | string;
+    | "travel-discovery"
+    | "hotel-selection"
+    | "activity-planning"
+    | "package-finalization"
+    | "concierge-chat"
+    | string;
     suggested_prompts?: string[];
     progress?: {
         has_flight?: boolean;
@@ -164,6 +167,10 @@ export interface TravelPackage {
     selected_flight: Flight | null;
     selected_hotel: Hotel | null;
     selected_activities: Activity[];
+    params: {
+        flights: FlightSearchApiParams | null;
+        hotels: HotelSearchApiParams | null;
+    };
 }
 
 export interface ChatMessage {

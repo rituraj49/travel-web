@@ -4,6 +4,7 @@ import bookingReducer from "../slices/bookingSlice";
 import preferencesReducer from "../slices/preferencesSlice";
 import hotelSearchReducer from "../slices/hotelSearchSlice";
 import hotelBokingReducer from "../slices/hotelBookingSlice";
+import packageReducer from "../slices/packageSlice";
 
 export const store = configureStore({
     reducer: {
@@ -11,7 +12,8 @@ export const store = configureStore({
         booking: bookingReducer,
         preferences: preferencesReducer,
         hotelSearch: hotelSearchReducer,
-        hotelBooking: hotelBokingReducer
+        hotelBooking: hotelBokingReducer,
+        package: packageReducer,
     },
     middleware: (getDefaultMiddleware) =>
         getDefaultMiddleware({

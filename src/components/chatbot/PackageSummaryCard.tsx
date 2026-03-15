@@ -7,12 +7,14 @@ import {
   LocalActivityRounded,
 } from "@mui/icons-material";
 import type { TravelPackage } from "../../types/chatbotTypes";
+import { format } from "date-fns";
 
 interface PackageSummaryProps {
   travelPackage: TravelPackage;
   onContinueToBooking: () => void;
   canContinueToBooking: boolean;
   isRedirecting?: boolean;
+  hideContinueButton?: boolean;
 }
 
 const formatPrice = (price: string | number, currency = "INR") => {
@@ -30,6 +32,7 @@ const PackageSummaryCard: React.FC<PackageSummaryProps> = ({
   onContinueToBooking,
   canContinueToBooking,
   isRedirecting = false,
+  hideContinueButton = false,
 }) => {
   const { selected_flight, selected_hotel, selected_activities } = travelPackage;
 
@@ -78,12 +81,12 @@ const PackageSummaryCard: React.FC<PackageSummaryProps> = ({
               Flight
             </Typography>
           </Box>
-            <Box sx={{ pl: 3 }}>
-              <Typography variant="caption" sx={{ display: "block", color: "#4d6480", fontWeight: 600 }}>
-                {selected_flight.trips?.[0]?.from}
-                {" -> "}
-                {selected_flight.trips?.[0]?.to}
-              </Typography>
+          <Box sx={{ pl: 3 }}>
+            <Typography variant="caption" sx={{ display: "block", color: "#4d6480", fontWeight: 600 }}>
+              {selected_flight.trips?.[0]?.from}
+              {" -> "}
+              {selected_flight.trips?.[0]?.to}
+            </Typography>
             <Typography variant="caption" sx={{ display: "block", color: "#4d6480" }}>
               {selected_flight.trips?.[0]?.legs?.[0]?.carrierName ||
                 selected_flight.trips?.[0]?.legs?.[0]?.operatingCarrierCode ||
@@ -114,8 +117,9 @@ const PackageSummaryCard: React.FC<PackageSummaryProps> = ({
                 {selected_hotel.offers?.[0]?.checkInDate} to {selected_hotel.offers?.[0]?.checkOutDate}
               </Typography>
               <Typography variant="caption" sx={{ display: "block", color: "#0f6eae", fontWeight: 800 }}>
-                {selected_hotel.offers?.[0]?.price?.currency || "USD"}{" "}
-                {selected_hotel.offers?.[0]?.price?.total || "N/A"}
+                {/* {selected_hotel.offers?.[0]?.price?.currency || "USD"}{" "}
+                {selected_hotel.offers?.[0]?.price?.total || "N/A"} */}
+                {formatPrice(selected_hotel.offers?.[0]?.price?.total || "0", selected_hotel.offers?.[0]?.price?.currency || currency)}
               </Typography>
             </Box>
           </Box>
@@ -163,26 +167,28 @@ const PackageSummaryCard: React.FC<PackageSummaryProps> = ({
         </Typography>
       </Box>
 
-      <Box sx={{ mt: 1.4, display: "flex", justifyContent: "flex-end" }}>
-        <Button
-          variant="contained"
-          size="small"
-          onClick={onContinueToBooking}
-          disabled={!canContinueToBooking || isRedirecting}
-          sx={{
-            borderRadius: 2.4,
-            textTransform: "none",
-            px: 1.8,
-            background: "linear-gradient(135deg, rgba(9,110,180,1) 0%, rgba(14,145,220,1) 100%)",
-            fontWeight: 700,
-            "&:hover": {
-              background: "linear-gradient(135deg, rgba(8,96,157,1) 0%, rgba(10,131,201,1) 100%)",
-            },
-          }}
-        >
-          {isRedirecting ? "Redirecting" : "Continue with Package"}
-        </Button>
-      </Box>
+      {!hideContinueButton && (
+        <Box sx={{ mt: 1.4, display: "flex", justifyContent: "flex-end" }}>
+          <Button
+            variant="contained"
+            size="small"
+            onClick={onContinueToBooking}
+            disabled={!canContinueToBooking || isRedirecting}
+            sx={{
+              borderRadius: 2.4,
+              textTransform: "none",
+              px: 1.8,
+              background: "linear-gradient(135deg, rgba(9,110,180,1) 0%, rgba(14,145,220,1) 100%)",
+              fontWeight: 700,
+              "&:hover": {
+                background: "linear-gradient(135deg, rgba(8,96,157,1) 0%, rgba(10,131,201,1) 100%)",
+              },
+            }}
+          >
+            {isRedirecting ? "Redirecting" : "Continue with Package"}
+          </Button>
+        </Box>
+      )}
     </Paper>
   );
 };

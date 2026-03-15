@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+﻿import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Avatar,
   Box,
+  Button,
   Chip,
   CircularProgress,
   Fade,
@@ -31,6 +32,7 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import { useAppDispatch, useAppSelector } from "../../redux/store/hooks";
 import { setSelectedFlight } from "../../redux/slices/bookingSlice";
+import { setPackageData } from "../../redux/slices/packageSlice";
 import type {
   Activity,
   ChatMessage,
@@ -45,8 +47,9 @@ import ActivityCardChatBot from "./ActivityCardChatBot";
 import FlightCardsContainerChatBot from "./FlightCardsContainerChatBot";
 import HotelCardChatBot from "./HotelCardChatBot";
 import PackageSummaryCard from "./PackageSummaryCard";
+import { config } from "../../config/api/api.config";
 
-const CHATBOT_API_URL = import.meta.env.VITE_CHATBOT_API_URL || "http://localhost:8000";
+const CHATBOT_API_URL = config.chatbot_url || "http://localhost:8000";
 const CHAT_SESSION_KEY = "skyhub_chatbot_session_id";
 
 const createMessageId = (): string =>
@@ -234,6 +237,10 @@ const ChatBot: React.FC = () => {
     selected_flight: null,
     selected_hotel: null,
     selected_activities: [],
+    params: {
+      flights: null,
+      hotels: null
+    }
   });
   const [packageFinalized, setPackageFinalized] = useState(false);
 
@@ -365,6 +372,34 @@ const ChatBot: React.FC = () => {
       if (!res.ok) throw new Error(`Server error: ${res.status}`);
 
       const data: ChatResponse = await res.json();
+      console.log("Received from chatbot API:", data);
+
+      const incomingPackage = data.travel_package;
+      const mergedPackage = incomingPackage
+        ? {
+          ...travelPackageRef.current,
+          selected_flight: incomingPackage.selected_flight ?? travelPackageRef.current.selected_flight,
+          selected_hotel: incomingPackage.selected_hotel ?? travelPackageRef.current.selected_hotel,
+          selected_activities:
+            incomingPackage.selected_activities ?? travelPackageRef.current.selected_activities,
+          params: {
+            flights: incomingPackage.params?.flights ?? travelPackageRef.current.params.flights,
+            hotels: incomingPackage.params?.hotels ?? travelPackageRef.current.params.hotels,
+          },
+        }
+        : travelPackageRef.current;
+
+      const isSummaryResponse =
+        data.turn_meta?.phase === "Summary" || data.turn_meta?.ui_mode === "package-finalization";
+
+      const hasCompletePackage =
+        Boolean(incomingPackage?.selected_flight) && Boolean(incomingPackage?.selected_hotel);
+
+      if (isSummaryResponse && hasCompletePackage) {
+        dispatch(setPackageData(mergedPackage));
+      }
+
+      setTravelPackage(mergedPackage);
       setMessages((prev) => {
         const hasPendingMessage = prev.some((m) => m.id === pendingAssistantId);
         const hydratedAssistant: ChatMessage = {
@@ -487,17 +522,14 @@ const ChatBot: React.FC = () => {
       );
     }
 
+    dispatch(setPackageData(packageToBook));
+
     if (redirectTimeoutRef.current) clearTimeout(redirectTimeoutRef.current);
     redirectTimeoutRef.current = setTimeout(
-      () =>
-        navigate("/unified-booking", {
-          state: {
-            packageFlow: {
-              selectedHotel: packageToBook.selected_hotel,
-              selectedActivities: packageToBook.selected_activities,
-            },
-          },
-        }),
+      () => {
+        navigate("/unified-booking"),
+          setChatOpen(false);
+      },
       1200
     );
   };
@@ -507,6 +539,10 @@ const ChatBot: React.FC = () => {
       selected_flight: null,
       selected_hotel: null,
       selected_activities: [],
+      params: {
+        flights: null,
+        hotels: null
+      }
     });
     setPackageFinalized(false);
     if (redirectTimeoutRef.current) clearTimeout(redirectTimeoutRef.current);
@@ -653,6 +689,7 @@ const ChatBot: React.FC = () => {
                 </Box>
 
                 <Box sx={{ display: "flex", alignItems: "center" }}>
+                  <Button onClick={() => console.log(travelPackageRef.current)}>data</Button>
                   <Tooltip title="Start a new trip">
                     <span>
                       <IconButton

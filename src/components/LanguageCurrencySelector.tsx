@@ -25,6 +25,7 @@ const languages = [
 ];
 
 const currencies = [
+  { code: "INR", symbol: "₹", name: "Indian Rupee" },
   { code: "USD", symbol: "$", name: "US Dollar" },
   { code: "EUR", symbol: "€", name: "Euro" },
   { code: "GBP", symbol: "£", name: "British Pound" },
@@ -42,7 +43,7 @@ const LanguageCurrencySelector: React.FC<LanguageCurrencySelectorProps> = ({ isT
   const { i18n } = useTranslation();
   const dispatch = useDispatch();
   const { language, currency } = useSelector((state: RootState) => state.preferences);
-  
+
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
 

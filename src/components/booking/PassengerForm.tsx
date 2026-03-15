@@ -11,12 +11,24 @@ import { useTranslation } from "react-i18next";
 
 interface PassengerFormProps {
     onNext: () => void;
+    showActionButton?: boolean;
+    actionLabel?: string;
+    totalPassengers?: number;
 }
 
-const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
+const PassengerForm: React.FC<PassengerFormProps> = ({
+    onNext,
+    showActionButton = true,
+    actionLabel,
+    totalPassengers,
+}) => {
     const { t } = useTranslation();
     const dispatch = useAppDispatch();
-    const { passengers, contact } = useAppSelector((state) => state.booking);
+    let { passengers, contact } = useAppSelector((state) => state.booking);
+
+    if (totalPassengers > 0) {
+        passengers = passengers.slice(0, totalPassengers);
+    }
 
     const [errors, setErrors] = useState<PassengerFormErrors>({
         passengers: [],
@@ -347,22 +359,24 @@ const PassengerForm: React.FC<PassengerFormProps> = ({ onNext }) => {
                 </Box>
             </Paper>
 
-            <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2 }}>
-                <Button
-                    variant="contained"
-                    onClick={handleSubmit}
-                    disabled={!isFormValid()}
-                    sx={{
-                        bgcolor: "#EF7722",
-                        "&:hover": { bgcolor: "#D65A0A" },
-                        textTransform: "none",
-                        px: 4,
-                        py: 1.5,
-                    }}
-                >
-                    {t("booking.reviewContinue")}
-                </Button>
-            </Box>
+            {showActionButton && (
+                <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2 }}>
+                    <Button
+                        variant="contained"
+                        onClick={handleSubmit}
+                        disabled={!isFormValid()}
+                        sx={{
+                            bgcolor: "#EF7722",
+                            "&:hover": { bgcolor: "#D65A0A" },
+                            textTransform: "none",
+                            px: 4,
+                            py: 1.5,
+                        }}
+                    >
+                        {actionLabel || t("booking.reviewContinue")}
+                    </Button>
+                </Box>
+            )}
         </Box>
     );
 };
