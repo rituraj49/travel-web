@@ -115,7 +115,7 @@ const SeatSelection: React.FC<SeatSelectionProps> = ({ onNext, onBack }: SeatSel
   // Get seat color based on status
   const getSeatColor = (seat: Seat) => {
     if (seat.isOccupied) return "#e0e0e0"; // Gray for occupied
-    if (seat.isSelected) return "#EF7722"; // Orange for selected
+    if (seat.isSelected) return "#f5d5a2ff"; // Orange for selected
     if (seat.price > 0) return "#fff3e0"; // Light orange for premium
     return "#f5f5f5"; // Default gray
   };
@@ -265,7 +265,7 @@ const SeatSelection: React.FC<SeatSelectionProps> = ({ onNext, onBack }: SeatSel
             <Typography variant="caption">Available</Typography>
           </Stack>
           <Stack direction="row" spacing={1} alignItems="center">
-            <Box sx={{ width: 20, height: 20, bgcolor: "#EF7722", border: 1, borderColor: "#D65A0A" }} />
+            <Box sx={{ width: 20, height: 20, bgcolor: "#f5d5a2ff", border: 1, borderColor: "#D65A0A" }} />
             <Typography variant="caption">Selected</Typography>
           </Stack>
           <Stack direction="row" spacing={1} alignItems="center">

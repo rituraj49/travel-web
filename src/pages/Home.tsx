@@ -224,7 +224,7 @@ const Home = ({ searchType = 'flights' }: { searchType?: string }) => {
           pb: { xs: 3, md: 4 },
           position: "relative",
           overflow: "hidden",
-          borderRadius: "0 0 40px 40px",
+          borderRadius: "0 0 10px 10px",
           boxShadow: "0 10px 30px rgba(0,0,0,0.1)",
           mb: 0,
         }}
