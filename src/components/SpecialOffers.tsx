@@ -85,33 +85,17 @@ const SpecialOffers = () => {
             sx={{
               mb: -2,
               fontWeight: 700,
-              fontSize: "0.75rem",
               letterSpacing: "0.05em",
               textTransform: "uppercase",
               color: "#0f172a",
               opacity: 0.75,
               fontSize: "1.4rem",
-
             }}
           >
             Handpicked Deals
           </Typography>
 
-          < Typography
-            sx={{
-              mb: 2,
-              height: 34,
-              px: 1,
-              fontWeight: 700,
-              fontSize: "0.75rem",
-              letterSpacing: "0.05em",
-              textTransform: "uppercase",
-              bgcolor: "rgba(15,23,42,0.05)",
-              color: "#0f172a",
-              border: "1px solid rgba(15,23,42,0.08)",
-              backdropFilter: "blur(12px)",
-              "& .MuiChip-icon": { color: "#4f46e5" },
-            }}
+          <Typography
             sx={{
               fontWeight: 800,
               color: "#0f172a",
