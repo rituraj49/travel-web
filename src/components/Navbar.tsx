@@ -75,7 +75,7 @@ const Navbar: React.FC = () => {
     <Box sx={{ width: 280, height: '100%' }}>
       <Box sx={{ p: 3, borderBottom: `1px solid ${theme.palette.divider}` }}>
         <Typography variant="h5" sx={{ fontWeight: 700, color: theme.palette.primary.main, textAlign: 'center' }}>
-          BookFlight
+          SkyHub
         </Typography>
       </Box>
 

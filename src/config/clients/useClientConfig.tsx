@@ -52,7 +52,7 @@ export default function useClientConfig() {
           WebkitTextFillColor: 'transparent'
         }}
       >
-        BookFlight
+        SkyHub
       </Typography>
     </Box>
   );
