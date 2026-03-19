@@ -152,8 +152,6 @@ const SeatSelection: React.FC<SeatSelectionProps> = ({ onNext, onBack }: SeatSel
   }
 
   const trip = selectedFlight.trips[0];
-  const firstLeg = trip.legs[0];
-  const lastLeg = trip.legs[trip.legs.length - 1];
 
   return (
     <Box sx={{ maxWidth: 1200, mx: "auto", p: 3 }}>
@@ -173,7 +171,7 @@ const SeatSelection: React.FC<SeatSelectionProps> = ({ onNext, onBack }: SeatSel
           Choose Your Seats
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          Select seats for {passengersCount} passenger{passengersCount > 1 ? "s" : ""} • {firstLeg.departureAirport} → {lastLeg.arrivalAirport}
+          Select seats for {passengersCount} passenger{passengersCount > 1 ? "s" : ""} • {trip.legs.map((leg: any) => leg.departureAirport).concat(trip.legs[trip.legs.length - 1].arrivalAirport).join(' → ')}
         </Typography>
         
         {!canProceed && (

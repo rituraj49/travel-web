@@ -11,6 +11,8 @@ import {
   ArrowOutwardRounded
 } from "@mui/icons-material";
 
+import ScrollReveal from "./common/ScrollReveal";
+import ParallaxImage from "./common/ParallaxImage";
 interface Package {
   id: number;
   title: string;
@@ -34,7 +36,7 @@ const packages: Package[] = [
     duration: "7D/6N",
     price: 1299,
     originalPrice: 1800,
-    image: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?q=80&w=1200&auto=format&fit=crop",
+    image: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?q=75&w=800&auto=format&fit=crop",
     tags: ["Flights", "5-Star Hotel"],
     popular: true,
     rating: 4.9,
@@ -48,7 +50,7 @@ const packages: Package[] = [
     duration: "6D/5N",
     price: 2499,
     originalPrice: 3100,
-    image: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?q=80&w=1200&auto=format&fit=crop",
+    image: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?q=75&w=800&auto=format&fit=crop",
     tags: ["Ski Pass", "Resort"],
     popular: false,
     rating: 4.8,
@@ -62,7 +64,7 @@ const packages: Package[] = [
     duration: "8D/7N",
     price: 1899,
     originalPrice: 2300,
-    image: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?q=80&w=1200&auto=format&fit=crop",
+    image: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?q=75&w=800&auto=format&fit=crop",
     tags: ["Tours", "Flights"],
     popular: false,
     rating: 4.9,
@@ -76,7 +78,7 @@ const packages: Package[] = [
     duration: "5D/4N",
     price: 1699,
     originalPrice: 2200,
-    image: "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?q=80&w=1200&auto=format&fit=crop",
+    image: "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?q=75&w=800&auto=format&fit=crop",
     tags: ["Boutique", "Wine Tour"],
     popular: false,
     rating: 4.7,
@@ -158,7 +160,9 @@ const ExclusiveTravelPackages: React.FC = () => {
             const isActive = activeIndex === index;
 
             return (
-              <Box
+              <ScrollReveal
+                animation="slide-in-right"
+                stagger={index * 0.1}
                 key={pkg.id}
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={() => setActiveIndex(index)}
@@ -171,28 +175,11 @@ const ExclusiveTravelPackages: React.FC = () => {
                   transition: "all 0.6s cubic-bezier(0.4, 0, 0.2, 1)",
                   boxShadow: isActive ? "0 20px 40px rgba(15, 23, 42, 0.15)" : "none",
                   "&:hover": {
-                    "& .pkg-bg": {
-                      transform: isActive ? "scale(1.05)" : "scale(1.02)",
-                    }
+                    // Parallax requires dropping transform scale
                   }
                 }}
               >
-                {/* Background Image */}
-                <Box
-                  className="pkg-bg"
-                  component="img"
-                  src={pkg.image}
-                  alt={pkg.title}
-                  sx={{
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "cover",
-                    transition: "transform 1s cubic-bezier(0.4, 0, 0.2, 1)",
-                  }}
-                />
+                <ParallaxImage src={pkg.image} speed={0.12} />
 
                 {/* Overlays */}
                 <Box
@@ -392,7 +379,7 @@ const ExclusiveTravelPackages: React.FC = () => {
                     </Box>
                   </Stack>
                 </Box>
-              </Box>
+              </ScrollReveal>
             );
           })}
         </Box>

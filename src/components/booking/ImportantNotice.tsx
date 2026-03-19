@@ -12,9 +12,11 @@ interface ImportantNoticeProps {
 }
 
 const ImportantNotice: React.FC<ImportantNoticeProps> = ({ flight }) => {
-  const fromAirport = flight.trips[0].legs[0].departureAirport;
-  const toAirport = flight.trips[0].legs[flight.trips[0].legs.length - 1].arrivalAirport;
-  const airline = flight.trips[0].legs[0].carrierName || "Airline";
+  const legs = flight.trips[0].legs;
+  const fromAirport = legs[0].departureAirport;
+  const toAirport = legs[legs.length - 1].arrivalAirport;
+  const uniqueAirlines = [...new Set(legs.map((leg: any) => leg.carrierName).filter(Boolean))];
+  const airline = uniqueAirlines.join(' / ') || "Airline";
 
   return (
     <Paper 

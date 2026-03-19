@@ -9,6 +9,8 @@ import {
   VerifiedRounded,
 } from "@mui/icons-material";
 
+import ScrollReveal from "./common/ScrollReveal";
+import ParallaxImage from "./common/ParallaxImage";
 /* ─────────────────── HOTEL DATA ─────────────────── */
 const hotels = [
   {
@@ -245,22 +247,22 @@ const TopHotelDeals: React.FC = () => {
               };
 
             return (
-              <Box
-                key={hotel.id}
-                className={`fade-in-up stagger-${idx + 1}`}
+            <ScrollReveal
+              key={hotel.id}
+              animation="fade-in-up"
+              stagger={idx * 0.1}
+              hoverTilt
                 sx={{
                   borderRadius: "28px",
                   overflow: "hidden",
                   position: "relative",
                   cursor: "pointer",
                   transition: "all 0.6s cubic-bezier(0.2, 1, 0.2, 1)",
+                  top: 0,
                   "&:hover": {
-                    transform: "translateY(-12px) scale(1.02)",
+                    top: "-12px",
                     boxShadow:
                       "0 30px 60px -15px rgba(15, 23, 42, 0.2)",
-                    "& .hotel-img": {
-                      transform: "scale(1.12)",
-                    },
                     "& .hotel-overlay": {
                       opacity: 1,
                     },
@@ -287,19 +289,7 @@ const TopHotelDeals: React.FC = () => {
                     bgcolor: "#1e293b",
                   }}
                 >
-                  <Box
-                    className="hotel-img"
-                    component="img"
-                    src={hotel.image}
-                    alt={hotel.name}
-                    sx={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                      transition:
-                        "transform 1.2s cubic-bezier(0.2, 1, 0.2, 1)",
-                    }}
-                  />
+                  <ParallaxImage src={hotel.image} speed={0.12} />
 
                   {/* ── Shine sweep ── */}
                   <Box
@@ -615,7 +605,7 @@ const TopHotelDeals: React.FC = () => {
                     </Box>
                   </Box>
                 </Box>
-              </Box>
+            </ScrollReveal>
             );
           })}
         </Box>

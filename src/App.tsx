@@ -2,6 +2,7 @@ import './App.css'
 import { useLocation } from 'react-router-dom'
 import AdminRoutes from './routes/AdminRoutes'
 import UserRoutes from './routes/UserRoutes'
+import SmoothScroll from './components/common/SmoothScroll'
 
 // export const axiosInstance = axios.create({
 //   baseURL: config.api_url
@@ -16,7 +17,9 @@ function App() {
         location.pathname.includes('/admin') ? (
           <AdminRoutes />
         ) : (
-          <UserRoutes />
+          <SmoothScroll>
+            <UserRoutes />
+          </SmoothScroll>
         )
       }
     </>

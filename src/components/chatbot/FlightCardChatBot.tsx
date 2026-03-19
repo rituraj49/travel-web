@@ -149,33 +149,42 @@ const FlightCardChatBot: React.FC<FlightCardProps> = ({ flight, index, onSelectF
 
       <Divider sx={{ my: 1.1 }} />
 
-      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <Box>
-          <Typography variant="caption" sx={{ display: "block", color: "#35526f", fontWeight: 700 }}>
-            {trip.from}
-          </Typography>
-          <Typography variant="body2" sx={{ color: "#102d49", fontWeight: 900 }}>
-            {formatTime(firstLeg.departureDateTime)}
-          </Typography>
-        </Box>
+      {trip.legs.map((leg: any, legIdx: number) => (
+        <React.Fragment key={legIdx}>
+          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <Box>
+              <Typography variant="caption" sx={{ display: "block", color: "#35526f", fontWeight: 700 }}>
+                {leg.departureAirport}
+              </Typography>
+              <Typography variant="body2" sx={{ color: "#102d49", fontWeight: 900 }}>
+                {formatTime(leg.departureDateTime)}
+              </Typography>
+            </Box>
 
-        <Box sx={{ textAlign: "center", px: 1.2 }}>
-          <FlightTakeoffRounded sx={{ fontSize: 16, color: "#5d7893" }} />
-          <Typography variant="caption" sx={{ display: "block", color: "#607c98", fontWeight: 600 }}>
-            to
-          </Typography>
-          <FlightLandRounded sx={{ fontSize: 16, color: "#5d7893" }} />
-        </Box>
+            <Box sx={{ textAlign: "center", px: 1.2 }}>
+              <FlightTakeoffRounded sx={{ fontSize: 16, color: "#5d7893" }} />
+              <Typography variant="caption" sx={{ display: "block", color: "#607c98", fontWeight: 600 }}>
+                {leg.duration || "to"}
+              </Typography>
+              <FlightLandRounded sx={{ fontSize: 16, color: "#5d7893" }} />
+            </Box>
 
-        <Box sx={{ textAlign: "right" }}>
-          <Typography variant="caption" sx={{ display: "block", color: "#35526f", fontWeight: 700 }}>
-            {trip.to}
-          </Typography>
-          <Typography variant="body2" sx={{ color: "#102d49", fontWeight: 900 }}>
-            {formatTime(lastLeg.arrivalDateTime)}
-          </Typography>
-        </Box>
-      </Box>
+            <Box sx={{ textAlign: "right" }}>
+              <Typography variant="caption" sx={{ display: "block", color: "#35526f", fontWeight: 700 }}>
+                {leg.arrivalAirport}
+              </Typography>
+              <Typography variant="body2" sx={{ color: "#102d49", fontWeight: 900 }}>
+                {formatTime(leg.arrivalDateTime)}
+              </Typography>
+            </Box>
+          </Box>
+          {leg.layoverAfter && legIdx < trip.legs.length - 1 && (
+            <Typography variant="caption" sx={{ display: "block", textAlign: "center", color: "#E65100", fontWeight: 600, my: 0.5 }}>
+              Layover: {leg.layoverAfter}
+            </Typography>
+          )}
+        </React.Fragment>
+      ))}
 
       {!!flight.seatsAvailable && (
         <Box sx={{ mt: 0.9, display: "flex", alignItems: "center", gap: 0.5 }}>
