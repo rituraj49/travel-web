@@ -21,6 +21,7 @@ import { useTranslation } from "react-i18next";
 import { useKeycloak } from "@react-keycloak/web";
 import LanguageCurrencySelector from "./LanguageCurrencySelector";
 import useClientConfig from "../config/clients/useClientConfig";
+import { Person, Person2, Person2TwoTone, Person4TwoTone, PersonOffSharp, PersonTwoTone } from "@mui/icons-material";
 
 const Navbar: React.FC = () => {
   const { t } = useTranslation();
@@ -187,7 +188,35 @@ const Navbar: React.FC = () => {
               ) : (
                 <Stack direction="row" spacing={2} alignItems="center">
                   <Typography variant="body2" sx={{ fontWeight: 600, color: textColor }}>
-                    {t("navbar.welcome")}, <Box component="span" sx={{ color: activeColor }}>{keycloak?.tokenParsed?.name || t("navbar.guest")}</Box>
+                    {t("navbar.welcome")}, &nbsp;
+                    <Box component="span" onClick={() => navigate("/profile")} sx={{
+                      color: activeColor,
+                      // fontWeight: 850,
+                      border: 'none',
+                      background: 'none',
+                      cursor: 'pointer',
+                    }}>
+                      <Typography variant="button" component="span" sx={{ fontWeight: 700, textDecoration: 'underline' }}>
+                        {keycloak?.tokenParsed?.name || t("navbar.guest")}
+                      </Typography>
+                      <IconButton
+                        sx={{
+                          bgcolor: "#EF7722",
+                          color: "white",
+                          width: 30,
+                          height: 30,
+                          ml: 1,
+                          borderRadius: "100px",
+                          "&:hover": {
+                            bgcolor: "#d65a0a",
+                            transform: "scale(1.05) rotate(10deg)"
+                          },
+                          transition: "all 0.3s ease"
+                        }}
+                      >
+                        <PersonTwoTone />
+                      </IconButton>
+                    </Box>
                   </Typography>
                   <Button
                     variant="outlined"

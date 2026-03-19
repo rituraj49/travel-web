@@ -10,13 +10,51 @@ import {
 } from "@mui/material";
 import React from "react";
 
+const parseJSON = (value: any) => {
+    if (!value) return null;
+    if (typeof value === "object") return value;
+    try {
+        return JSON.parse(value);
+    } catch (error) {
+        return null;
+    }
+};
+
 function HotelBookingConfirmation({ booking }: { booking: any }) {
     if (!booking) return null;
 
-    const hotelBooking = booking.hotelBookings[0];
-    const offer = hotelBooking.hotelOffer;
-    const guest = booking.guests[0];
-    const provider = hotelBooking.hotelProviderInformation && hotelBooking.hotelProviderInformation[0];
+    const bookingResponse =
+        booking.hotelBookings?.length
+            ? booking
+            : parseJSON(booking.bookingResponse);
+    const bookingRequest = parseJSON(booking.bookingRequest);
+    const hotelBooking = bookingResponse?.hotelBookings?.[0];
+    const offer = hotelBooking?.hotelOffer;
+    const guest =
+        bookingResponse?.guests?.[0] ??
+        booking?.guests?.[0] ??
+        hotelBooking?.guests?.[0];
+    const associatedRecord = bookingResponse?.associatedRecords?.[0];
+    const paymentInfo =
+        booking.payment ?? bookingRequest?.data?.payment ?? null;
+    const cardInfo = paymentInfo?.paymentCard?.paymentCardInfo;
+    const cancellations = offer?.policies?.cancellations ?? [];
+    const acceptedCards =
+        offer?.policies?.guarantee?.acceptedPayments?.creditCards ?? [];
+
+    const bookingId =
+        booking.supplierBookingId ??
+        hotelBooking?.id ??
+        bookingResponse?.id ??
+        "N/A";
+    const confirmationNumber =
+        associatedRecord?.reference ?? hotelBooking?.id ?? "N/A";
+    const basePrice = offer?.price?.base ?? offer?.price?.sellingTotal ?? 0;
+    const totalPrice =
+        offer?.price?.sellingTotal ??
+        offer?.price?.total ??
+        basePrice;
+    const currency = offer?.price?.currency ?? booking.currency ?? "";
 
     return (
         <Box sx={{ maxWidth: 900, mx: "auto", p: 3 }}>
@@ -33,16 +71,14 @@ function HotelBookingConfirmation({ booking }: { booking: any }) {
                             <Typography variant="body2" color="text.secondary">
                                 Booking ID:
                             </Typography>
-                            <Typography fontWeight={600}>{hotelBooking.id}</Typography>
+                            <Typography fontWeight={600}>{bookingId}</Typography>
                         </Grid>
 
                         <Grid sx={{ xs: 6 }}>
                             <Typography variant="body2" color="text.secondary">
                                 Confirmation Number:
                             </Typography>
-                            <Typography fontWeight={600}>
-                                {provider && provider.confirmationNumber}
-                            </Typography>
+                            <Typography fontWeight={600}>{confirmationNumber}</Typography>
                         </Grid>
 
                         <Grid sx={{ xs: 6 }}>
@@ -50,7 +86,7 @@ function HotelBookingConfirmation({ booking }: { booking: any }) {
                                 Check-in Date:
                             </Typography>
                             <Typography fontWeight={600}>
-                                {offer.checkInDate}
+                                {offer?.checkInDate ?? "N/A"}
                             </Typography>
                         </Grid>
 
@@ -59,7 +95,7 @@ function HotelBookingConfirmation({ booking }: { booking: any }) {
                                 Check-out Date:
                             </Typography>
                             <Typography fontWeight={600}>
-                                {offer.checkOutDate}
+                                {offer?.checkOutDate ?? "N/A"}
                             </Typography>
                         </Grid>
                     </Grid>
@@ -81,10 +117,10 @@ function HotelBookingConfirmation({ booking }: { booking: any }) {
 
                 <CardContent>
                     <Typography variant="h6" fontWeight={600}>
-                        {hotelBooking.hotel.name}
+                        {hotelBooking?.hotel?.name ?? booking.hotelName ?? "Hotel"}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
-                        Chain Code: {hotelBooking.hotel.chainCode}
+                        Chain Code: {hotelBooking?.hotel?.chainCode ?? "N/A"}
                     </Typography>
 
                     <Divider sx={{ my: 2 }} />
@@ -93,16 +129,16 @@ function HotelBookingConfirmation({ booking }: { booking: any }) {
                         Room Type
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
-                        {offer.room?.type}
+                        {offer?.room?.type ?? "N/A"}
                     </Typography>
 
                     <Typography variant="body2" sx={{ whiteSpace: "pre-line", mt: 1 }}>
-                        {offer.room?.description?.text}
+                        {offer?.room?.description?.text ?? "Room details not available."}
                     </Typography>
 
                     <Box sx={{ mt: 2 }}>
                         <Chip
-                            label={`Guests: ${offer.guests.adults} Adult(s)`}
+                            label={`Guests: ${offer?.guests?.adults ?? booking.roomCount ?? 1} Adult(s)`}
                             color="primary"
                             variant="outlined"
                         />
@@ -118,14 +154,18 @@ function HotelBookingConfirmation({ booking }: { booking: any }) {
                 <Divider sx={{ my: 2 }} />
 
                 <Typography>
-                    {guest.title} {guest.firstName} {guest.lastName}
+                    {guest?.title ?? ""} {guest?.firstName ?? ""} {guest?.lastName ?? ""}
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
-                    Email: {guest.email}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                    Phone: {guest.phone}
-                </Typography>
+                {guest?.email && (
+                    <Typography variant="body2" color="text.secondary">
+                        Email: {guest.email}
+                    </Typography>
+                )}
+                {guest?.phone && (
+                    <Typography variant="body2" color="text.secondary">
+                        Phone: {guest.phone}
+                    </Typography>
+                )}
             </Card>
 
             {/* PRICE DETAILS */}
@@ -141,18 +181,20 @@ function HotelBookingConfirmation({ booking }: { booking: any }) {
                     </Grid>
                     <Grid sx={{ xs: 6 }} textAlign="right">
                         <Typography variant="body2">
-                            {offer.price.currency} {offer.price.base}
+                            {currency} {basePrice}
                         </Typography>
                     </Grid>
 
-                    {offer.price.taxes?.map((tax, index) => (
+                    {offer?.price?.variations?.changes?.map((change: any, index: number) => (
                         <React.Fragment key={index}>
                             <Grid sx={{ xs: 6 }}>
-                                <Typography variant="body2">Tax: {tax.code}</Typography>
+                                <Typography variant="body2">
+                                    {change.startDate} - {change.endDate}
+                                </Typography>
                             </Grid>
                             <Grid sx={{ xs: 6 }} textAlign="right">
                                 <Typography variant="body2">
-                                    {tax.currency} {tax.amount}
+                                    {change.currency ?? currency} {change.base}
                                 </Typography>
                             </Grid>
                         </React.Fragment>
@@ -167,7 +209,7 @@ function HotelBookingConfirmation({ booking }: { booking: any }) {
                     </Grid>
                     <Grid sx={{ xs: 6 }} textAlign="right">
                         <Typography fontWeight={700} color="green">
-                            {offer.price.currency} {offer.price.total}
+                            {currency} {totalPrice}
                         </Typography>
                     </Grid>
                 </Grid>
@@ -180,20 +222,33 @@ function HotelBookingConfirmation({ booking }: { booking: any }) {
                 </Typography>
                 <Divider sx={{ my: 2 }} />
 
-                {offer.policies?.cancellations?.map((cancel, idx) => (
-                    <Box key={idx} sx={{ mb: 1 }}>
-                        <Typography variant="body2">
-                            Cancellation Fee: {cancel.amount} {offer.price.currency}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                            Deadline: {cancel.deadline}
-                        </Typography>
-                    </Box>
-                ))}
+                {cancellations.length ? (
+                    cancellations.map((cancel: any, idx: number) => (
+                        <Box key={idx} sx={{ mb: 1 }}>
+                            <Typography variant="body2">
+                                Cancellation Fee: {cancel.amount} {currency}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                                Deadline: {cancel.deadline}
+                            </Typography>
+                        </Box>
+                    ))
+                ) : (
+                    <Typography variant="body2" color="text.secondary">
+                        No cancellation details provided. {offer?.policies?.paymentType && `Payment Type: ${offer.policies.paymentType}`}
+                    </Typography>
+                )}
 
-                <Typography variant="body2" sx={{ mt: 1 }}>
-                    Payment Type: {offer.policies.paymentType}
-                </Typography>
+                {offer?.policies?.paymentType && (
+                    <Typography variant="body2" sx={{ mt: 1 }}>
+                        Payment Type: {offer.policies.paymentType}
+                    </Typography>
+                )}
+                {acceptedCards.length > 0 && (
+                    <Typography variant="body2" sx={{ mt: 1 }}>
+                        Accepted Cards: {acceptedCards.join(", ")}
+                    </Typography>
+                )}
             </Card>
 
             {/* PAYMENT DETAILS */}
@@ -203,18 +258,26 @@ function HotelBookingConfirmation({ booking }: { booking: any }) {
                 </Typography>
                 <Divider sx={{ my: 2 }} />
 
-                <Typography variant="body2">
-                    Method: {hotelBooking.payment.method}
-                </Typography>
-
-                <Typography variant="body2" sx={{ mt: 1 }}>
-                    Card: {hotelBooking.payment.paymentCard.paymentCardInfo.vendorCode}
-                    {` **** **** ${hotelBooking.payment.paymentCard.paymentCardInfo.cardNumber.slice(-4)}`}
-                </Typography>
-
-                <Typography variant="body2">
-                    Holder: {hotelBooking.payment.paymentCard.paymentCardInfo.holderName}
-                </Typography>
+                {paymentInfo ? (
+                    <>
+                        <Typography variant="body2">Method: {paymentInfo.method}</Typography>
+                        {cardInfo && (
+                            <Typography variant="body2" sx={{ mt: 1 }}>
+                                Card: {cardInfo.vendorCode}
+                                {cardInfo.cardNumber && ` **** **** ${cardInfo.cardNumber.slice(-4)}`}
+                            </Typography>
+                        )}
+                        {cardInfo?.holderName && (
+                            <Typography variant="body2">
+                                Holder: {cardInfo.holderName}
+                            </Typography>
+                        )}
+                    </>
+                ) : (
+                    <Typography variant="body2" color="text.secondary">
+                        Payment information is not available.
+                    </Typography>
+                )}
             </Card>
 
             {/* ACTION BUTTONS */}

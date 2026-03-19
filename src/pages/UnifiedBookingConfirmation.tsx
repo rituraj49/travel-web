@@ -26,94 +26,33 @@ import { useAppSelector } from "../redux/store/hooks";
 import { formatDateTime } from "../utils/dateFormatter";
 
 const hotelBookingResponse = {
-    self: "http://test.api.amadeus.com/v2/booking/hotel-orders/OFFSMkFKLzIwMjYtMDMtMTU=",
-    type: "hotel-order",
-    id: "OFFSMkFKLzIwMjYtMDMtMTU=",
-    hotelBookings: [
+    "id": 152,
+    "kcUserId": "fc619474-0ccd-47e6-ad2a-def7370d6f42",
+    "supplierBookingId": "OTlXVkEyLzIwMjYtMDMtMTg=",
+    "bookingStatus": "CONFIRMED",
+    "hotelId": "HNPARNUJ",
+    "hotelName": "HN TEST PROPERTY2 FOR E2E TESTING",
+    "checkInDate": "2026-04-16",
+    "checkOutDate": "2026-04-18",
+    "roomCount": 1,
+    "email": "test@gmail.com",
+    "phone": "+1989878989",
+    "totalPrice": null,
+    "currency": "EUR",
+    "supplier": "AMADEUS",
+    "guests": [
         {
-            type: "hotel-booking",
-            id: "MS85MTA0MDk5Mi85MTA0MDk5Mg==",
-            bookingStatus: "CONFIRMED",
-            roomAssociations: [
-                {
-                    hotelOfferId: "******",
-                    guestReferences: [{ guestReference: "1" }],
-                },
-            ],
-            hotelOffer: {
-                type: "hotel-offer",
-                id: "******",
-                checkInDate: "2026-04-04",
-                checkOutDate: "2026-04-07",
-                roomQuantity: 1,
-                rateCode: "JCJ",
-                room: {
-                    type: "A**",
-                    description: {
-                        lang: "EN",
-                        text: "This is the best leisure rate plan suitable for families looking to spend some quality time",
-                    },
-                },
-                guests: { adults: 1 },
-                price: {
-                    currency: "EUR",
-                    sellingTotal: "270.00",
-                    base: "270.00",
-                    variations: {
-                        changes: [
-                            {
-                                startDate: "2026-04-04",
-                                endDate: "2026-04-07",
-                                currency: "EUR",
-                                base: "90.00",
-                            },
-                        ],
-                    },
-                },
-                policies: {
-                    paymentType: "GUARANTEE",
-                    guarantee: {
-                        acceptedPayments: {
-                            creditCards: [
-                                "AU",
-                                "AX",
-                                "CA",
-                                "CB",
-                                "CG",
-                                "CX",
-                                "DC",
-                                "DS",
-                                "GK",
-                                "JC",
-                                "TC",
-                                "TP",
-                                "VI",
-                            ],
-                        },
-                    },
-                },
-            },
-            hotel: {
-                hotelId: "HNPARNUJ",
-                chainCode: "HN",
-                name: "HN TEST PROPERTY2 FOR E2E TESTING",
-                self: "http://test.api.amadeus.com/v1/reference-data/locations/by-hotel?hotelID=HNPARNUJ",
-            },
-        },
+            "id": 52,
+            "tid": 1,
+            "title": "MR",
+            "firstName": "TEST",
+            "lastName": "USER",
+            "childAge": null
+        }
     ],
-    associatedRecords: [{ reference: "8QR2AJ", originSystemCode: "GDS" }],
-    guests: [
-        {
-            tid: 1,
-            id: 1,
-            phone: "9988998898",
-            email: "rthakur.0211@gmail.com",
-            title: "MR",
-            firstName: "JOHNNY",
-            lastName: "DOE",
-        },
-    ],
-};
+    "createdAt": "2026-03-18T18:33:13.505017",
+    "updatedAt": "2026-03-18T18:33:13.505049"
+}
 
 const flightBookingResponse = {
     orderId: "eJzTd9e38PcN944AAAszAnQ",

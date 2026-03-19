@@ -251,6 +251,29 @@ const ChatBot: React.FC = () => {
   const inputRef = useRef<HTMLInputElement>(null);
   const redirectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const initSession = async () => {
+    try {
+      const res = await fetch(`${CHATBOT_API_URL}/session/preferences`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ language, currency }),
+      });
+
+      if (!res.ok) throw new Error(`Server error: ${res.status}`);
+
+      const data: ChatResponse = await res.json();
+
+      // Persist the session ID returned by the server
+      if (data.session_id) {
+        sessionIdRef.current = data.session_id;
+        localStorage.setItem(CHAT_SESSION_KEY, data.session_id);
+      }
+
+    } catch (err) {
+      console.error("Failed to initialise chatbot session:", err);
+    }
+  };
+
   useEffect(() => {
     messagesRef.current = messages;
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -275,30 +298,10 @@ const ChatBot: React.FC = () => {
 
   // ── Initialise session with user preferences on first mount ──────────
   useEffect(() => {
-    const initSession = async () => {
-      try {
-        const res = await fetch(`${CHATBOT_API_URL}/session/preferences`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ language, currency }),
-        });
 
-        if (!res.ok) throw new Error(`Server error: ${res.status}`);
-
-        const data: ChatResponse = await res.json();
-
-        // Persist the session ID returned by the server
-        if (data.session_id) {
-          sessionIdRef.current = data.session_id;
-          localStorage.setItem(CHAT_SESSION_KEY, data.session_id);
-        }
-
-      } catch (err) {
-        console.error("Failed to initialise chatbot session:", err);
-      }
-    };
-
-    initSession();
+    if (chatOpen && messages.length === 1) {
+      initSession();
+    }
     // Run only once on mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

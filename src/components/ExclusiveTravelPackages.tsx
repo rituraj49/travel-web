@@ -89,12 +89,12 @@ const ExclusiveTravelPackages: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0);
 
   return (
-    <Box sx={{ py: { xs: 6, md:7 }, bgcolor: "#fff", position: "relative" }}>
+    <Box sx={{ py: { xs: 6, md: 7 }, bgcolor: "#fff", position: "relative" }}>
       <Container maxWidth="xl">
         {/* Compact Header Section */}
-        <Stack 
-          direction={{ xs: "column", md: "row" }} 
-          justifyContent="space-between" 
+        <Stack
+          direction={{ xs: "column", md: "row" }}
+          justifyContent="space-between"
           alignItems={{ xs: "flex-start", md: "flex-end" }}
           spacing={2}
           sx={{ mb: 2 }}
@@ -150,7 +150,7 @@ const ExclusiveTravelPackages: React.FC = () => {
           sx={{
             display: "flex",
             flexDirection: { xs: "column", md: "row" },
-            height: { xs: "750px", md: "370px"}, // Very compact height
+            height: { xs: "750px", md: "370px" }, // Very compact height
             gap: 2,
           }}
         >
@@ -296,7 +296,7 @@ const ExclusiveTravelPackages: React.FC = () => {
                         </Box>
                       ))}
                     </Stack>
-                    
+
                     <Box
                       sx={{
                         display: "flex",
@@ -318,9 +318,9 @@ const ExclusiveTravelPackages: React.FC = () => {
                   </Stack>
 
                   {/* Bottom Content: Info & Price */}
-                  <Stack 
-                    direction={{ xs: "column", sm: "row" }} 
-                    justifyContent="space-between" 
+                  <Stack
+                    direction={{ xs: "column", sm: "row" }}
+                    justifyContent="space-between"
                     alignItems={{ xs: "flex-start", sm: "flex-end" }}
                     spacing={3}
                   >
