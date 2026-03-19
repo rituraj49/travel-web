@@ -77,59 +77,70 @@ const Booking: React.FC = () => {
     };
 
     return (
-        <Box sx={{ minHeight: "100vh", bgcolor: "#f5f5f5" }}>
-            <Container maxWidth="lg" sx={{ py: 3 }}>
+        <Box sx={{ minHeight: "100vh", bgcolor: "#f5f5f5", pb: 10 }}>
+            <Container maxWidth="lg" sx={{ py: 2 }}>
                 {/* Header */}
-                <Box sx={{ mb: 3 }}>
+                <Box sx={{ mb: 2 }}>
                     <Button
                         startIcon={<ArrowBackIcon />}
                         onClick={handleBack}
-                        sx={{ mb: 2, textTransform: "none" }}
+                        sx={{ mb: 1, textTransform: "none", color: "#64748b" }}
                     >
                         {activeStep === 0 ? t("bookingPage.backToResults") : t("bookingPage.back")}
                     </Button>
-                    <Typography variant="h4" sx={{ fontWeight: 600, color: "#EF7722", mb: 3 }}>
+                    <Typography variant="h5" sx={{ fontWeight: 700, color: "#0f172a", mb: 2 }}>
                         {t("bookingPage.completeBooking")}
                     </Typography>
 
                     {/* Progress Stepper */}
                     <Paper
-                        elevation={2}
+                        elevation={0}
                         sx={{
-                            p: 3,
-                            mb: 3,
-                            borderRadius: 2,
-                            bgcolor: "background.paper"
+                            p: 2,
+                            px: { xs: 2, md: 4 },
+                            mb: 2,
+                            borderRadius: "12px",
+                            bgcolor: "#ffffff",
+                            border: "1px solid #e2e8f0"
                         }}
                     >
                         <Stepper activeStep={activeStep} alternativeLabel>
-                            {bookingSteps.map((label) => (
-                                <Step key={label}>
-                                    <StepLabel
-                                        sx={{
-                                            "& .MuiStepLabel-label": {
-                                                fontSize: "0.875rem",
-                                                fontWeight: activeStep === bookingSteps.indexOf(label) ? 600 : 400,
-                                            },
-                                            "& .MuiStepIcon-root": {
-                                                "&.Mui-active": {
-                                                    color: "#EF7722",
+                            {bookingSteps.map((label, index) => {
+                                const isActive = activeStep === index;
+                                const isCompleted = activeStep > index;
+                                return (
+                                    <Step key={label}>
+                                        <StepLabel
+                                            sx={{
+                                                "& .MuiStepLabel-label": {
+                                                    fontSize: { xs: "0.7rem", md: "0.8rem" },
+                                                    fontWeight: isActive ? 700 : 500,
+                                                    color: isActive ? "#0f172a" : "#64748b",
+                                                    mt: 0.5
                                                 },
-                                                "&.Mui-completed": {
-                                                    color: "#4caf50",
+                                                "& .MuiStepIcon-root": {
+                                                    width: 24,
+                                                    height: 24,
+                                                    "&.Mui-active": {
+                                                        color: "#EF7722",
+                                                    },
+                                                    "&.Mui-completed": {
+                                                        //color: "#10b981", // modern green
+                                                        color: "#4caf50",
+                                                    },
                                                 },
-                                            },
-                                        }}
-                                    >
-                                        {label}
-                                    </StepLabel>
-                                </Step>
-                            ))}
+                                            }}
+                                        >
+                                            {label}
+                                        </StepLabel>
+                                    </Step>
+                                )
+                            })}
                         </Stepper>
                     </Paper>
                 </Box>
 
-                <Box sx={{ display: "flex", gap: 3, flexDirection: { xs: "column", lg: "row" } }}>
+                <Box sx={{ display: "flex", gap: 2, flexDirection: { xs: "column", lg: "row" } }}>
                     {/* Main Content */}
                     <Box sx={{ flex: 1 }}>
                         {renderStepContent()}
