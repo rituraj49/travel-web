@@ -13,63 +13,43 @@ import {
   LuggageRounded,
   TravelExploreRounded,
 } from "@mui/icons-material";
+import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import ScrollReveal from "./common/ScrollReveal";
+import ParallaxImage from "./common/ParallaxImage";
 
 /* ─── Animations ─── */
-const float = keyframes`
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-14px); }
-`;
-const floatReverse = keyframes`
-  0%, 100% { transform: translateY(0px) rotate(6deg); }
-  50% { transform: translateY(10px) rotate(6deg); }
-`;
-const pulse = keyframes`
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 1; }
-`;
-const slideInUp = keyframes`
-  from { opacity: 0; transform: translateY(44px); }
-  to { opacity: 1; transform: translateY(0); }
-`;
-const scaleIn = keyframes`
-  from { opacity: 0; transform: scale(0.9); }
-  to { opacity: 1; transform: scale(1); }
-`;
-const marquee = keyframes`
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-`;
+/* Animations replaced by Framer Motion / ScrollReveal */
 
 /* ─── Unsplash Image Library ─── */
 const img = {
-  hero: "https://images.unsplash.com/photo-1530521954074-e64f6810b32d?w=1000&q=80&auto=format",
-  heroFloat: "https://images.unsplash.com/photo-1488085061387-422e29b40080?w=500&q=80&auto=format",
-  heroFloat2: "https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=400&q=80&auto=format",
-  pricing: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=600&q=80&auto=format",
-  pricingThumb: "https://images.unsplash.com/photo-1526772662000-3f88f10405ff?w=300&q=80&auto=format",
-  support: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=600&q=80&auto=format",
-  supportThumb: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=300&q=80&auto=format",
-  trust: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=900&q=80&auto=format",
+  hero: "https://images.unsplash.com/photo-1530521954074-e64f6810b32d?w=800&q=75&auto=format",
+  heroFloat: "https://images.unsplash.com/photo-1488085061387-422e29b40080?w=400&q=75&auto=format",
+  heroFloat2: "https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=300&q=75&auto=format",
+  pricing: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=600&q=75&auto=format",
+  pricingThumb: "https://images.unsplash.com/photo-1526772662000-3f88f10405ff?w=200&q=75&auto=format",
+  support: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=600&q=75&auto=format",
+  supportThumb: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=200&q=75&auto=format",
+  trust: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800&q=75&auto=format",
   // Marquee destinations
-  dest1: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=400&q=80&auto=format", // Paris
-  dest2: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=400&q=80&auto=format", // Bali
-  dest3: "https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?w=400&q=80&auto=format", // Santorini
-  dest4: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=400&q=80&auto=format", // Japan
-  dest5: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=400&q=80&auto=format", // Dubai
-  dest6: "https://images.unsplash.com/photo-1516690561799-46d8f74f9abf?w=400&q=80&auto=format", // Maldives
-  dest7: "https://images.unsplash.com/photo-1534430480872-3498386e7856?w=400&q=80&auto=format", // NYC
-  dest8: "https://images.unsplash.com/photo-1523482580672-f109ba8cb9be?w=400&q=80&auto=format", // Sydney
+  dest1: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=300&q=75&auto=format",
+  dest2: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=300&q=75&auto=format",
+  dest3: "https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?w=300&q=75&auto=format",
+  dest4: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=300&q=75&auto=format",
+  dest5: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=300&q=75&auto=format",
+  dest6: "https://images.unsplash.com/photo-1516690561799-46d8f74f9abf?w=300&q=75&auto=format",
+  dest7: "https://images.unsplash.com/photo-1534430480872-3498386e7856?w=300&q=75&auto=format",
+  dest8: "https://images.unsplash.com/photo-1523482580672-f109ba8cb9be?w=300&q=75&auto=format",
   // Avatars
-  av1: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&q=80",
-  av2: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&q=80",
-  av3: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&q=80",
-  av4: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&q=80",
-  av5: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=80&q=80",
+  av1: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=64&q=75",
+  av2: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=64&q=75",
+  av3: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=64&q=75",
+  av4: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=64&q=75",
+  av5: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=64&q=75",
   // Mosaic
-  mos1: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=300&q=80",
-  mos2: "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=300&q=80",
-  mos3: "https://images.unsplash.com/photo-1530789253388-582c481c54b0?w=300&q=80",
-  mos4: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=300&q=80",
+  mos1: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=200&q=75",
+  mos2: "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=200&q=75",
+  mos3: "https://images.unsplash.com/photo-1530789253388-582c481c54b0?w=200&q=75",
+  mos4: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=200&q=75",
 };
 
 const destinations = [
@@ -134,8 +114,17 @@ const AnimatedNumber = ({ end, decimals, suffix }: { end: number; decimals: numb
 const WhyChooseUs: React.FC = () => {
   const theme = useTheme();
   const sectionRef = useRef<HTMLDivElement>(null);
+  const marqueeRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const [hoveredStat, setHoveredStat] = useState<number | null>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"]
+  });
+
+  const xMarquee = useTransform(scrollYProgress, [0, 1], [-300, 300]);
+  const smoothX = useSpring(xMarquee, { stiffness: 400, damping: 90 });
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
@@ -183,8 +172,18 @@ const WhyChooseUs: React.FC = () => {
         }}
       />
       {/* Floating shapes */}
-      <Box sx={{ position: "absolute", top: "6%", right: "4%", width: 200, height: 200, borderRadius: "50%", border: "2px solid rgba(14,165,233,0.12)", animation: `${float} 8s ease-in-out infinite`, zIndex: 0, pointerEvents: "none" }} />
-      <Box sx={{ position: "absolute", bottom: "8%", left: "3%", width: 130, height: 130, borderRadius: "32px", border: "2px solid rgba(239,119,34,0.1)", transform: "rotate(45deg)", animation: `${float} 10s ease-in-out infinite 2s`, zIndex: 0, pointerEvents: "none" }} />
+      <Box
+        component={motion.div}
+        animate={{ y: [0, -14, 0] }}
+        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+        sx={{ position: "absolute", top: "6%", right: "4%", width: 200, height: 200, borderRadius: "50%", border: "2px solid rgba(14,165,233,0.12)", zIndex: 0, pointerEvents: "none" }}
+      />
+      <Box
+        component={motion.div}
+        animate={{ y: [0, 10, 0], rotate: [45, 45, 45] }}
+        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+        sx={{ position: "absolute", bottom: "8%", left: "3%", width: 130, height: 130, borderRadius: "32px", border: "2px solid rgba(239,119,34,0.1)", zIndex: 0, pointerEvents: "none" }}
+      />
 
       <Container maxWidth="xl" sx={{ position: "relative", zIndex: 1 }}>
 
@@ -198,7 +197,8 @@ const WhyChooseUs: React.FC = () => {
             alignItems: "end",
           }}
         >
-          <Box sx={{ animation: `${slideInUp} 0.8s ease forwards` }}>
+          <Box>
+            <ScrollReveal animation="fade-in-up">
             <Box
               sx={{
                 display: "inline-flex",
@@ -265,9 +265,10 @@ const WhyChooseUs: React.FC = () => {
                 not harder.
               </Box>
             </Typography>
+            </ScrollReveal>
           </Box>
 
-          <Box sx={{ animation: `${slideInUp} 0.8s ease 0.2s forwards`, opacity: 0, animationFillMode: "forwards", pb: { lg: 2 } }}>
+          <ScrollReveal animation="fade-in-up" delay={0.2} sx={{ pb: { lg: 2 } }}>
             <Typography variant="body1" sx={{ color: "#374151", fontSize: { xs: "1.05rem", md: "1.2rem" }, lineHeight: 1.7, maxWidth: 480 }}>
               We combine cutting-edge technology with personalized service to make every journey effortless — from search to landing.
             </Typography>
@@ -288,27 +289,27 @@ const WhyChooseUs: React.FC = () => {
                 <Typography sx={{ fontSize: "0.78rem", color: "#6B7280", fontWeight: 500, mt: -0.2 }}>from 12,000+ reviews</Typography>
               </Box>
             </Stack>
-          </Box>
+          </ScrollReveal>
         </Box>
 
         {/* ════════════ INFINITE MARQUEE DESTINATION STRIP ════════════ */}
-        <Box
+        {/* <ScrollReveal
+          animation="scale-up"
+          delay={0.15}
           sx={{
             mb: { xs: 5, md: 7 },
             overflow: "hidden",
             borderRadius: "20px",
             position: "relative",
-            animation: `${scaleIn} 0.8s ease 0.15s forwards`,
-            opacity: 0,
-            animationFillMode: "forwards",
           }}
-        >
+        > */}
           <Box
+            component={motion.div}
+            style={{ x: smoothX }}
             sx={{
               display: "flex",
               width: "max-content",
-              animation: `${marquee} 40s linear infinite`,
-              "&:hover": { animationPlayState: "paused" },
+              mb: { xs: 5, md: 7 },
             }}
           >
             {/* Double the items for seamless loop */}
@@ -342,7 +343,7 @@ const WhyChooseUs: React.FC = () => {
               </Box>
             ))}
           </Box>
-        </Box>
+        {/* </ScrollReveal> */}
 
         {/* ════════════ BENTO GRID ════════════ */}
         <Box
@@ -354,7 +355,9 @@ const WhyChooseUs: React.FC = () => {
           }}
         >
           {/* ── CARD 1: Global Connectivity (Large – dark overlay, image-dominant) ── */}
-          <Box
+          <ScrollReveal
+            animation="fade-in-up"
+            stagger={0.1}
             sx={{
               gridColumn: { xs: "span 1", md: "span 7" },
               gridRow: { md: "span 2" },
@@ -365,13 +368,10 @@ const WhyChooseUs: React.FC = () => {
               minHeight: { xs: 440, md: 640 },
               transition: "all 0.55s cubic-bezier(0.2,1,0.2,1)",
               boxShadow: "0 12px 44px rgba(0,0,0,0.14)",
-              animation: `${slideInUp} 0.8s ease 0.1s forwards`,
-              opacity: 0,
-              animationFillMode: "forwards",
+              top: 0,
               "&:hover": {
                 boxShadow: "0 30px 80px rgba(0,0,0,0.22)",
-                transform: "translateY(-8px)",
-                "& .card-img-bg": { transform: "scale(1.06)" },
+                top: "-8px",
                 "& .card-number": { opacity: 0.78 },
                 "& .accent-strip": { width: "100%" },
                 "& .card-arrow": { bgcolor: "#FFF", color: "#111827", transform: "rotate(-45deg)" },
@@ -384,7 +384,7 @@ const WhyChooseUs: React.FC = () => {
             <Box className="accent-strip" sx={{ position: "absolute", top: 0, left: 0, width: "40%", height: 4, bgcolor: "#0EA5E9", borderRadius: "0 0 4px 0", transition: "width 0.6s cubic-bezier(0.2,1,0.2,1)", zIndex: 5 }} />
 
             {/* Full BG image */}
-            <Box className="card-img-bg" sx={{ position: "absolute", inset: 0, backgroundImage: `url(${img.hero})`, backgroundSize: "cover", backgroundPosition: "center", transition: "transform 0.7s cubic-bezier(0.2,1,0.2,1)", zIndex: 0 }} />
+            <ParallaxImage src={img.hero} speed={0.12} />
             {/* Dark bottom overlay */}
             <Box sx={{ position: "absolute", inset: 0, zIndex: 1, pointerEvents: "none", background: "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.03) 25%, rgba(0,0,0,0.5) 60%, rgba(0,0,0,0.85) 100%)" }} />
 
@@ -404,15 +404,32 @@ const WhyChooseUs: React.FC = () => {
               </Stack>
 
               {/* Floating images – stacked travel photos */}
-              <Box className="float-img" sx={{ position: "absolute", right: { xs: 16, md: 32 }, top: "38%", transform: "translateY(-50%)", width: { xs: 120, md: 170 }, height: { xs: 120, md: 170 }, borderRadius: "22px", overflow: "hidden", border: "3px solid rgba(255,255,255,0.35)", boxShadow: "0 20px 50px rgba(0,0,0,0.3)", animation: `${float} 6s ease-in-out infinite`, transition: "transform 0.5s ease", zIndex: 4 }}>
+              <Box
+                className="float-img"
+                component={motion.div}
+                animate={{ y: ["-50%", "-55%", "-50%"] }}
+                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                sx={{ position: "absolute", right: { xs: 16, md: 32 }, top: "38%", width: { xs: 120, md: 170 }, height: { xs: 120, md: 170 }, borderRadius: "22px", overflow: "hidden", border: "3px solid rgba(255,255,255,0.35)", boxShadow: "0 20px 50px rgba(0,0,0,0.3)", transition: "transform 0.5s ease", zIndex: 4 }}
+              >
                 <Box component="img" src={img.heroFloat} alt="" sx={{ width: "100%", height: "100%", objectFit: "cover" }} />
                 <Box sx={{ position: "absolute", bottom: 8, left: 8, px: 1.2, py: 0.4, borderRadius: "8px", bgcolor: "rgba(0,0,0,0.5)", backdropFilter: "blur(8px)", display: "flex", alignItems: "center", gap: 0.5 }}>
-                  <Box sx={{ width: 6, height: 6, borderRadius: "50%", bgcolor: "#10B981", animation: `${pulse} 2s infinite` }} />
+                  <Box
+                    component={motion.div}
+                    animate={{ opacity: [0.5, 1, 0.5] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                    sx={{ width: 6, height: 6, borderRadius: "50%", bgcolor: "#10B981" }}
+                  />
                   <Typography sx={{ fontSize: "0.6rem", fontWeight: 700, color: "#FFF", letterSpacing: "0.04em" }}>LIVE ROUTES</Typography>
                 </Box>
               </Box>
               {/* Second floating image – tilted behind */}
-              <Box className="float-img-2" sx={{ position: "absolute", right: { xs: 50, md: 100 }, top: "26%", transform: "rotate(6deg)", width: { xs: 80, md: 110 }, height: { xs: 100, md: 130 }, borderRadius: "18px", overflow: "hidden", border: "3px solid rgba(255,255,255,0.25)", boxShadow: "0 14px 40px rgba(0,0,0,0.25)", animation: `${floatReverse} 8s ease-in-out infinite`, transition: "transform 0.5s ease", zIndex: 3 }}>
+              <Box
+                className="float-img-2"
+                component={motion.div}
+                animate={{ y: [0, 10, 0], rotate: [6, 6, 6] }}
+                transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+                sx={{ position: "absolute", right: { xs: 50, md: 100 }, top: "26%", width: { xs: 80, md: 110 }, height: { xs: 100, md: 130 }, borderRadius: "18px", overflow: "hidden", border: "3px solid rgba(255,255,255,0.25)", boxShadow: "0 14px 40px rgba(0,0,0,0.25)", transition: "transform 0.5s ease", zIndex: 3 }}
+              >
                 <Box component="img" src={img.heroFloat2} alt="" sx={{ width: "100%", height: "100%", objectFit: "cover" }} />
               </Box>
 
@@ -442,10 +459,12 @@ const WhyChooseUs: React.FC = () => {
                 </Typography>
               </Box>
             </Box>
-          </Box>
+          </ScrollReveal>
 
           {/* ── CARD 2: Best Price Guarantee ── */}
-          <Box
+          <ScrollReveal
+            animation="fade-in-up"
+            stagger={0.25}
             sx={{
               gridColumn: { xs: "span 1", md: "span 5" },
               borderRadius: "28px",
@@ -455,13 +474,9 @@ const WhyChooseUs: React.FC = () => {
               minHeight: { xs: 360, md: 306 },
               transition: "all 0.55s cubic-bezier(0.2,1,0.2,1)",
               boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
-              animation: `${slideInUp} 0.8s ease 0.25s forwards`,
-              opacity: 0,
-              animationFillMode: "forwards",
               "&:hover": {
                 boxShadow: "0 24px 64px rgba(0,0,0,0.18)",
-                transform: "translateY(-8px)",
-                "& .card-img-bg": { transform: "scale(1.06)" },
+                top: "-8px",
                 "& .card-number": { opacity: 0.45 },
                 "& .accent-strip": { width: "100%" },
                 "& .card-arrow": { bgcolor: "#111827", color: "#FFF", transform: "rotate(-45deg)" },
@@ -471,7 +486,7 @@ const WhyChooseUs: React.FC = () => {
           >
             <Box className="accent-strip" sx={{ position: "absolute", top: 0, left: 0, width: "35%", height: 4, bgcolor: "#F59E0B", borderRadius: "0 0 4px 0", transition: "width 0.6s cubic-bezier(0.2,1,0.2,1)", zIndex: 5 }} />
             {/* BG Image */}
-            <Box className="card-img-bg" sx={{ position: "absolute", inset: 0, backgroundImage: `url(${img.pricing})`, backgroundSize: "cover", backgroundPosition: "center", transition: "transform 0.7s cubic-bezier(0.2,1,0.2,1)", zIndex: 0 }} />
+            <ParallaxImage src={img.pricing} speed={0.1} />
             <Box sx={{ position: "absolute", inset: 0, zIndex: 1, pointerEvents: "none", background: "linear-gradient(135deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.75) 45%, rgba(255,255,255,0.15) 75%, transparent 100%)" }} />
             <Typography className="card-number" sx={{ position: "absolute", top: 8, right: 18, fontSize: { xs: "6rem", md: "8rem" }, fontWeight: 900, color: "#F59E0B", opacity: 0.3, lineHeight: 1, transition: "all 0.6s ease", zIndex: 2, userSelect: "none", letterSpacing: "-0.05em" }}>02</Typography>
 
@@ -497,10 +512,12 @@ const WhyChooseUs: React.FC = () => {
                 <Typography variant="body1" sx={{ color: "#374151", fontSize: "1rem", lineHeight: 1.65, maxWidth: 280 }}>Find a lower price elsewhere &amp; we'll match it — no questions asked.</Typography>
               </Box>
             </Box>
-          </Box>
+          </ScrollReveal>
 
           {/* ── CARD 3: 24/7 Expert Support ── */}
-          <Box
+          <ScrollReveal
+            animation="fade-in-up"
+            stagger={0.4}
             sx={{
               gridColumn: { xs: "span 1", md: "span 5" },
               borderRadius: "28px",
@@ -510,13 +527,9 @@ const WhyChooseUs: React.FC = () => {
               minHeight: { xs: 360, md: 306 },
               transition: "all 0.55s cubic-bezier(0.2,1,0.2,1)",
               boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
-              animation: `${slideInUp} 0.8s ease 0.4s forwards`,
-              opacity: 0,
-              animationFillMode: "forwards",
               "&:hover": {
                 boxShadow: "0 24px 64px rgba(0,0,0,0.18)",
-                transform: "translateY(-8px)",
-                "& .card-img-bg": { transform: "scale(1.06)" },
+                top: "-8px",
                 "& .card-number": { opacity: 0.45 },
                 "& .accent-strip": { width: "100%" },
                 "& .card-arrow": { bgcolor: "#111827", color: "#FFF", transform: "rotate(-45deg)" },
@@ -525,7 +538,7 @@ const WhyChooseUs: React.FC = () => {
             }}
           >
             <Box className="accent-strip" sx={{ position: "absolute", top: 0, left: 0, width: "35%", height: 4, bgcolor: "#10B981", borderRadius: "0 0 4px 0", transition: "width 0.6s cubic-bezier(0.2,1,0.2,1)", zIndex: 5 }} />
-            <Box className="card-img-bg" sx={{ position: "absolute", inset: 0, backgroundImage: `url(${img.support})`, backgroundSize: "cover", backgroundPosition: "center", transition: "transform 0.7s cubic-bezier(0.2,1,0.2,1)", zIndex: 0 }} />
+            <ParallaxImage src={img.support} speed={0.1} />
             <Box sx={{ position: "absolute", inset: 0, zIndex: 1, pointerEvents: "none", background: "linear-gradient(135deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.75) 45%, rgba(255,255,255,0.15) 75%, transparent 100%)" }} />
             <Typography className="card-number" sx={{ position: "absolute", top: 8, right: 18, fontSize: { xs: "6rem", md: "8rem" }, fontWeight: 900, color: "#10B981", opacity: 0.3, lineHeight: 1, transition: "all 0.6s ease", zIndex: 2, userSelect: "none", letterSpacing: "-0.05em" }}>03</Typography>
 
@@ -544,7 +557,12 @@ const WhyChooseUs: React.FC = () => {
                 </Box>
               </Stack>
               <Box sx={{ display: "inline-flex", alignSelf: "flex-start", alignItems: "center", gap: 0.7, px: 1.5, py: 0.6, borderRadius: "10px", bgcolor: "rgba(16,185,129,0.12)", border: "1px solid rgba(16,185,129,0.18)", mb: 2.5 }}>
-                <Box sx={{ width: 7, height: 7, borderRadius: "50%", bgcolor: "#10B981", animation: `${pulse} 2s infinite` }} />
+                <Box
+                  component={motion.div}
+                  animate={{ opacity: [0.5, 1, 0.5] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                  sx={{ width: 7, height: 7, borderRadius: "50%", bgcolor: "#10B981" }}
+                />
                 <Typography sx={{ fontSize: "0.72rem", fontWeight: 800, color: "#059669", letterSpacing: "0.06em", fontFamily: "'JetBrains Mono',monospace" }}>ONLINE NOW</Typography>
               </Box>
               <Box>
@@ -552,10 +570,12 @@ const WhyChooseUs: React.FC = () => {
                 <Typography variant="body1" sx={{ color: "#374151", fontSize: "1rem", lineHeight: 1.65, maxWidth: 280 }}>Our dedicated travel concierges are always available — real humans, real empathy.</Typography>
               </Box>
             </Box>
-          </Box>
+          </ScrollReveal>
 
           {/* ── CARD 4: Trusted by Travelers (Full width) ── */}
-          <Box
+          <ScrollReveal
+            animation="fade-in-up"
+            stagger={0.55}
             sx={{
               gridColumn: { xs: "span 1", md: "span 12" },
               borderRadius: "28px",
@@ -565,13 +585,10 @@ const WhyChooseUs: React.FC = () => {
               minHeight: { xs: 300, md: 260 },
               transition: "all 0.55s cubic-bezier(0.2,1,0.2,1)",
               boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
-              animation: `${slideInUp} 0.8s ease 0.55s forwards`,
-              opacity: 0,
-              animationFillMode: "forwards",
+              top: 0,
               "&:hover": {
                 boxShadow: "0 24px 64px rgba(0,0,0,0.18)",
-                transform: "translateY(-8px)",
-                "& .card-img-bg": { transform: "scale(1.06)" },
+                top: "-8px",
                 "& .card-number": { opacity: 0.45 },
                 "& .accent-strip": { width: "100%" },
                 "& .mosaic-img": { transform: "scale(1.05)" },
@@ -579,7 +596,7 @@ const WhyChooseUs: React.FC = () => {
             }}
           >
             <Box className="accent-strip" sx={{ position: "absolute", top: 0, left: 0, width: "25%", height: 4, bgcolor: "#8B5CF6", borderRadius: "0 0 4px 0", transition: "width 0.6s cubic-bezier(0.2,1,0.2,1)", zIndex: 5 }} />
-            <Box className="card-img-bg" sx={{ position: "absolute", inset: 0, backgroundImage: `url(${img.trust})`, backgroundSize: "cover", backgroundPosition: "center 35%", transition: "transform 0.7s cubic-bezier(0.2,1,0.2,1)", zIndex: 0 }} />
+            <ParallaxImage src={img.trust} speed={0.12} />
             <Box sx={{ position: "absolute", inset: 0, zIndex: 1, pointerEvents: "none", background: "linear-gradient(to right, rgba(255,255,255,0.93) 0%, rgba(255,255,255,0.6) 35%, rgba(255,255,255,0.08) 60%, transparent 100%)" }} />
             <Typography className="card-number" sx={{ position: "absolute", top: 4, right: 24, fontSize: { xs: "6rem", md: "10rem" }, fontWeight: 900, color: "#FFF", opacity: 0.3, lineHeight: 1, transition: "all 0.6s ease", zIndex: 2, userSelect: "none", letterSpacing: "-0.05em" }}>04</Typography>
 
@@ -617,11 +634,13 @@ const WhyChooseUs: React.FC = () => {
                 ))}
               </Box>
             </Box>
-          </Box>
+          </ScrollReveal>
         </Box>
 
         {/* ════════════ STATS BAR ════════════ */}
-        <Box
+        <ScrollReveal
+          animation="scale-up"
+          stagger={0.7}
           sx={{
             mt: { xs: 5, md: 7 },
             p: { xs: 3, md: 0 },
@@ -634,9 +653,6 @@ const WhyChooseUs: React.FC = () => {
             border: "1px solid rgba(255,255,255,0.5)",
             boxShadow: "0 4px 24px rgba(0,0,0,0.05)",
             overflow: "hidden",
-            animation: `${scaleIn} 0.8s ease 0.7s forwards`,
-            opacity: 0,
-            animationFillMode: "forwards",
           }}
         >
           {stats.map((stat, i) => (
@@ -678,7 +694,7 @@ const WhyChooseUs: React.FC = () => {
               </Typography>
             </Box>
           ))}
-        </Box>
+        </ScrollReveal>
       </Container>
     </Box>
   );

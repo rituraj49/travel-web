@@ -467,37 +467,70 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
 
           <Divider sx={{ my: 2 }} />
 
-          <Box sx={{ display: "flex", width: "100%", alignItems: "center", mt: 2, mb: 2 }}>
-            <Box sx={{ flex: 5 }}>
-              <Typography variant="h5" sx={{ fontWeight: 800, color: "#0f172a" }}>
-                {formatTime12(firstLeg.departureDateTime)}
-              </Typography>
-              <Typography variant="body1" sx={{ fontWeight: 600, color: "#334155" }}>
-                {firstLeg.departureAirport}
-              </Typography>
-              <Typography variant="caption" sx={{ color: "#64748b" }}>
-                {formatDate(firstLeg.departureDateTime)}
-              </Typography>
-            </Box>
+          {/* ALL LEGS — iterate every segment */}
+          {trip.legs.map((leg: any, legIndex: number) => (
+            <Box key={legIndex}>
+              <Box sx={{ display: "flex", width: "100%", alignItems: "center", mt: 2, mb: 1 }}>
+                <Box sx={{ flex: 5 }}>
+                  <Typography variant="h5" sx={{ fontWeight: 800, color: "#0f172a" }}>
+                    {formatTime12(leg.departureDateTime)}
+                  </Typography>
+                  <Typography variant="body1" sx={{ fontWeight: 600, color: "#334155" }}>
+                    {leg.departureAirport}
+                  </Typography>
+                  <Typography variant="caption" sx={{ color: "#64748b" }}>
+                    {formatDate(leg.departureDateTime)}
+                  </Typography>
+                  {leg.carrierName && (
+                    <Typography variant="caption" sx={{ color: "#94a3b8", display: "block" }}>
+                      {leg.carrierName} {leg.flightNumber && `• ${leg.flightNumber}`}
+                    </Typography>
+                  )}
+                </Box>
 
-            <Box sx={{ flex: 2, display: "flex", flexDirection: "column", alignItems: "center", px: 2 }}>
-              <Box sx={{ width: "100%", height: "2px", bgcolor: "#e2e8f0", position: "relative" }}>
-                <FlightTakeoffIcon sx={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", color: "#EF7722", bgcolor: "#ffffff", px: 0.5, fontSize: 24 }} />
+                <Box sx={{ flex: 2, display: "flex", flexDirection: "column", alignItems: "center", px: 2 }}>
+                  {leg.duration && (
+                    <Typography variant="caption" sx={{ color: "#94a3b8", mb: 0.5, fontWeight: 600 }}>
+                      {leg.duration}
+                    </Typography>
+                  )}
+                  <Box sx={{ width: "100%", height: "2px", bgcolor: "#e2e8f0", position: "relative" }}>
+                    <FlightTakeoffIcon sx={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", color: "#EF7722", bgcolor: "#ffffff", px: 0.5, fontSize: 24 }} />
+                  </Box>
+                  {trip.legs.length > 1 && (
+                    <Typography variant="caption" sx={{ color: "#94a3b8", mt: 0.5, fontSize: "0.65rem" }}>
+                      Leg {legIndex + 1}/{trip.legs.length}
+                    </Typography>
+                  )}
+                </Box>
+
+                <Box sx={{ flex: 5, textAlign: "right" }}>
+                  <Typography variant="h5" sx={{ fontWeight: 800, color: "#0f172a" }}>
+                    {formatTime12(leg.arrivalDateTime)}
+                  </Typography>
+                  <Typography variant="body1" sx={{ fontWeight: 600, color: "#334155" }}>
+                    {leg.arrivalAirport}
+                  </Typography>
+                  <Typography variant="caption" sx={{ color: "#64748b" }}>
+                    {formatDate(leg.arrivalDateTime)}
+                  </Typography>
+                </Box>
               </Box>
-            </Box>
 
-            <Box sx={{ flex: 5, textAlign: "right" }}>
-              <Typography variant="h5" sx={{ fontWeight: 800, color: "#0f172a" }}>
-                {formatTime12(lastLeg.arrivalDateTime)}
-              </Typography>
-              <Typography variant="body1" sx={{ fontWeight: 600, color: "#334155" }}>
-                {lastLeg.arrivalAirport}
-              </Typography>
-              <Typography variant="caption" sx={{ color: "#64748b" }}>
-                {formatDate(lastLeg.arrivalDateTime)}
-              </Typography>
+              {/* Layover between legs */}
+              {leg.layoverAfter && legIndex < trip.legs.length - 1 && (
+                <Box sx={{
+                  display: "flex", alignItems: "center", justifyContent: "center", gap: 1,
+                  my: 1, py: 0.75, mx: "auto", maxWidth: "70%",
+                  borderRadius: "8px", bgcolor: "#FFF8E1", border: "1px dashed #FFCC80",
+                }}>
+                  <Typography sx={{ fontSize: "0.75rem", fontWeight: 600, color: "#E65100" }}>
+                    ✈ Layover: {leg.layoverAfter} in {leg.arrivalAirport}
+                  </Typography>
+                </Box>
+              )}
             </Box>
-          </Box>
+          ))}
         </Paper>
 
         {/* Passengers & Contact Info */}

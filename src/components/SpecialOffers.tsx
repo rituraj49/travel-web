@@ -6,6 +6,8 @@ import {
   AccessTimeRounded,
 } from "@mui/icons-material";
 
+import ScrollReveal from "./common/ScrollReveal";
+import ParallaxImage from "./common/ParallaxImage";
 const offers = [
   {
     id: 1,
@@ -133,9 +135,12 @@ const SpecialOffers = () => {
             gap: { xs: 3, md: 4 },
           }}
         >
-          {offers.map((offer) => (
-            <Box
+          {offers.map((offer, index) => (
+            <ScrollReveal
+              animation="fade-in-up"
+              stagger={index * 0.15}
               key={offer.id}
+              hoverTilt
               sx={{
                 position: "relative",
                 borderRadius: "28px",
@@ -145,29 +150,16 @@ const SpecialOffers = () => {
                 transition: "all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)",
                 display: "flex",
                 flexDirection: "column",
+                top: 0,
                 "&:hover": {
-                  transform: "translateY(-10px)",
+                  top: "-10px",
                   boxShadow: "0 20px 60px rgba(0,0,0,0.12)",
-                  "& .offer-img": {
-                    transform: "scale(1.08)",
-                  },
                 },
               }}
             >
               {/* Image Hero Section */}
               <Box sx={{ position: "relative", height: 260, overflow: "hidden" }}>
-                <Box
-                  component="img"
-                  className="offer-img"
-                  src={offer.image}
-                  alt={offer.title}
-                  sx={{
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "cover",
-                    transition: "transform 0.7s ease",
-                  }}
-                />
+                <ParallaxImage src={offer.image} speed={0.1} />
                 {/* Gradient Overlay for Text Readability */}
                 <Box
                   sx={{
@@ -319,7 +311,7 @@ const SpecialOffers = () => {
                   </Button>
                 </Stack>
               </Box>
-            </Box>
+            </ScrollReveal>
           ))}
         </Box>
       </Container>

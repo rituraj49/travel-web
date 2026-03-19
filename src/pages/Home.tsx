@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef, memo } from "react";
 import { Box, Typography, Container, Stack } from "@mui/material";
+import { motion, AnimatePresence, useScroll, useTransform, useSpring } from "framer-motion";
 import FlightSearchBar from "../components/flights/FlightSearchBar";
 import HotelSearchBar from "../components/hotels/HotelSearchBar";
 import PopularDestinations from "../components/PopularDestinations";
@@ -9,6 +10,7 @@ import SpecialOffers from "../components/SpecialOffers";
 import WhyChooseUs from "../components/WhyChooseUs";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import ScrollReveal from "../components/common/ScrollReveal";
 
 
 /* ───────────────────────────── DUMMY DATA ───────────────────────────── */
@@ -29,12 +31,65 @@ const FADE_DURATION = 1800;   // CSS transition duration (ms)
 
 /* ═══════════════════════════════ COMPONENT ═══════════════════════════════ */
 
+const HeroParallaxBackground = ({ currentSlide }: { currentSlide: number }) => {
+  const { scrollY } = useScroll();
+  const smoothY = useSpring(scrollY, { stiffness: 400, damping: 90 });
+  const y = useTransform(smoothY, [0, 800], [0, 350]); // Increased power
+
+  return (
+    <Box
+      sx={{
+        position: "absolute",
+        top: -150,
+        bottom: -150,
+        left: 0,
+        right: 0,
+        zIndex: 0,
+        pointerEvents: "none",
+        overflow: "hidden"
+      }}
+    >
+      <motion.div
+        style={{
+          position: "absolute",
+          inset: 0,
+          y,
+          willChange: "transform",
+        }}
+      >
+        <AnimatePresence mode="popLayout">
+          <motion.img
+            key={heroImages[currentSlide]}
+            src={heroImages[currentSlide]}
+            initial={{ opacity: 0, scale: 1.1 }}
+            animate={{ opacity: 1, scale: 1.05 }}
+            exit={{ opacity: 0 }}
+            transition={{ 
+              opacity: { duration: FADE_DURATION / 1000, ease: "easeInOut" },
+              scale: { duration: SLIDE_DURATION / 1000, ease: "easeOut" } 
+            }}
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: "center",
+            }}
+          />
+        </AnimatePresence>
+      </motion.div>
+    </Box>
+  );
+};
+
 const Home = ({ searchType = 'flights' }: { searchType?: string }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
   /* ── hero slideshow state ── */
   const [currentSlide, setCurrentSlide] = useState(0);
+
 
   const nextSlide = useCallback(() => {
     setCurrentSlide((prev) => (prev + 1) % heroImages.length);
@@ -44,6 +99,8 @@ const Home = ({ searchType = 'flights' }: { searchType?: string }) => {
     const timer = setInterval(nextSlide, SLIDE_DURATION);
     return () => clearInterval(timer);
   }, [nextSlide]);
+
+
 
   return (
     <>
@@ -65,34 +122,8 @@ const Home = ({ searchType = 'flights' }: { searchType?: string }) => {
           mb: 0,
         }}
       >
-        {/* ── Slideshow background layer ── */}
-        {heroImages.map((src, idx) => (
-          <Box
-            key={src}
-            component="img"
-            src={src}
-            alt=""
-            aria-hidden="true"
-            sx={{
-              position: "absolute",
-              inset: 0,
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              objectPosition: "center",
-              opacity: idx === currentSlide ? 1 : 0,
-              transition: `opacity ${FADE_DURATION}ms ease-in-out`,
-              zIndex: 0,
-              pointerEvents: "none",
-              willChange: "opacity",
-              // subtle slow zoom while visible
-              transform: idx === currentSlide ? "scale(1.05)" : "scale(1)",
-              transitionProperty: "opacity, transform",
-              transitionDuration: `${FADE_DURATION}ms, ${SLIDE_DURATION}ms`,
-              transitionTimingFunction: "ease-in-out, ease-out",
-            }}
-          />
-        ))}
+        {/* ── Slideshow background layer with Parallax ── */}
+        <HeroParallaxBackground currentSlide={currentSlide} />
 
         {/* ── Dark overlay for readability ── */}
         <Box
@@ -106,7 +137,7 @@ const Home = ({ searchType = 'flights' }: { searchType?: string }) => {
         />
 
         {/* ── Foreground content (text + search bar) ── */}
-        <Box className="fade-in-up" sx={{ mt: -5, textAlign: "center", mb: 2, maxWidth: "1000px", position: "relative", zIndex: 2 }}>
+        <ScrollReveal animation="fade-in-up" sx={{ mt: -5, textAlign: "center", mb: 2, maxWidth: "1000px", position: "relative", zIndex: 2 }}>
           <Typography
             variant="h1"
             sx={{
@@ -137,37 +168,28 @@ const Home = ({ searchType = 'flights' }: { searchType?: string }) => {
             Discover the world's most beautiful destinations with exclusive flight deals and seamless
             booking.
           </Typography>
-        </Box>
+        </ScrollReveal>
 
-        <Box
-          className="fade-in-up"
+        <ScrollReveal
+          animation="fade-in-up"
+          delay={0.2}
           sx={{
             width: "100%",
             display: "flex",
             justifyContent: "center",
-            animationDelay: "0.2s",
-            opacity: 0,
-            animationFillMode: "forwards",
             position: "relative",
             zIndex: 2,
           }}
         >
           {searchType === 'hotels' ? <HotelSearchBar /> : <FlightSearchBar />}
-        </Box>
+        </ScrollReveal>
       </Box>
 
-      {/* ─── Popular Destinations ─── */}
-      <Box sx={{ pt: 3, pb: 0 }}>
-        <PopularDestinations />
-      </Box>
-
-      <ExclusiveTravelPackages />
-
-      <TopHotelDeals />
-
-      <SpecialOffers />
-
-      <WhyChooseUs />
+      <MemoizedPopularDestinations />
+      <MemoizedExclusiveTravelPackages />
+      <MemoizedTopHotelDeals />
+      <MemoizedSpecialOffers />
+      <MemoizedWhyChooseUs />
 
       {/* ─── Footer Section ─── */}
       <Box sx={{ py: 6, bgcolor: "#0f172a", color: "white" }}>
@@ -267,5 +289,11 @@ const Home = ({ searchType = 'flights' }: { searchType?: string }) => {
     </>
   );
 };
+
+const MemoizedPopularDestinations = memo(PopularDestinations);
+const MemoizedExclusiveTravelPackages = memo(ExclusiveTravelPackages);
+const MemoizedTopHotelDeals = memo(TopHotelDeals);
+const MemoizedSpecialOffers = memo(SpecialOffers);
+const MemoizedWhyChooseUs = memo(WhyChooseUs);
 
 export default Home;

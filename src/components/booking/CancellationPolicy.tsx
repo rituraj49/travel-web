@@ -35,7 +35,9 @@ const CancellationPolicy: React.FC<CancellationPolicyProps> = ({
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
 
-  const departureDateTime = flight.trips[0].legs[0].departureDateTime;
+  const legs = flight.trips[0].legs;
+  const departureDateTime = legs[0].departureDateTime;
+  const routeLabel = legs.map((leg: any) => leg.departureAirport).concat(legs[legs.length - 1].arrivalAirport).join(' → ');
   const departureDate = new Date(departureDateTime);
   const cutOffDate = new Date(departureDate);
   cutOffDate.setDate(cutOffDate.getDate() - 1);
@@ -77,7 +79,7 @@ const CancellationPolicy: React.FC<CancellationPolicyProps> = ({
         <Stack direction="row" spacing={1} alignItems="center" mb={2}>
           <FlightIcon sx={{ color: "text.secondary", mr: 1 }} />
           <Typography variant="subtitle1" fontWeight={500}>
-            {flight.trips[0].legs[0].departureAirport} - {flight.trips[0].legs[flight.trips[0].legs.length - 1].arrivalAirport}
+            {routeLabel}
           </Typography>
         </Stack>
 
@@ -158,7 +160,7 @@ const CancellationPolicy: React.FC<CancellationPolicyProps> = ({
             mb={2}
             sx={{ fontSize: { xs: "1rem", md: "1.25rem" } }}
           >
-            {flight.trips[0].legs[0].departureAirport} - {flight.trips[0].legs[flight.trips[0].legs.length - 1].arrivalAirport}
+            {routeLabel}
           </Typography>
 
           <Table size="small" aria-label="Cancellation policy table">

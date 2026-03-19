@@ -7,7 +7,9 @@ interface BaggagePolicyProps {
 }
 
 const BaggagePolicy: React.FC<BaggagePolicyProps> = ({ flight }) => {
-  const airline = flight.trips[0].legs[0].carrierName || "Airline";
+  const legs = flight.trips[0].legs;
+  const uniqueAirlines = [...new Set(legs.map((leg: any) => leg.carrierName).filter(Boolean))];
+  const airline = uniqueAirlines.join(' / ') || "Airline";
 
   return (
     <Paper 

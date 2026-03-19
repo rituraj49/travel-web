@@ -219,8 +219,6 @@ const AddOns: React.FC<AddOnsProps> = ({ onNext, onBack }) => {
   }
 
   const trip = selectedFlight.trips[0];
-  const firstLeg = trip.legs[0];
-  const lastLeg = trip.legs[trip.legs.length - 1];
 
   const categories: AddOn["category"][] = ["meal", "baggage", "insurance", "comfort", "priority"];
 
@@ -441,7 +439,7 @@ const AddOns: React.FC<AddOnsProps> = ({ onNext, onBack }) => {
         <Stack spacing={2}>
           <Box sx={{ display: "flex", justifyContent: "space-between" }}>
             <Typography variant="body2" color="text.secondary">
-              Flight: {firstLeg.departureAirport} → {lastLeg.arrivalAirport}
+              Flight: {trip.legs.map((leg: any) => leg.departureAirport).concat(trip.legs[trip.legs.length - 1].arrivalAirport).join(' → ')}
             </Typography>
             <Typography variant="body2" color="text.secondary">
               {selectedFlight.currencyCode} {selectedFlight.totalPrice}

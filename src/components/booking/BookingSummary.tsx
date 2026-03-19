@@ -60,7 +60,7 @@ function BookingSummary() {
                     </Typography>
                     <Typography variant="body2">
                         <strong>Trip:</strong>{" "}
-                        {flightOffer.trips[0].from} → {flightOffer.trips[0].to}
+                        {flightOffer.trips.map((trip: any) => `${trip.from} → ${trip.to}`).join(' | ')}
                     </Typography>
                 </Stack>
 

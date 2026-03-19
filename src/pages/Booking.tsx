@@ -175,14 +175,23 @@ const Booking: React.FC = () => {
                                 </Typography>
 
                                 <Box sx={{ mb: 2 }}>
-                                    <Typography variant="body2" color="text.secondary">
-                                        {firstLeg.departureAirport} → {lastLeg.arrivalAirport}
-                                    </Typography>
-                                    <Typography variant="body2" color="text.secondary">
-                                        {formatDate(firstLeg.departureDateTime)} • {trip.totalFlightDuration}
-                                    </Typography>
-                                    <Typography variant="body2" color="text.secondary">
-                                        {trip.stops === 0 ? t("flightCard.nonStop") : `${trip.stops} ${trip.stops === 1 ? t("flightCard.stop") : t("flightCard.stops")}`}
+                                    {trip.legs.map((leg: any, idx: number) => (
+                                        <Box key={idx}>
+                                            <Typography variant="body2" color="text.secondary">
+                                                {leg.departureAirport} → {leg.arrivalAirport}
+                                            </Typography>
+                                            <Typography variant="body2" color="text.secondary">
+                                                {formatDate(leg.departureDateTime)}{leg.duration ? ` • ${leg.duration}` : ''}
+                                            </Typography>
+                                            {leg.layoverAfter && idx < trip.legs.length - 1 && (
+                                                <Typography variant="caption" sx={{ color: '#E65100', fontWeight: 600, display: 'block', my: 0.5 }}>
+                                                    Layover: {leg.layoverAfter} in {leg.arrivalAirport}
+                                                </Typography>
+                                            )}
+                                        </Box>
+                                    ))}
+                                    <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, fontWeight: 600 }}>
+                                        Total: {trip.totalFlightDuration} • {trip.stops === 0 ? t("flightCard.nonStop") : `${trip.stops} ${trip.stops === 1 ? t("flightCard.stop") : t("flightCard.stops")}`}
                                     </Typography>
                                 </Box>
 

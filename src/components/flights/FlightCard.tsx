@@ -61,8 +61,8 @@ function FlightCard({ flight }: FlightCardProps) {
           {/* LEFT SECTION — Airline + Route */}
           <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
 
-            {/* Airline Info Row */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+            {/* Airline Info Row — show all unique carriers */}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap' }}>
               <Avatar
                 src={primaryCarrierLogo}
                 alt={firstLeg.carrierName}
@@ -89,95 +89,111 @@ function FlightCard({ flight }: FlightCardProps) {
                 <Typography sx={{ fontWeight: 700, fontSize: '0.88rem', color: '#1a1a2e', lineHeight: 1.2 }}>
                   {firstLeg.carrierName}
                 </Typography>
-                {firstLeg.flightNumber && (
-                  <Typography sx={{ fontSize: '0.72rem', color: '#9E9E9E', fontWeight: 500 }}>
-                    {firstLeg.flightNumber}
-                  </Typography>
+                <Typography sx={{ fontSize: '0.72rem', color: '#9E9E9E', fontWeight: 500 }}>
+                  {trip.legs.map((leg: any) => leg.flightNumber).filter(Boolean).join(' → ')}
+                </Typography>
+              </Box>
+            </Box>
+
+            {/* ALL LEGS — iterate every segment */}
+            {trip.legs.map((leg: any, legIndex: number) => (
+              <Box key={legIndex}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, md: 2 } }}>
+
+                  {/* Departure */}
+                  <Box sx={{ textAlign: 'center', minWidth: 64 }}>
+                    <Typography
+                      sx={{
+                        fontWeight: 800,
+                        fontSize: { xs: '1.35rem', md: '1.55rem' },
+                        color: '#1a1a2e',
+                        lineHeight: 1,
+                        letterSpacing: '-0.5px'
+                      }}
+                    >
+                      {formatTime24(leg.departureDateTime)}
+                    </Typography>
+                    <Typography sx={{ fontSize: '0.72rem', color: '#9E9E9E', fontWeight: 600, mt: 0.25, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                      {leg.departureAirport}
+                    </Typography>
+                  </Box>
+
+                  {/* Duration / Timeline */}
+                  <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.4 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                      <AccessTimeIcon sx={{ fontSize: 12, color: '#AAAAAA' }} />
+                      <Typography sx={{ fontSize: '0.7rem', fontWeight: 600, color: '#AAAAAA' }}>
+                        {leg.duration || trip.totalFlightDuration}
+                      </Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', alignItems: 'center', width: '100%', gap: 0.5 }}>
+                      <Box sx={{ height: '2px', flex: 1, background: 'linear-gradient(90deg, #E0E0E0 60%, transparent)', borderRadius: '2px' }} />
+                      <Box
+                        sx={{
+                          width: 28, height: 28,
+                          borderRadius: '50%',
+                          bgcolor: '#FFF5EE',
+                          border: '1.5px solid #EF7722',
+                          display: 'flex', alignItems: 'center', justifyContent: 'center',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <FlightTakeoffIcon sx={{ fontSize: 13, color: '#EF7722' }} />
+                      </Box>
+                      <Box sx={{ height: '2px', flex: 1, background: 'linear-gradient(90deg, transparent, #E0E0E0 40%)', borderRadius: '2px' }} />
+                    </Box>
+                    {/* Leg label */}
+                    {trip.legs.length === 1 ? (
+                      <Chip
+                        label={t('flightCard.nonStop')}
+                        size="small"
+                        sx={{
+                          height: '18px', fontSize: '0.63rem', fontWeight: 700, letterSpacing: '0.02em',
+                          bgcolor: '#E8F5E9', color: '#2E7D32', border: '1px solid #A5D6A7',
+                          px: 0.5, '& .MuiChip-label': { px: 0.75 },
+                        }}
+                      />
+                    ) : (
+                      <Typography sx={{ fontSize: '0.6rem', fontWeight: 600, color: '#9E9E9E' }}>
+                        Leg {legIndex + 1} of {trip.legs.length}
+                      </Typography>
+                    )}
+                  </Box>
+
+                  {/* Arrival */}
+                  <Box sx={{ textAlign: 'center', minWidth: 64 }}>
+                    <Typography
+                      sx={{
+                        fontWeight: 800,
+                        fontSize: { xs: '1.35rem', md: '1.55rem' },
+                        color: '#1a1a2e',
+                        lineHeight: 1,
+                        letterSpacing: '-0.5px'
+                      }}
+                    >
+                      {formatTime24(leg.arrivalDateTime)}
+                    </Typography>
+                    <Typography sx={{ fontSize: '0.72rem', color: '#9E9E9E', fontWeight: 600, mt: 0.25, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                      {leg.arrivalAirport}
+                    </Typography>
+                  </Box>
+                </Box>
+
+                {/* Layover indicator between legs */}
+                {leg.layoverAfter && legIndex < trip.legs.length - 1 && (
+                  <Box sx={{
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1,
+                    my: 0.75, py: 0.5, mx: 'auto', maxWidth: '80%',
+                    borderTop: '1px dashed #E0E0E0', borderBottom: '1px dashed #E0E0E0',
+                  }}>
+                    <AccessTimeIcon sx={{ fontSize: 11, color: '#E65100' }} />
+                    <Typography sx={{ fontSize: '0.68rem', fontWeight: 600, color: '#E65100' }}>
+                      {t('checkBooking.layover')}: {leg.layoverAfter} in {leg.arrivalAirport}
+                    </Typography>
+                  </Box>
                 )}
               </Box>
-            </Box>
-
-            {/* Route Row — Departure / Duration / Arrival */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, md: 2 } }}>
-
-              {/* Departure */}
-              <Box sx={{ textAlign: 'center', minWidth: 64 }}>
-                <Typography
-                  sx={{
-                    fontWeight: 800,
-                    fontSize: { xs: '1.35rem', md: '1.55rem' },
-                    color: '#1a1a2e',
-                    lineHeight: 1,
-                    letterSpacing: '-0.5px'
-                  }}
-                >
-                  {formatTime24(firstLeg.departureDateTime)}
-                </Typography>
-                <Typography sx={{ fontSize: '0.72rem', color: '#9E9E9E', fontWeight: 600, mt: 0.25, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  {firstLeg.departureAirport}
-                </Typography>
-              </Box>
-
-              {/* Duration / Timeline */}
-              <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.4 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                  <AccessTimeIcon sx={{ fontSize: 12, color: '#AAAAAA' }} />
-                  <Typography sx={{ fontSize: '0.7rem', fontWeight: 600, color: '#AAAAAA' }}>
-                    {trip.totalFlightDuration}
-                  </Typography>
-                </Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', width: '100%', gap: 0.5 }}>
-                  <Box sx={{ height: '2px', flex: 1, background: 'linear-gradient(90deg, #E0E0E0 60%, transparent)', borderRadius: '2px' }} />
-                  <Box
-                    sx={{
-                      width: 28, height: 28,
-                      borderRadius: '50%',
-                      bgcolor: '#FFF5EE',
-                      border: '1.5px solid #EF7722',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      flexShrink: 0,
-                    }}
-                  >
-                    <FlightTakeoffIcon sx={{ fontSize: 13, color: '#EF7722' }} />
-                  </Box>
-                  <Box sx={{ height: '2px', flex: 1, background: 'linear-gradient(90deg, transparent, #E0E0E0 40%)', borderRadius: '2px' }} />
-                </Box>
-                {/* Stop badge */}
-                <Chip
-                  label={isNonStop ? t('flightCard.nonStop') : `${trip.stops} ${trip.stops === 1 ? t('flightCard.stop') : t('flightCard.stops')}`}
-                  size="small"
-                  sx={{
-                    height: '18px',
-                    fontSize: '0.63rem',
-                    fontWeight: 700,
-                    letterSpacing: '0.02em',
-                    bgcolor: isNonStop ? '#E8F5E9' : '#FFF8E1',
-                    color: isNonStop ? '#2E7D32' : '#E65100',
-                    border: `1px solid ${isNonStop ? '#A5D6A7' : '#FFCC80'}`,
-                    px: 0.5,
-                    '& .MuiChip-label': { px: 0.75 },
-                  }}
-                />
-              </Box>
-
-              {/* Arrival */}
-              <Box sx={{ textAlign: 'center', minWidth: 64 }}>
-                <Typography
-                  sx={{
-                    fontWeight: 800,
-                    fontSize: { xs: '1.35rem', md: '1.55rem' },
-                    color: '#1a1a2e',
-                    lineHeight: 1,
-                    letterSpacing: '-0.5px'
-                  }}
-                >
-                  {formatTime24(lastLeg.arrivalDateTime)}
-                </Typography>
-                <Typography sx={{ fontSize: '0.72rem', color: '#9E9E9E', fontWeight: 600, mt: 0.25, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  {lastLeg.arrivalAirport}
-                </Typography>
-              </Box>
-            </Box>
+            ))}
 
             {/* Tags Row */}
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap', mt: 0.25 }}>
@@ -187,24 +203,17 @@ function FlightCard({ flight }: FlightCardProps) {
                   {flight.seatsAvailable} {t('sortFilter.seatsAvailable').toLowerCase()}
                 </Typography>
               </Box>
-              {trip.legs.map((leg: any, index: number) =>
-                leg.layoverAfter && (
-                  <Chip
-                    key={index}
-                    label={`${t('checkBooking.layover')}: ${leg.layoverAfter}`}
-                    size="small"
-                    sx={{
-                      height: '18px',
-                      fontSize: '0.63rem',
-                      fontWeight: 600,
-                      bgcolor: '#F3F4F6',
-                      color: '#555',
-                      border: '1px solid #E0E0E0',
-                      '& .MuiChip-label': { px: 0.75 },
-                    }}
-                  />
-                )
-              )}
+              <Chip
+                label={isNonStop ? t('flightCard.nonStop') : `${trip.stops} ${trip.stops === 1 ? t('flightCard.stop') : t('flightCard.stops')}`}
+                size="small"
+                sx={{
+                  height: '18px', fontSize: '0.63rem', fontWeight: 700, letterSpacing: '0.02em',
+                  bgcolor: isNonStop ? '#E8F5E9' : '#FFF8E1',
+                  color: isNonStop ? '#2E7D32' : '#E65100',
+                  border: `1px solid ${isNonStop ? '#A5D6A7' : '#FFCC80'}`,
+                  px: 0.5, '& .MuiChip-label': { px: 0.75 },
+                }}
+              />
             </Box>
           </Box>
 
