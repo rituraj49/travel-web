@@ -28,7 +28,7 @@ createRoot(document.getElementById('root')!).render(
       authClient={keycloak}
     >
       <Provider store={store}>
-        <ThemeProvider theme={activeTheme}>
+        <ThemeProvider theme={theme}>
           <CssBaseline />
           <LocalizationProvider dateAdapter={AdapterDateFns}>
             <BrowserRouter>

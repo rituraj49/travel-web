@@ -6,25 +6,16 @@ import FetchFlights from "../components/flights/FetchFlights";
 import FlightSearchBar from "../components/flights/FlightSearchBar";
 import { setOnwardFlights } from "../redux/slices/flightSearchSlice";
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
-import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoff';
-import FlightLandIcon from '@mui/icons-material/FlightLand';
+import AirlineStopsIcon from '@mui/icons-material/AirlineStops';
 import SummarizeIcon from '@mui/icons-material/Summarize';
 import { useTranslation } from "react-i18next";
 
 function Results() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-  const { onwardFlights, params } = useAppSelector((state) => state.flightSearch);
+  const { onwardFlights } = useAppSelector((state) => state.flightSearch);
   const [filteredFlights, setFilteredFlights] = useState<any[]>([]);
-  const [step, setStep] = useState<string>('onward');
-
-  // Derive trip type from returnDate: null = one-way, set = round-trip
-  const isOneWay = !params.returnDate;
-
-  // Reset to 'onward' whenever trip type changes (e.g. back-navigation from a round-trip search)
-  useEffect(() => {
-    if (isOneWay && step === 'return') setStep('onward');
-  }, [isOneWay]);
+  const [step, setStep] = useState<string>('itinerary');
 
   if (!onwardFlights || onwardFlights.length === 0) {
     const flights = localStorage.getItem("flights");
@@ -39,14 +30,10 @@ function Results() {
     setFilteredFlights(filtered);
   }, []);
 
-  const allSteps = [
-    { key: 'onward', label: t("results.onward"), icon: <FlightTakeoffIcon sx={{ fontSize: 15 }} /> },
-    { key: 'return', label: t("results.return"), icon: <FlightLandIcon sx={{ fontSize: 15 }} /> },
+  const stepConfig = [
+    { key: 'itinerary', label: 'Select Itinerary', icon: <AirlineStopsIcon sx={{ fontSize: 15 }} /> },
     { key: 'summary', label: t("results.summary"), icon: <SummarizeIcon sx={{ fontSize: 15 }} /> },
   ];
-
-  // Hide the Return step for one-way trips
-  const stepConfig = allSteps.filter(s => !(isOneWay && s.key === 'return'));
 
   return (
     <>
@@ -116,19 +103,7 @@ function Results() {
                 flexWrap: 'wrap',
               }}
             >
-              <Typography
-                variant="body2"
-                sx={{
-                  fontWeight: 700,
-                  color: '#1a1a2e',
-                  fontSize: '0.8rem',
-                  letterSpacing: '0.03em',
-                  textTransform: 'uppercase',
-                  mr: 0.5,
-                }}
-              >
-                Select Flight
-              </Typography>
+
 
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                 {stepConfig.map((s, idx) => (
@@ -189,8 +164,7 @@ function Results() {
 
             {/* Flight Cards */}
             <Box>
-              {step === "onward" && <FetchFlights filteredData={filteredFlights} />}
-              {step === "return" && <FetchFlights filteredData={filteredFlights} />}
+              {step === "itinerary" && <FetchFlights filteredData={filteredFlights} />}
             </Box>
           </Box>
         </Box>

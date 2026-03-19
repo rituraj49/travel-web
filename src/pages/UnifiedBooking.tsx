@@ -2,45 +2,25 @@ import React, { useMemo } from "react";
 import {
     Box,
     Button,
-    Chip,
     Container,
     Divider,
-    Grid,
     Paper,
     Stack,
     Typography,
-    Card,
-    CardContent,
+    Avatar,
+    useTheme,
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import FlightTakeoffIcon from "@mui/icons-material/FlightTakeoff";
-import FlightLandIcon from "@mui/icons-material/FlightLand";
 import HotelIcon from "@mui/icons-material/Hotel";
-import AccessTimeIcon from "@mui/icons-material/AccessTime";
-import AirlineSeatReclineExtraIcon from "@mui/icons-material/AirlineSeatReclineExtra";
-import PackageSummaryCard from "../components/chatbot/PackageSummaryCard";
+import LocalActivityIcon from "@mui/icons-material/LocalActivity";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+
 import UnifiedBookingForm from "../components/booking/UnifiedBookingForm";
 import { useAppSelector } from "../redux/store/hooks";
 import { formatDate } from "../utils/dateFormatter";
 import type { TravelPackage } from "../types/chatbotTypes";
-
-const parseNumber = (value?: string | number | null): number => {
-    if (typeof value === "number") return value;
-    if (typeof value === "string") {
-        const parsed = Number(value);
-        return Number.isNaN(parsed) ? 0 : parsed;
-    }
-    return 0;
-};
-
-const formatDateValue = (value?: string | Date | null): string => {
-    if (!value) return "-";
-    try {
-        return formatDate(value);
-    } catch {
-        return String(value);
-    }
-};
 
 const formatDateTime = (dateString: string): { date: string; time: string } => {
     const date = new Date(dateString);
@@ -57,93 +37,9 @@ const formatDateTime = (dateString: string): { date: string; time: string } => {
     return { date: dateOnly, time };
 };
 
-const calculateLayoverTime = (
-    arrivalTime: string,
-    nextDepartureTime: string
-): string => {
-    const arrival = new Date(arrivalTime);
-    const departure = new Date(nextDepartureTime);
-    const diffMs = departure.getTime() - arrival.getTime();
-    const hours = Math.floor(diffMs / (1000 * 60 * 60));
-    const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-    return `${hours}h ${minutes}m`;
-};
-
-interface FlightLeg {
-    legNo: string;
-    flightNumber: string;
-    carrierCode: string;
-    carrierName: string;
-    aircraft: string;
-    departureAirport: string;
-    departureTerminal?: string;
-    departureDateTime: string;
-    arrivalAirport: string;
-    arrivalTerminal?: string;
-    arrivalDateTime: string;
-    duration: string;
-    layoverAfter?: string;
-}
-
-interface FlightTrip {
-    tripNo: number;
-    tripType: string;
-    from: string;
-    to: string;
-    stops: number;
-    totalFlightDuration: string;
-    totalLayoverDuration: string;
-    legs: FlightLeg[];
-}
-
-interface FlightObject {
-    oneWay?: boolean;
-    seatsAvailable?: number;
-    currencyCode?: string;
-    basePrice?: string;
-    totalPrice?: string;
-    totalTravelers?: number;
-    trips?: FlightTrip[];
-}
-
-interface HotelOffer {
-    id: string;
-    checkInDate: string;
-    checkOutDate: string;
-    rateCode: string;
-    boardType: string;
-    room: {
-        type: string;
-        description: {
-            text: string;
-            lang: string;
-        };
-    };
-    guests: {
-        adults: number;
-    };
-    price: {
-        currency: string;
-        base: string;
-        total: string;
-    };
-}
-
-interface HotelData {
-    type?: string;
-    hotel?: {
-        hotelId?: string;
-        name?: string;
-        cityCode?: string;
-        latitude?: number;
-        longitude?: number;
-    };
-    available?: boolean;
-    offers?: HotelOffer[];
-}
-
 function UnifiedBooking() {
     const navigate = useNavigate();
+    const theme = useTheme();
     const {
         selectedFlight,
         selectedHotel,
@@ -208,7 +104,7 @@ function UnifiedBooking() {
         type: "hotel-offers",
         hotel: {
             hotelId: "HNPARNUJ",
-            name: "Test Property for API Activate/De-activate",
+            name: "Grand Horizon Resort",
             cityCode: "PAR",
             latitude: 48.85315,
             longitude: 2.34513,
@@ -224,7 +120,7 @@ function UnifiedBooking() {
                 room: {
                     type: "A**",
                     description: {
-                        text: "This is the best leisure rate plan suitable for families looking to spend some quality time\nRoom with lake view",
+                        text: "Premium Leisure Room with Skyline View",
                         lang: "EN",
                     },
                 },
@@ -240,436 +136,244 @@ function UnifiedBooking() {
         ],
     }) as any;
 
-    const travelPackage = useMemo<TravelPackage>(
-        () => ({
-            selected_flight: selectedFlight,
-            selected_hotel: selectedHotel,
-            selected_activities: selectedActivities,
-            params: {
-                flights: flightSearchParams,
-                hotels: hotelSearchParams,
-            },
-        }),
-        [selectedFlight, selectedHotel, selectedActivities, flightSearchParams, hotelSearchParams]
-    );
-
     const hasPackage = Boolean(mockFlightData && mockHotelData);
 
-    // Extract flight data
     const outboundTrip = mockFlightData?.trips?.[0];
-    const returnTrip = mockFlightData?.trips?.[1];
     const firstLeg = outboundTrip?.legs?.[0];
-    const lastLeg = outboundTrip?.legs?.[outboundTrip.legs.length - 1];
-
-    // Extract hotel data
     const hotel = mockHotelData?.hotel;
     const hotelOffer = mockHotelData?.offers?.[0];
 
+    const flightPrice = parseFloat(mockFlightData?.basePrice || 0);
+    const hotelPrice = parseFloat(hotelOffer?.price.total || 0);
+    const totalPrice = flightPrice + hotelPrice;
+
+    const gridSvgColor = encodeURIComponent(theme.palette.divider);
+
     return (
-        <Container maxWidth="lg" sx={{ py: 5 }}>
-            <Box sx={{ mb: 4 }}>
-                <Typography variant="h4" sx={{ fontWeight: 700 }}>
-                    Unified package booking
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                    Review your selected flight, hotel, and activities before finalizing the booking.
-                </Typography>
-            </Box>
+        <Box sx={{ 
+            minHeight: "100vh", 
+            bgcolor: "background.default", 
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h40v1H0zm0 0h1v40H0z' fill='${gridSvgColor}' fill-rule='evenodd'/%3E%3C/svg%3E")`,
+            py: { xs: 6, md: 10 }, 
+            fontFamily: "'Inter', sans-serif" 
+        }}>
+            <Container maxWidth="xl">
+                {!hasPackage ? (
+                    <Box sx={{ textAlign: 'center', py: 15, bgcolor: 'background.paper', borderRadius: '40px', border: '2px solid', borderColor: 'primary.main', boxShadow: `8px 8px 0px ${theme.palette.primary.main}` }}>
+                        <Typography variant="h3" sx={{ fontWeight: 800, mb: 3, color: 'text.primary', letterSpacing: '-0.03em' }}>
+                            Your cart is empty.
+                        </Typography>
+                        <Typography sx={{ color: 'text.secondary', mb: 5, fontSize: '1.2rem' }}>
+                            Go back and select a flight and hotel to begin checkout.
+                        </Typography>
+                        <Button
+                            variant="contained"
+                            onClick={() => navigate("/")}
+                            color="primary"
+                            sx={{
+                                px: 6, py: 2, borderRadius: '50px',
+                                textTransform: 'none', fontSize: '1.1rem', fontWeight: 600,
+                                boxShadow: 'none'
+                            }}
+                        >
+                            Return Home
+                        </Button>
+                    </Box>
+                ) : (
+                    <Box sx={{ maxWidth: '1400px', mx: 'auto' }}>
+                        {/* Header Area */}
+                        <Box sx={{ mb: 8, display: 'flex', alignItems: 'center', gap: 3 }}>
+                            <Button 
+                                onClick={() => navigate("/results")}
+                                sx={{ 
+                                    minWidth: 'auto', p: 2, borderRadius: '50%', border: '2px solid', borderColor: 'primary.main',
+                                    color: 'primary.main', bgcolor: 'background.paper', '&:hover': { bgcolor: 'action.hover' },
+                                    boxShadow: `4px 4px 0px ${theme.palette.primary.main}`
+                                }}
+                            >
+                                <ArrowBackIcon />
+                            </Button>
+                            <Box>
+                                <Typography variant="h2" sx={{ fontWeight: 800, color: 'text.primary', letterSpacing: '-0.04em', fontSize: { xs: '2.5rem', md: '4rem' }, lineHeight: 1 }}>
+                                    Checkout.
+                                </Typography>
+                                <Typography sx={{ color: 'text.secondary', fontSize: '1.1rem', mt: 1, fontWeight: 500 }}>
+                                    Review your itinerary and complete your booking seamlessly.
+                                </Typography>
+                            </Box>
+                        </Box>
 
-            {!hasPackage ? (
-                <Paper
-                    elevation={3}
-                    sx={{
-                        p: 4,
-                        borderRadius: 3,
-                        textAlign: "center",
-                        bgcolor: "rgba(244, 247, 255, 0.8)",
-                    }}
-                >
-                    <Typography variant="h6" sx={{ mb: 1 }}>
-                        No package data saved yet
-                    </Typography>
-                    <Typography color="text.secondary">
-                        Head back to the travel assistant and select a flight and hotel so we can build the unified booking
-                        flow for you.
-                    </Typography>
-                    <Button variant="contained" sx={{ mt: 2, textTransform: "none" }} onClick={() => navigate("/")}>
-                        Go back to home
-                    </Button>
-                </Paper>
-            ) : (
-                <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "2fr 1fr" }, gap: 3 }} >
-                    {/* Left: Booking Form */}
-                    <Box>
-                        <Stack spacing={3}>
-                            <UnifiedBookingForm onSubmit={(payload) => console.log("Unified package payload", payload)} />
+                        <Stack direction={{ xs: 'column', lg: 'row' }} spacing={{ xs: 6, lg: 8 }} alignItems="flex-start">
+                            
+                            {/* Left Column: Form Section */}
+                            <Box sx={{ flex: '1 1 auto', width: '100%' }}>
+                                <Paper elevation={0} sx={{ 
+                                    p: { xs: 4, md: 6 }, 
+                                    borderRadius: '32px', 
+                                    bgcolor: 'background.paper', 
+                                    border: '2px solid',
+                                    borderColor: 'primary.main'
+                                }}>
+                                    <Box sx={{ mb: 6, display: 'flex', alignItems: 'center', gap: 2 }}>
+                                        <Avatar sx={{ bgcolor: 'secondary.main', color: 'secondary.contrastText', width: 48, height: 48 }}>
+                                            <Typography sx={{ fontWeight: 700, fontSize: '1.2rem' }}>/</Typography>
+                                        </Avatar>
+                                        <Box>
+                                            <Typography variant="h5" sx={{ fontWeight: 800, color: 'text.primary', letterSpacing: '-0.02em' }}>
+                                                Traveler Information
+                                            </Typography>
+                                            <Typography sx={{ color: 'text.secondary', fontSize: '0.95rem' }}>
+                                                Enter details exactly as they appear on your passport.
+                                            </Typography>
+                                        </Box>
+                                    </Box>
+                                    
+                                    <UnifiedBookingForm onSubmit={(payload) => console.log("Payload", payload)} />
+                                </Paper>
+                            </Box>
 
-                            <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2, flexWrap: "wrap" }}>
-                                <Button variant="outlined" onClick={() => navigate("/results")} sx={{ textTransform: "none" }}>
-                                    Return to results
-                                </Button>
-                                {/* <Button variant="contained" onClick={() => navigate("/booking")} sx={{ textTransform: "none" }}>
-                                    Proceed to booking
-                                </Button> */}
+                            {/* Right Column: Order Summary (Editorial Style) */}
+                            <Box sx={{ 
+                                width: { xs: '100%', lg: '480px' }, 
+                                flexShrink: 0, 
+                                position: 'sticky', 
+                                top: 100
+                            }}>
+                                <Paper elevation={0} sx={{ 
+                                    p: { xs: 4, md: 5 }, 
+                                    borderRadius: '32px', 
+                                    bgcolor: 'background.paper', 
+                                    border: '2px solid',
+                                    borderColor: 'primary.main',
+                                    boxShadow: `8px 8px 0px ${theme.palette.primary.main}` // Brutalist touch
+                                }}>
+                                    <Typography variant="h5" sx={{ fontWeight: 800, mb: 4, color: 'text.primary', letterSpacing: '-0.02em', textTransform: 'uppercase' }}>
+                                        Itinerary Summary
+                                    </Typography>
+
+                                    {/* FLIGHT */}
+                                    {outboundTrip && firstLeg && (
+                                        <Box sx={{ mb: 5 }}>
+                                            <Stack direction="row" alignItems="center" gap={2} sx={{ mb: 2 }}>
+                                                <Box sx={{ bgcolor: 'secondary.light', p: 1.5, borderRadius: '12px', opacity: 0.9 }}>
+                                                    <FlightTakeoffIcon sx={{ color: 'secondary.contrastText', display: 'block' }} />
+                                                </Box>
+                                                <Box>
+                                                    <Typography sx={{ fontWeight: 800, color: 'text.primary', fontSize: '1.1rem', letterSpacing: '-0.01em' }}>Outbound Flight</Typography>
+                                                    <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary', fontWeight: 600 }}>{outboundTrip.from} → {outboundTrip.to}</Typography>
+                                                </Box>
+                                            </Stack>
+                                            <Box sx={{ pl: 7 }}>
+                                                <Typography sx={{ fontWeight: 700, fontSize: '1rem', color: 'text.primary' }}>
+                                                    {formatDateTime(firstLeg.departureDateTime).date} at {formatDateTime(firstLeg.departureDateTime).time}
+                                                </Typography>
+                                                <Typography sx={{ fontSize: '0.9rem', color: 'text.secondary', mt: 0.5 }}>
+                                                    {firstLeg.carrierName} • {firstLeg.flightNumber} • {outboundTrip.totalFlightDuration}
+                                                </Typography>
+                                            </Box>
+                                        </Box>
+                                    )}
+
+                                    {/* HOTEL */}
+                                    {hotel && hotelOffer && (
+                                        <Box sx={{ mb: 5 }}>
+                                            <Stack direction="row" alignItems="center" gap={2} sx={{ mb: 2 }}>
+                                                <Box sx={{ bgcolor: 'secondary.light', p: 1.5, borderRadius: '12px', opacity: 0.9 }}>
+                                                    <HotelIcon sx={{ color: 'secondary.contrastText', display: 'block' }} />
+                                                </Box>
+                                                <Box>
+                                                    <Typography sx={{ fontWeight: 800, color: 'text.primary', fontSize: '1.1rem', letterSpacing: '-0.01em' }}>Accommodation</Typography>
+                                                    <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary', fontWeight: 600 }}>
+                                                        {Math.ceil(
+                                                            (new Date(hotelOffer.checkOutDate).getTime() - new Date(hotelOffer.checkInDate).getTime()) /
+                                                            (1000 * 60 * 60 * 24)
+                                                        )} Nights Stay
+                                                    </Typography>
+                                                </Box>
+                                            </Stack>
+                                            <Box sx={{ pl: 7 }}>
+                                                <Typography sx={{ fontWeight: 700, fontSize: '1rem', color: 'text.primary', lineHeight: 1.4 }}>
+                                                    {hotel.name}
+                                                </Typography>
+                                                <Typography sx={{ fontSize: '0.9rem', color: 'text.secondary', mt: 0.5 }}>
+                                                    Check-in: {new Date(hotelOffer.checkInDate).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                                                </Typography>
+                                            </Box>
+                                        </Box>
+                                    )}
+
+                                    {/* ACTIVITIES */}
+                                    {selectedActivities.length > 0 && (
+                                        <Box sx={{ mb: 5 }}>
+                                            <Stack direction="row" alignItems="center" gap={2} sx={{ mb: 2 }}>
+                                                <Box sx={{ bgcolor: 'secondary.light', p: 1.5, borderRadius: '12px', opacity: 0.9 }}>
+                                                    <LocalActivityIcon sx={{ color: 'secondary.contrastText', display: 'block' }} />
+                                                </Box>
+                                                <Box>
+                                                    <Typography sx={{ fontWeight: 800, color: 'text.primary', fontSize: '1.1rem', letterSpacing: '-0.01em' }}>Experiences</Typography>
+                                                    <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary', fontWeight: 600 }}>{selectedActivities.length} Selected</Typography>
+                                                </Box>
+                                            </Stack>
+                                            <Box sx={{ pl: 7 }}>
+                                                <Stack spacing={1.5}>
+                                                    {selectedActivities.map((activity) => (
+                                                        <Box key={activity.id} sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                                                            <Typography sx={{ fontSize: '0.9rem', fontWeight: 600, color: 'text.primary' }}>{activity.name}</Typography>
+                                                            <Typography sx={{ fontSize: '0.9rem', fontWeight: 600, color: 'text.secondary' }}>{activity.price?.currencyCode} {activity.price?.amount}</Typography>
+                                                        </Box>
+                                                    ))}
+                                                </Stack>
+                                            </Box>
+                                        </Box>
+                                    )}
+
+                                    <Divider sx={{ my: 4, borderColor: 'primary.main', borderBottomWidth: 2 }} />
+
+                                    <Box sx={{ mb: 4 }}>
+                                        <Stack direction="row" justifyContent="space-between" sx={{ mb: 2 }}>
+                                            <Typography sx={{ color: 'text.secondary', fontWeight: 600 }}>Flights</Typography>
+                                            <Typography sx={{ fontWeight: 700, color: 'text.primary' }}>
+                                                {mockFlightData?.currencyCode} {flightPrice.toLocaleString("en-IN")}
+                                            </Typography>
+                                        </Stack>
+                                        <Stack direction="row" justifyContent="space-between" sx={{ mb: 2 }}>
+                                            <Typography sx={{ color: 'text.secondary', fontWeight: 600 }}>Hotels</Typography>
+                                            <Typography sx={{ fontWeight: 700, color: 'text.primary' }}>
+                                                {hotelOffer?.price.currency} {hotelPrice.toLocaleString("en-IN")}
+                                            </Typography>
+                                        </Stack>
+                                    </Box>
+
+                                    <Box sx={{ 
+                                        p: 3, 
+                                        bgcolor: 'action.hover', 
+                                        borderRadius: '20px',
+                                        border: '1px solid',
+                                        borderColor: 'divider'
+                                    }}>
+                                        <Stack direction="row" justifyContent="space-between" alignItems="center">
+                                            <Typography sx={{ fontSize: '1.1rem', fontWeight: 700, color: 'text.secondary' }}>Total</Typography>
+                                            <Typography sx={{ fontSize: '2rem', fontWeight: 800, color: 'text.primary', letterSpacing: '-0.03em' }}>
+                                                {mockFlightData?.currencyCode} {totalPrice.toLocaleString("en-IN")}
+                                            </Typography>
+                                        </Stack>
+                                    </Box>
+
+                                    <Box sx={{ mt: 3, display: 'flex', gap: 1.5, alignItems: 'center', justifyContent: 'center' }}>
+                                        <CheckCircleIcon sx={{ color: 'success.main', fontSize: '1.2rem' }} />
+                                        <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: 'text.secondary' }}>
+                                            Free cancellation within 24 hours.
+                                        </Typography>
+                                    </Box>
+
+                                </Paper>
                             </Box>
                         </Stack>
                     </Box>
-
-                    {/* Right: Flight, Hotel & Summary */}
-                    <Box>
-                        <Stack spacing={3}>
-                            {/* Flight Summary */}
-                            {outboundTrip && firstLeg && lastLeg && (
-                                <Paper elevation={2} sx={{ p: 3, borderRadius: 2 }}>
-                                    <Stack direction="row" alignItems="center" gap={1} sx={{ mb: 2 }}>
-                                        <FlightTakeoffIcon color="primary" />
-                                        <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                                            Flight Details
-                                        </Typography>
-                                    </Stack>
-                                    <Divider sx={{ mb: 2 }} />
-
-                                    {/* Route and Basic Info */}
-                                    <Box sx={{ mb: 3 }}>
-                                        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-                                            <Box>
-                                                <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                                                    {outboundTrip.from} → {outboundTrip.to}
-                                                </Typography>
-                                                <Typography variant="body2" color="text.secondary">
-                                                    {outboundTrip.stops === 0 ? "Non-stop" : `${outboundTrip.stops} stop${outboundTrip.stops > 1 ? "s" : ""}`}
-                                                </Typography>
-                                            </Box>
-                                            <Box sx={{ textAlign: "right" }}>
-                                                <Typography variant="body2" color="text.secondary">
-                                                    Total duration
-                                                </Typography>
-                                                <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                                                    {outboundTrip.totalFlightDuration}
-                                                </Typography>
-                                            </Box>
-                                        </Stack>
-                                    </Box>
-
-                                    {/* Flight Legs */}
-                                    <Box sx={{ mb: 2 }}>
-                                        {outboundTrip.legs.map((leg, index) => {
-                                            const departureInfo = formatDateTime(leg.departureDateTime);
-                                            const arrivalInfo = formatDateTime(leg.arrivalDateTime);
-
-                                            return (
-                                                <Box key={`leg-${index}`} sx={{ mb: 2 }}>
-                                                    {/* Leg Header */}
-                                                    <Stack
-                                                        direction="row"
-                                                        justifyContent="space-between"
-                                                        sx={{
-                                                            p: 1.5,
-                                                            bgcolor: "background.default",
-                                                            borderRadius: 1,
-                                                            mb: 1,
-                                                        }}
-                                                    >
-                                                        <Box>
-                                                            <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                                                                {leg.carrierName}
-                                                            </Typography>
-                                                            <Typography variant="caption" color="text.secondary">
-                                                                Flight {leg.flightNumber} • {leg.aircraft}
-                                                            </Typography>
-                                                        </Box>
-                                                        <Box sx={{ textAlign: "right" }}>
-                                                            <Typography variant="caption" color="text.secondary">
-                                                                {leg.duration}
-                                                            </Typography>
-                                                        </Box>
-                                                    </Stack>
-
-                                                    {/* Timeline */}
-                                                    <Stack direction="row" gap={2}>
-                                                        {/* Departure */}
-                                                        <Box sx={{ minWidth: 120 }}>
-                                                            <Stack direction="row" alignItems="flex-start" gap={1}>
-                                                                <FlightTakeoffIcon
-                                                                    sx={{ fontSize: 20, mt: 0.5, color: "primary.main" }}
-                                                                />
-                                                                <Box>
-                                                                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                                                                        {departureInfo.time}
-                                                                    </Typography>
-                                                                    <Typography variant="caption" color="text.secondary">
-                                                                        {leg.departureAirport}
-                                                                        {leg.departureTerminal && ` (T${leg.departureTerminal})`}
-                                                                    </Typography>
-                                                                    <Typography variant="caption" color="text.secondary" display="block">
-                                                                        {departureInfo.date}
-                                                                    </Typography>
-                                                                </Box>
-                                                            </Stack>
-                                                        </Box>
-
-                                                        {/* Arrow and Duration */}
-                                                        <Box sx={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", pt: 1 }}>
-                                                            <Box sx={{ width: "100%", height: 2, bgcolor: "divider" }} />
-                                                            <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5 }}>
-                                                                {leg.duration}
-                                                            </Typography>
-                                                        </Box>
-
-                                                        {/* Arrival */}
-                                                        <Box sx={{ minWidth: 120 }}>
-                                                            <Stack direction="row" alignItems="flex-start" gap={1}>
-                                                                <FlightLandIcon
-                                                                    sx={{ fontSize: 20, mt: 0.5, color: "primary.main" }}
-                                                                />
-                                                                <Box>
-                                                                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                                                                        {arrivalInfo.time}
-                                                                    </Typography>
-                                                                    <Typography variant="caption" color="text.secondary">
-                                                                        {leg.arrivalAirport}
-                                                                        {leg.arrivalTerminal && ` (T${leg.arrivalTerminal})`}
-                                                                    </Typography>
-                                                                    <Typography variant="caption" color="text.secondary" display="block">
-                                                                        {arrivalInfo.date}
-                                                                    </Typography>
-                                                                </Box>
-                                                            </Stack>
-                                                        </Box>
-                                                    </Stack>
-
-                                                    {/* Layover */}
-                                                    {leg.layoverAfter && index < outboundTrip.legs.length - 1 && (
-                                                        <Box
-                                                            sx={{
-                                                                mt: 1.5,
-                                                                p: 1,
-                                                                bgcolor: "warning.lighter",
-                                                                borderRadius: 1,
-                                                                borderLeft: "3px solid",
-                                                                borderColor: "warning.main",
-                                                            }}
-                                                        >
-                                                            <Stack direction="row" alignItems="center" gap={1}>
-                                                                <AccessTimeIcon sx={{ fontSize: 16, color: "warning.main" }} />
-                                                                <Typography variant="caption" sx={{ fontWeight: 500 }}>
-                                                                    Layover in {leg.arrivalAirport}: {leg.layoverAfter}
-                                                                </Typography>
-                                                            </Stack>
-                                                        </Box>
-                                                    )}
-                                                </Box>
-                                            );
-                                        })}
-                                    </Box>
-
-                                    {/* Flight Info Badges */}
-                                    <Stack direction="row" gap={1} sx={{ flexWrap: "wrap", mt: 2, pt: 2, borderTop: "1px solid", borderColor: "divider" }}>
-                                        <Chip
-                                            icon={<AirlineSeatReclineExtraIcon />}
-                                            label={`${mockFlightData.totalTravelers} Traveler${mockFlightData.totalTravelers > 1 ? "s" : ""}`}
-                                            size="small"
-                                            variant="outlined"
-                                        />
-                                        <Chip label={`${mockFlightData.seatsAvailable} Seats available`} size="small" variant="outlined" />
-                                    </Stack>
-                                </Paper>
-                            )}
-
-                            {/* Hotel Summary */}
-                            {hotel && hotelOffer && (
-                                <Paper elevation={2} sx={{ p: 3, borderRadius: 2 }}>
-                                    <Stack direction="row" alignItems="center" gap={1} sx={{ mb: 2 }}>
-                                        <HotelIcon color="primary" />
-                                        <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                                            Hotel Details
-                                        </Typography>
-                                    </Stack>
-                                    <Divider sx={{ mb: 2 }} />
-
-                                    {/* Hotel Header */}
-                                    <Box sx={{ mb: 3 }}>
-                                        <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
-                                            {hotel.name}
-                                        </Typography>
-                                        <Typography variant="body2" color="text.secondary">
-                                            {hotel.cityCode} • ({hotel.latitude.toFixed(4)}°N, {hotel.longitude.toFixed(4)}°E)
-                                        </Typography>
-                                    </Box>
-
-                                    {/* Check-in/out and Duration */}
-                                    <Box sx={{ mb: 3, p: 2, bgcolor: "background.default", borderRadius: 1 }}>
-                                        <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2 }}>
-                                            <Box>
-                                                <Typography variant="caption" color="text.secondary">
-                                                    Check-in
-                                                </Typography>
-                                                <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                                                    {new Date(hotelOffer.checkInDate).toLocaleDateString("en-US", {
-                                                        month: "short",
-                                                        day: "numeric",
-                                                    })}
-                                                </Typography>
-                                            </Box>
-                                            <Box>
-                                                <Typography variant="caption" color="text.secondary">
-                                                    Check-out
-                                                </Typography>
-                                                <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                                                    {new Date(hotelOffer.checkOutDate).toLocaleDateString("en-US", {
-                                                        month: "short",
-                                                        day: "numeric",
-                                                    })}
-                                                </Typography>
-                                            </Box>
-                                        </Box>
-                                        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                                            {Math.ceil(
-                                                (new Date(hotelOffer.checkOutDate).getTime() -
-                                                    new Date(hotelOffer.checkInDate).getTime()) /
-                                                (1000 * 60 * 60 * 24)
-                                            )}{" "}
-                                            nights
-                                        </Typography>
-                                    </Box>
-
-                                    {/* Room Details */}
-                                    <Box sx={{ mb: 3 }}>
-                                        <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
-                                            Room Type
-                                        </Typography>
-                                        <Typography variant="body2">{hotelOffer.room.type}</Typography>
-                                        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                                            {hotelOffer.room.description.text}
-                                        </Typography>
-                                    </Box>
-
-                                    {/* Guests and Board Type */}
-                                    <Stack direction="row" gap={2} sx={{ p: 1.5, bgcolor: "background.default", borderRadius: 1, mb: 2 }}>
-                                        <Box>
-                                            <Typography variant="caption" color="text.secondary">
-                                                Guests
-                                            </Typography>
-                                            <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                                                {hotelOffer.guests.adults} Adult{hotelOffer.guests.adults > 1 ? "s" : ""}
-                                            </Typography>
-                                        </Box>
-                                        <Divider orientation="vertical" flexItem />
-                                        <Box>
-                                            <Typography variant="caption" color="text.secondary">
-                                                Board Type
-                                            </Typography>
-                                            <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                                                {hotelOffer.boardType.replace(/_/g, " ")}
-                                            </Typography>
-                                        </Box>
-                                    </Stack>
-
-                                    {/* Rate Info */}
-                                    <Box sx={{ p: 1.5, bgcolor: "info.lighter", borderRadius: 1 }}>
-                                        <Typography variant="caption" color="text.secondary">
-                                            Rate Code
-                                        </Typography>
-                                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                                            {hotelOffer.rateCode}
-                                        </Typography>
-                                    </Box>
-                                </Paper>
-                            )}
-
-                            {/* Price Summary Card */}
-                            <Card sx={{ borderRadius: 2 }}>
-                                <CardContent>
-                                    <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 2 }}>
-                                        Price Summary
-                                    </Typography>
-
-                                    {/* Flight Price */}
-                                    {mockFlightData && (
-                                        <Box sx={{ mb: 2 }}>
-                                            <Stack direction="row" justifyContent="space-between" sx={{ mb: 1 }}>
-                                                <Typography variant="body2">Flight</Typography>
-                                                <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                                                    {mockFlightData.currencyCode} {parseFloat(mockFlightData.basePrice).toLocaleString("en-IN")}
-                                                </Typography>
-                                            </Stack>
-                                        </Box>
-                                    )}
-
-                                    {/* Hotel Price */}
-                                    {hotelOffer && (
-                                        <Box sx={{ mb: 2 }}>
-                                            <Stack direction="row" justifyContent="space-between" sx={{ mb: 1 }}>
-                                                <Typography variant="body2">Hotel</Typography>
-                                                <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                                                    {hotelOffer.price.currency} {parseFloat(hotelOffer.price.total).toLocaleString("en-IN")}
-                                                </Typography>
-                                            </Stack>
-                                        </Box>
-                                    )}
-
-                                    <Divider sx={{ my: 2 }} />
-
-                                    {/* Total Price */}
-                                    {/* {mockFlightData && hotelOffer && (
-                                        <Stack direction="row" justifyContent="space-between">
-                                            <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-                                                Total
-                                            </Typography>
-                                            <Typography
-                                                variant="subtitle2"
-                                                sx={{
-                                                    fontWeight: 700,
-                                                    color: "primary.main",
-                                                    fontSize: "1.2rem",
-                                                }}
-                                            >
-                                                {mockFlightData.currencyCode}{" "}
-                                                {(
-                                                    parseFloat(mockFlightData.basePrice) +
-                                                    parseFloat(hotelOffer.price.total)
-                                                ).toLocaleString("en-IN")}
-                                            </Typography>
-                                        </Stack>
-                                    )} */}
-                                </CardContent>
-                            </Card>
-
-                            {/* Package Summary */}
-                            {travelPackage && (
-                                <PackageSummaryCard
-                                    travelPackage={travelPackage}
-                                    onContinueToBooking={() => { }}
-                                    canContinueToBooking={false}
-                                    hideContinueButton
-                                />
-                            )}
-
-                            {/* Selected Activities */}
-                            {selectedActivities.length > 0 && (
-                                <Paper elevation={2} sx={{ p: 2, borderRadius: 2 }}>
-                                    <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
-                                        Selected activities ({selectedActivities.length})
-                                    </Typography>
-                                    <Stack spacing={1}>
-                                        {selectedActivities.map((activity) => (
-                                            <Chip
-                                                variant="outlined"
-                                                size="small"
-                                                key={activity.id}
-                                                label={`${activity.name} · ${activity.price?.currencyCode ?? ""} ${activity.price?.amount ?? ""}`}
-                                            />
-                                        ))}
-                                    </Stack>
-                                </Paper>
-                            )}
-                        </Stack>
-                    </Box>
-                </Box>
-            )}
-        </Container>
+                )}
+            </Container>
+        </Box>
     );
 }
-
 
 export default UnifiedBooking;

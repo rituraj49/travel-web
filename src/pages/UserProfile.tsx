@@ -1,4 +1,4 @@
-import { Box, Button, Container, Paper, Typography, CircularProgress, Stack } from "@mui/material";
+import { Box, Container, CircularProgress, Stack, Typography } from "@mui/material";
 import { useKeycloak } from "@react-keycloak/web";
 import { useEffect, useState } from "react";
 import { user } from "../config/api/endpoints";
@@ -44,47 +44,30 @@ function UserProfile() {
         <Box
             sx={{
                 minHeight: "100vh",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                background: "linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)",
-                p: 2,
+                bgcolor: "#f8fafc",
+                pt: { xs: 4, md: 8 },
+                pb: { xs: 6, md: 10 },
+                px: { xs: 2, sm: 4, md: 6 }
             }}
         >
-            <Container maxWidth="sm">
-                <Paper
-                    elevation={6}
-                    sx={{
-                        borderRadius: 4,
-                        p: 4,
-                        textAlign: "center",
-                    }}
-                >
-                    {/* <Typography variant="h5" fontWeight={600} mb={3}>
-                        Your Profile
-                    </Typography> */}
-                    {/* <Button onClick={() => console.log(keycloak)}>kcv</Button>
-                    <Button onClick={() => console.log(initialized)}>init</Button>
-                    <Button onClick={() => console.log(userData)}>user</Button>
-                    <Button onClick={() => fetchUserDetails()}>fet</Button> */}
-                    {(loading || !initialized) && (
-                        <Stack alignItems="center" spacing={1} sx={{ py: 4 }}>
-                            <CircularProgress size={36} />
-                            <Typography variant="body2" color="text.secondary">
-                                Loading profile…
-                            </Typography>
-                        </Stack>
-                    )}
-                    {!loading && initialized && userData && (
-                        <UserProfileCard
-                            user={userData}
-                            onSave={(e: any) => updateUserDetails(e)}
-                        />
-                    )}
-                </Paper>
+            <Container maxWidth="xl" disableGutters>
+                {(loading || !initialized) && (
+                    <Stack alignItems="center" spacing={2} sx={{ py: 10 }}>
+                        <CircularProgress size={40} thickness={4} sx={{ color: "#0f172a" }} />
+                        <Typography variant="body1" color="text.secondary" fontWeight={500}>
+                            Loading dashboard…
+                        </Typography>
+                    </Stack>
+                )}
+                {!loading && initialized && userData && (
+                    <UserProfileCard
+                        user={userData}
+                        onSave={(e: any) => updateUserDetails(e)}
+                    />
+                )}
             </Container>
         </Box>
     )
 }
 
-export default UserProfile
+export default UserProfile;
