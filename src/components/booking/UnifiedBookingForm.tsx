@@ -3,11 +3,9 @@ import {
   Autocomplete,
   Box,
   Button,
-  Divider,
   FormControl,
   InputLabel,
   MenuItem,
-  Paper,
   Select,
   Stack,
   TextField,
@@ -22,7 +20,6 @@ import { countryCodes } from "../../utils/countryCodes";
 import { validateContact } from "../../utils/validation";
 import type { Contact, PassengerFormErrors, TravelerDetails, TravelerDocument } from "../../types/flightTypes";
 import type { HotelBookingRequest } from "../../types/hotelBookingTypes";
-import { id } from "date-fns/locale";
 import { useNavigate } from "react-router-dom";
 
 interface PaymentInfo {
@@ -41,16 +38,9 @@ interface UnifiedBookingFormProps {
   }) => void;
 }
 
-const vendorOptions = [
-  { value: "VI", label: "Visa" },
-  { value: "MC", label: "Mastercard" },
-  { value: "AX", label: "Amex" },
-  { value: "DC", label: "Diners Club" },
-];
-
 const UnifiedBookingForm: React.FC<UnifiedBookingFormProps> = ({ onSubmit }) => {
   const dispatch = useAppDispatch();
-  const { unifiedTravelers, selectedFlight, selectedHotel, flightBooking, hotelBooking } = useAppSelector((state) => state.package);
+  const { unifiedTravelers, selectedFlight, selectedHotel } = useAppSelector((state) => state.package);
   const navigate = useNavigate();
 
   const [contact, setContact] = useState<Contact>({
@@ -66,6 +56,7 @@ const UnifiedBookingForm: React.FC<UnifiedBookingFormProps> = ({ onSubmit }) => 
     holderName: "",
     securityCode: "",
   });
+
   const passportTemplate: TravelerDocument = {
     number: "",
     expiryDate: "",
@@ -86,11 +77,12 @@ const UnifiedBookingForm: React.FC<UnifiedBookingFormProps> = ({ onSubmit }) => 
     })),
     contact: { email: "", phone: "", countryCode: "" },
   });
+
   useEffect(() => {
     setErrors((prev) => ({
       ...prev,
       passengers: unifiedTravelers.map(
-        (traveler, index) =>
+        (_, index) =>
           prev.passengers[index] ?? {
             firstName: "",
             lastName: "",
@@ -102,7 +94,7 @@ const UnifiedBookingForm: React.FC<UnifiedBookingFormProps> = ({ onSubmit }) => 
       ),
     }));
   }, [unifiedTravelers.length]);
-  const [paymentErrors, setPaymentErrors] = useState<Record<string, string>>({});
+
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -112,7 +104,6 @@ const UnifiedBookingForm: React.FC<UnifiedBookingFormProps> = ({ onSubmit }) => 
 
   const validateTravelerFields = (traveler: TravelerDetails) => {
     const doc = ensureDocument(traveler);
-
     return {
       firstName: !traveler.firstName?.trim() ? "First name is required" : "",
       lastName: !traveler.lastName?.trim() ? "Last name is required" : "",
@@ -152,7 +143,6 @@ const UnifiedBookingForm: React.FC<UnifiedBookingFormProps> = ({ onSubmit }) => 
     );
 
     const travelerWithDoc = { ...traveler, documents: [updatedDoc] };
-
     const travelerErrors = validateTravelerFields(travelerWithDoc);
     setErrors((prev) => ({
       ...prev,
@@ -161,39 +151,19 @@ const UnifiedBookingForm: React.FC<UnifiedBookingFormProps> = ({ onSubmit }) => 
   };
 
   const handleContactChange = (field: keyof Contact, value: string) => {
-    console.log("contact change: ", field, value);
     const updatedContact = { ...contact, [field]: value };
     setContact(updatedContact);
     const { errors: contactErrors } = validateContact(updatedContact);
     setErrors((prev) => ({ ...prev, contact: contactErrors }));
   };
 
-  const handlePaymentChange = (field: keyof PaymentInfo, value: string) => {
-    setPayment((prev) => ({ ...prev, [field]: value }));
-  };
-
-  const validatePayment = () => {
-    const newErrors: Record<string, string> = {};
-    if (!payment.cardNumber.trim()) newErrors.cardNumber = "Card number is required";
-    if (!payment.expiryDate.trim()) newErrors.expiryDate = "Expiry date is required";
-    if (!payment.holderName.trim()) newErrors.holderName = "Cardholder name is required";
-    if (!payment.securityCode.trim()) newErrors.securityCode = "Security code is required";
-    setPaymentErrors(newErrors);
-    return newErrors;
-  };
-
   const handleSubmit = async () => {
-    console.log("handle submit called with: ", { unifiedTravelers, contact, payment });
     const passengerErrors = unifiedTravelers.map((traveler) => validateTravelerFields(traveler));
     const { errors: contactErrors } = validateContact(contact);
-    // const paymentValidationErrors = validatePayment();
-
-    // const hasPaymentErrors = Object.keys(paymentValidationErrors).length > 0;
 
     if (
       passengerErrors.some((err) => Object.values(err).some((value) => value !== "")) ||
       Object.values(contactErrors).some((value) => value !== "")
-      // || hasPaymentErrors
     ) {
       setErrors({
         passengers: passengerErrors,
@@ -220,11 +190,10 @@ const UnifiedBookingForm: React.FC<UnifiedBookingFormProps> = ({ onSubmit }) => 
             nationality: pass.documents[0]?.nationality || "",
             documentType: "PASSPORT" as const,
             holder: true,
-          }]
+          }];
 
-          console.log("pass each: ", pass);
           return {
-            id: index + 1 + "",
+            id: String(index + 1),
             dateOfBirth: pass.dateOfBirth,
             gender: pass.gender.toUpperCase(),
             firstName: pass.firstName,
@@ -232,10 +201,9 @@ const UnifiedBookingForm: React.FC<UnifiedBookingFormProps> = ({ onSubmit }) => 
             email: contact.email,
             phones: contact.phone ? [{ number: contact.phone, countryCallingCode: contact.countryCode, deviceType: 'MOBILE' }] : [],
             documents: documents,
-          }
-        })
+          };
+        });
 
-        console.log("book flight traveleres final: ", travelers);
         const flightBooking = await dispatch(
           bookFlight({ flightOffer: flightOfferId, travelers })
         ).unwrap();
@@ -281,70 +249,82 @@ const UnifiedBookingForm: React.FC<UnifiedBookingFormProps> = ({ onSubmit }) => 
       }
 
       navigate("/unified-booking/confirmation");
-
       onSubmit?.({ travelers: unifiedTravelers, contact, payment });
     } catch (error: any) {
-      console.error("Booking failed:", error);
       setSubmitError(error?.message || "Failed to book travel components");
     } finally {
       setSubmitting(false);
     }
   };
 
+  const customFieldStyles = {
+    '& .MuiOutlinedInput-root': {
+        borderRadius: "12px",
+        bgcolor: "background.default",
+        '& fieldset': { borderColor: "divider" },
+        '&:hover fieldset': { borderColor: "primary.light" },
+        '&.Mui-focused fieldset': { borderColor: "primary.main", borderWidth: "2px" },
+    },
+    '& .MuiInputLabel-root': { color: "text.secondary", fontWeight: 500 },
+    '& .MuiInputLabel-root.Mui-focused': { color: "primary.main" },
+  };
+
   return (
-    <Stack spacing={3}>
-      <Paper elevation={2} sx={{ p: 3, borderRadius: 2, bgcolor: "background.paper" }}>
-        <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
-          Traveler information
+    <Stack spacing={4}>
+      
+      {/* Travelers Section */}
+      <Box>
+        <Typography sx={{ fontWeight: 600, color: "text.primary", mb: 3, fontSize: '1.25rem', display: "flex", alignItems: "center", gap: 1 }}>
+            <Box sx={{ width: 8, height: 24, bgcolor: "primary.main", borderRadius: "4px" }} />
+            Traveler Information
         </Typography>
-        <Button onClick={() => console.log({ flightBooking, hotelBooking })}>booked responses</Button>
-        <Button onClick={() => console.log(unifiedTravelers)}>travelersDetals</Button>
-        <Button onClick={() => console.log(contact)}>contact</Button>
-        <Stack spacing={2}>
+
+        <Stack spacing={3}>
           {unifiedTravelers.map((traveler, index) => {
             const passportDoc = ensureDocument(traveler);
             return (
-              <Paper
+              <Box
                 key={index}
-                elevation={1}
-                sx={{ p: 2, borderRadius: 1, border: 1, borderColor: "divider" }}
+                sx={{
+                  p: 3,
+                  borderRadius: "16px",
+                  border: "1px solid",
+                  borderColor: "divider",
+                  bgcolor: "background.paper"
+                }}
               >
-                <Typography variant="subtitle2" sx={{ mb: 1 }}>
+                <Typography sx={{ mb: 3, fontWeight: 700, color: "text.secondary", textTransform: "uppercase", fontSize: '0.85rem', letterSpacing: "0.05em" }}>
                   Traveler {index + 1}
                 </Typography>
-                <Stack spacing={2}>
-                  <Stack direction="row" spacing={2} flexWrap="wrap">
+                <Stack spacing={2.5}>
+                  <Stack direction={{ xs: "column", sm: "row" }} spacing={2.5}>
                     <TextField
                       label="First name"
                       value={traveler.firstName}
-                      onChange={(event) =>
-                        handlePassengerChange(index, "firstName", event.target.value)
-                      }
+                      onChange={(event) => handlePassengerChange(index, "firstName", event.target.value)}
                       fullWidth
                       error={!!errors.passengers[index]?.firstName}
                       helperText={errors.passengers[index]?.firstName}
+                      sx={customFieldStyles}
                     />
                     <TextField
                       label="Last name"
                       value={traveler.lastName}
-                      onChange={(event) =>
-                        handlePassengerChange(index, "lastName", event.target.value)
-                      }
+                      onChange={(event) => handlePassengerChange(index, "lastName", event.target.value)}
                       fullWidth
                       error={!!errors.passengers[index]?.lastName}
                       helperText={errors.passengers[index]?.lastName}
+                      sx={customFieldStyles}
                     />
                   </Stack>
 
-                  <Stack direction="row" spacing={2} flexWrap="wrap">
-                    <FormControl sx={{ minWidth: 160 }}>
+                  <Stack direction={{ xs: "column", sm: "row" }} spacing={2.5}>
+                    <FormControl fullWidth sx={customFieldStyles}>
                       <InputLabel>Gender</InputLabel>
                       <Select
                         value={traveler.gender}
                         label="Gender"
-                        onChange={(event) =>
-                          handlePassengerChange(index, "gender", event.target.value)
-                        }
+                        onChange={(event) => handlePassengerChange(index, "gender", event.target.value)}
                       >
                         <MenuItem value="Male">Male</MenuItem>
                         <MenuItem value="Female">Female</MenuItem>
@@ -355,57 +335,50 @@ const UnifiedBookingForm: React.FC<UnifiedBookingFormProps> = ({ onSubmit }) => 
                       label="Date of birth"
                       value={traveler.dateOfBirth ? new Date(traveler.dateOfBirth) : null}
                       onChange={(newValue) =>
-                        handlePassengerChange(
-                          index,
-                          "dateOfBirth",
-                          newValue ? newValue.toISOString().split("T")[0] : ""
-                        )
+                        handlePassengerChange(index, "dateOfBirth", newValue ? newValue.toISOString().split("T")[0] : "")
                       }
                       slotProps={{
                         textField: {
                           fullWidth: true,
                           error: !!errors.passengers[index]?.dob,
                           helperText: errors.passengers[index]?.dob,
+                          sx: customFieldStyles
                         },
                       }}
                     />
                   </Stack>
 
-                  <Stack direction="row" spacing={2} flexWrap="wrap">
+                  <Stack direction={{ xs: "column", sm: "row" }} spacing={2.5}>
                     <TextField
                       label="Passport number"
                       value={passportDoc.number}
                       onChange={(event) => handleDocumentChange(index, "number", event.target.value)}
                       fullWidth
+                      sx={customFieldStyles}
                     />
                     <DatePicker
                       label="Passport expiry"
                       value={passportDoc.expiryDate ? new Date(passportDoc.expiryDate) : null}
                       onChange={(newValue) =>
-                        handleDocumentChange(
-                          index,
-                          "expiryDate",
-                          newValue ? newValue.toISOString().split("T")[0] : ""
-                        )
+                        handleDocumentChange(index, "expiryDate", newValue ? newValue.toISOString().split("T")[0] : "")
                       }
                       slotProps={{
                         textField: {
                           fullWidth: true,
                           error: !!errors.passengers[index]?.expiryDate,
                           helperText: errors.passengers[index]?.expiryDate,
+                          sx: customFieldStyles
                         },
                       }}
                     />
                   </Stack>
 
-                  <FormControl fullWidth>
+                  <FormControl fullWidth sx={customFieldStyles}>
                     <InputLabel>Nationality</InputLabel>
                     <Select
                       value={passportDoc.nationality}
                       label="Nationality"
-                      onChange={(event) =>
-                        handleDocumentChange(index, "nationality", event.target.value)
-                      }
+                      onChange={(event) => handleDocumentChange(index, "nationality", event.target.value)}
                     >
                       <MenuItem value="IN">India</MenuItem>
                       <MenuItem value="US">United States</MenuItem>
@@ -413,120 +386,86 @@ const UnifiedBookingForm: React.FC<UnifiedBookingFormProps> = ({ onSubmit }) => 
                     </Select>
                   </FormControl>
                 </Stack>
-              </Paper>
+              </Box>
             );
           })}
         </Stack>
-      </Paper>
+      </Box>
 
-      <Paper elevation={2} sx={{ p: 3, borderRadius: 2, bgcolor: "background.paper" }}>
-        <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
-          Contact information
+      {/* Contact Information Section */}
+      <Box>
+        <Typography sx={{ fontWeight: 600, color: "text.primary", mb: 3, fontSize: '1.25rem', display: "flex", alignItems: "center", gap: 1 }}>
+            <Box sx={{ width: 8, height: 24, bgcolor: "secondary.main", borderRadius: "4px" }} />
+            Contact Details
         </Typography>
-        <Stack spacing={2}>
-          <TextField
-            label="Email"
-            type="email"
-            value={contact.email}
-            onChange={(event) => handleContactChange("email", event.target.value)}
-            error={!!errors.contact.email}
-            helperText={errors.contact.email}
-            fullWidth
-          />
-          <Stack direction="row" spacing={2} flexWrap="wrap">
-            <Box sx={{ minWidth: 200 }}>
-              <Autocomplete
-                options={countryCodes}
-                getOptionLabel={(option) => option.label}
-                value={countryCodes.find((code) => code.code === contact.countryCode) || countryCodes[0]}
-                onChange={(_, value) => handleContactChange("countryCode", value?.code ?? "1")}
-                renderInput={(params) => (
-                  <TextField {...params} label="Country code" variant="outlined" />
-                )}
-              />
-            </Box>
-            <TextField
-              label="Phone number"
-              value={contact.phone}
-              onChange={(event) => handleContactChange("phone", event.target.value)}
-              fullWidth
-              error={!!errors.contact.phone}
-              helperText={errors.contact.phone}
-            />
-          </Stack>
-        </Stack>
-      </Paper>
 
-      {/* <Paper elevation={2} sx={{ p: 3, borderRadius: 2, bgcolor: "background.paper" }}>
-        <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
-          Payment details
-        </Typography>
-        <Stack spacing={2}>
-          <FormControl fullWidth>
-            <InputLabel>Card provider</InputLabel>
-            <Select
-              value={payment.vendorCode}
-              label="Card provider"
-              onChange={(event) => handlePaymentChange("vendorCode", event.target.value)}
-            >
-              {vendorOptions.map((option) => (
-                <MenuItem key={option.value} value={option.value}>
-                  {option.label}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-          <TextField
-            label="Card number"
-            value={payment.cardNumber}
-            onChange={(event) => handlePaymentChange("cardNumber", event.target.value)}
-            fullWidth
-            error={!!paymentErrors.cardNumber}
-            helperText={paymentErrors.cardNumber}
-          />
-          <Stack direction="row" spacing={2} flexWrap="wrap">
-            <TextField
-              label="Expiry (MM/YY)"
-              value={payment.expiryDate}
-              onChange={(event) => handlePaymentChange("expiryDate", event.target.value)}
-              fullWidth
-              error={!!paymentErrors.expiryDate}
-              helperText={paymentErrors.expiryDate}
-            />
-            <TextField
-              label="Security code"
-              value={payment.securityCode}
-              onChange={(event) => handlePaymentChange("securityCode", event.target.value)}
-              fullWidth
-              error={!!paymentErrors.securityCode}
-              helperText={paymentErrors.securityCode}
-            />
-          </Stack>
-          <TextField
-            label="Cardholder name"
-            value={payment.holderName}
-            onChange={(event) => handlePaymentChange("holderName", event.target.value)}
-            fullWidth
-            error={!!paymentErrors.holderName}
-            helperText={paymentErrors.holderName}
-          />
-        </Stack>
-      </Paper> */}
+        <Box sx={{ p: 3, borderRadius: "16px", border: "1px solid", borderColor: "divider", bgcolor: "background.paper" }}>
+            <Stack spacing={2.5}>
+                <TextField
+                  label="Email address"
+                  type="email"
+                  value={contact.email}
+                  onChange={(event) => handleContactChange("email", event.target.value)}
+                  error={!!errors.contact.email}
+                  helperText={errors.contact.email}
+                  fullWidth
+                  sx={customFieldStyles}
+                />
+                <Stack direction={{ xs: "column", sm: "row" }} spacing={2.5}>
+                  <Box sx={{ minWidth: 200, flex: 1 }}>
+                    <Autocomplete
+                      options={countryCodes}
+                      getOptionLabel={(option) => option.label}
+                      value={countryCodes.find((code) => code.code === contact.countryCode) || countryCodes[0]}
+                      onChange={(_, value) => handleContactChange("countryCode", value?.code ?? "1")}
+                      renderInput={(params) => (
+                        <TextField {...params} label="Country code" variant="outlined" sx={customFieldStyles} />
+                      )}
+                    />
+                  </Box>
+                  <TextField
+                    label="Phone number"
+                    value={contact.phone}
+                    onChange={(event) => handleContactChange("phone", event.target.value)}
+                    fullWidth
+                    error={!!errors.contact.phone}
+                    helperText={errors.contact.phone}
+                    sx={{ ...customFieldStyles, flex: 2 }}
+                  />
+                </Stack>
+            </Stack>
+        </Box>
+      </Box>
 
-      <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+      {/* Button Section */}
+      <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 2 }}>
         <Button
           variant="contained"
           onClick={handleSubmit}
-          sx={{ textTransform: "none" }}
           disabled={submitting}
+          color="primary"
+          sx={{
+             textTransform: "none",
+             fontWeight: 700,
+             px: 5,
+             py: 2,
+             fontSize: '1.1rem',
+             borderRadius: "100px",
+             boxShadow: `0 10px 15px -3px`,
+             "&:hover": { transform: "translateY(-1px)", boxShadow: `0 10px 25px -3px` },
+             transition: "all 0.2s ease"
+          }}
         >
-          Submit unified package
+          {submitting ? "Processing..." : "Confirm & Pay"}
         </Button>
       </Box>
+      
       {submitError && (
-        <Typography variant="body2" color="error" sx={{ mt: 1 }}>
-          {submitError}
-        </Typography>
+        <Box sx={{ bgcolor: "error.light", p: 2, borderRadius: "8px", border: "1px solid", borderColor: "error.main", mt: 2 }}>
+            <Typography variant="body2" color="error.contrastText" sx={{ fontWeight: 500 }}>
+                {submitError}
+            </Typography>
+        </Box>
       )}
     </Stack>
   );

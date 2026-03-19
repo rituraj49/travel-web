@@ -1,21 +1,5 @@
 import React, { useState } from "react";
-import {
-  Box,
-  Typography,
-  Paper,
-  Stack,
-  Divider,
-  Link,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  Table,
-  TableBody,
-  TableCell,
-  TableRow,
-  TableHead,
-  IconButton,
-} from "@mui/material";
+import { Box, Typography, Stack, Divider, Button, Dialog, DialogTitle, DialogContent, Table, TableBody, TableCell, TableRow, TableHead, IconButton } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import FlightIcon from "@mui/icons-material/Flight";
@@ -47,93 +31,71 @@ const CancellationPolicy: React.FC<CancellationPolicyProps> = ({
 
   return (
     <>
-      <Paper 
-        elevation={8}
-        sx={{ 
-          p: 3, 
-          mb: 3, 
-          borderRadius: 2, 
-          bgcolor: "background",
-          boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
-          width: "100%"
-        }}
-      >
-        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
-          <Typography variant="h5" sx={{ fontWeight: 600, color: "#EF7722" }}>
-            Cancellation & Date Change Policy
-          </Typography>
-          <Link
-            component="button"
-            underline="hover"
-            color="primary"
+      <Box>
+        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 3, flexWrap: 'wrap', gap: 2 }}>
+          <Box>
+             <Typography variant="h5" sx={{ fontWeight: 800, color: "text.primary", textTransform: 'uppercase', letterSpacing: '-0.02em', mb: 0.5 }}>
+               Cancellation & Date Change
+             </Typography>
+             <Typography variant="body1" sx={{ color: "text.secondary", fontWeight: 500 }}>
+               Review your fare rules and penalty amounts.
+             </Typography>
+          </Box>
+          <Button
+            variant="outlined"
             onClick={handleOpen}
-            sx={{ fontSize: "0.9rem", fontWeight: 500 }}
+            color="primary"
+            sx={{ fontWeight: 700, borderWidth: '2px', textTransform: 'none', borderRadius: '8px', '&:hover': { borderWidth: '2px' } }}
           >
             View Full Policy
-          </Link>
+          </Button>
         </Box>
 
-        <Divider sx={{ my: 2, borderColor: "#e0e0e0" }} />
-
-        {/* Airline & Route */}
-        <Stack direction="row" spacing={1} alignItems="center" mb={2}>
-          <FlightIcon sx={{ color: "text.secondary", mr: 1 }} />
-          <Typography variant="subtitle1" fontWeight={500}>
+        <Stack direction="row" spacing={1.5} alignItems="center" mb={4} sx={{ p: 2, bgcolor: 'secondary.light', opacity: 0.15, borderRadius: '12px' }}>
+          <FlightIcon sx={{ color: "secondary.main" }} />
+          <Typography sx={{ fontWeight: 800, color: 'text.primary', fontSize: '1.05rem' }}>
             {routeLabel}
           </Typography>
         </Stack>
 
         {/* Penalty Range */}
-        <Box mb={3} position="relative">
-          <Typography variant="subtitle1" fontWeight={500} mb={1}>
-            Penalty Range
+        <Box mb={4} position="relative" sx={{ p: 3, border: '1px solid', borderColor: 'divider', borderRadius: '16px' }}>
+          <Typography sx={{ fontWeight: 800, mb: 2, color: 'text.primary' }}>
+            Penalty Timeline
           </Typography>
-          <Stack direction="row" justifyContent="space-between">
-            <Typography variant="body2" fontWeight={500} color="text.secondary">
-              {currencySymbol}{lowPenalty.toLocaleString()}
+          
+          <Stack direction="row" justifyContent="space-between" sx={{ mb: 1 }}>
+            <Typography sx={{ fontWeight: 700, color: "text.secondary", fontSize: '0.9rem' }}>
+              Low Penalty ({currencySymbol}{lowPenalty.toLocaleString()})
             </Typography>
-            <Typography variant="body2" fontWeight={500} color="text.secondary">
-              {currencySymbol}{highPenalty.toLocaleString()}
+            <Typography sx={{ fontWeight: 700, color: "text.secondary", fontSize: '0.9rem' }}>
+              High Penalty ({currencySymbol}{highPenalty.toLocaleString()})
             </Typography>
           </Stack>
-          <Box
-            sx={{
-              height: 10,
-              borderRadius: 5,
-              background: "linear-gradient(to right, #2e7d32, #ffa000, #c62828)",
-              my: 1,
-            }}
-          />
-          <Box
-            sx={{
-              position: "absolute",
-              top: 0,
-              left: "50%",
-              transform: "translateX(-50%)",
-              textAlign: "center",
-            }}
-          >
-            <Typography variant="body2" fontWeight={500} color="text.primary">
-              {formatDateTime(cutOffDate)}
-            </Typography>
-            <Box
-              sx={{
-                width: 2,
-                height: 20,
-                backgroundColor: "#999",
-                margin: "2px auto 0 auto",
-              }}
-            />
+          
+          <Box sx={{ display: 'flex', height: 16 }}>
+             <Box sx={{ flex: 1, bgcolor: 'success.main' }} />
+             <Box sx={{ width: 4, bgcolor: 'primary.main' }} />
+             <Box sx={{ flex: 0.3, bgcolor: 'error.main' }} />
+          </Box>
+          
+          <Box sx={{ position: "relative", mt: 1 }}>
+            <Box sx={{ position: "absolute", left: "70%", transform: "translateX(-50%)", textAlign: "center" }}>
+              <Box sx={{ width: 2, height: 10, bgcolor: "primary.main", margin: "0 auto 4px auto" }} />
+              <Typography sx={{ fontWeight: 800, color: "text.primary", fontSize: '0.8rem' }}>
+                {formatDateTime(cutOffDate)}
+              </Typography>
+            </Box>
           </Box>
         </Box>
 
         <Stack direction="row" spacing={1} alignItems="center">
-          <AccessTimeIcon fontSize="small" color="warning" />
-          <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
+          <AccessTimeIcon fontSize="small" color="primary" />
+          <Typography sx={{ color: "text.secondary", fontWeight: 600, fontSize: '0.85rem' }}>
             Timings are in Indian Standard Time (IST)
           </Typography>
         </Stack>
-      </Paper>
+      </Box>
 
       {/* Modal */}
       <Dialog
@@ -141,66 +103,54 @@ const CancellationPolicy: React.FC<CancellationPolicyProps> = ({
         onClose={handleClose}
         maxWidth="sm"
         fullWidth
-        aria-labelledby="fare-rules-title"
+        PaperProps={{
+          sx: { borderRadius: '24px', border: '2px solid', borderColor: 'primary.main', boxShadow: '8px 8px 0px', color: 'primary.main' }
+        }}
       >
-        <DialogTitle id="fare-rules-title" sx={{ fontSize: { xs: "1.25rem", md: "1.5rem" } }}>
-          Fare Rules
-          <IconButton
-            aria-label="close"
-            onClick={handleClose}
-            sx={{ position: "absolute", right: 8, top: 8, color: "text.secondary" }}
-          >
+        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 2 }}>
+          <Typography sx={{ fontWeight: 800, fontSize: '1.4rem', color: 'text.primary', textTransform: 'uppercase', letterSpacing: '-0.02em' }}>
+            Fare Rules
+          </Typography>
+          <IconButton onClick={handleClose} color="primary">
             <CloseIcon />
           </IconButton>
         </DialogTitle>
-        <DialogContent dividers sx={{ p: { xs: 2, md: 3 } }}>
-          <Typography
-            variant="subtitle1"
-            fontWeight={500}
-            mb={2}
-            sx={{ fontSize: { xs: "1rem", md: "1.25rem" } }}
-          >
+        <Divider sx={{ borderColor: 'divider', borderBottomWidth: 2 }} />
+        <DialogContent sx={{ p: 4, color: 'text.primary' }}>
+          <Typography sx={{ fontWeight: 800, mb: 3, fontSize: "1.1rem", color: 'text.primary' }}>
             {routeLabel}
           </Typography>
 
-          <Table size="small" aria-label="Cancellation policy table">
+          <Table size="small">
             <TableHead>
               <TableRow>
-                <TableCell sx={{ fontWeight: 500, color: "text.primary" }}>
-                  Time Frame (From Scheduled Flight Departure)
+                <TableCell sx={{ fontWeight: 800, color: "text.primary", borderBottom: '2px solid', borderColor: 'divider' }}>
+                  Time Frame (From Departure)
                 </TableCell>
-                <TableCell sx={{ fontWeight: 500, color: "text.primary" }}>
-                  Airline Fee + MMT Fee + Fare Difference
+                <TableCell sx={{ fontWeight: 800, color: "text.primary", borderBottom: '2px solid', borderColor: 'divider' }}>
+                  Fees & Charges
                 </TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               <TableRow>
-                <TableCell>0 to 24 hours</TableCell>
-                <TableCell>Non Changeable</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: 'text.secondary', borderBottom: '1px solid', borderColor: 'divider' }}>0 to 24 hours</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: 'text.secondary', borderBottom: '1px solid', borderColor: 'divider' }}>Non Changeable</TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>24 hours to 365 days</TableCell>
-                <TableCell>
+                <TableCell sx={{ fontWeight: 600, color: 'text.secondary', borderBottom: 'none' }}>24 hours to 365 days</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: 'text.secondary', borderBottom: 'none' }}>
                   {currencySymbol}8,909 + {currencySymbol}700 + Fare Difference
                 </TableCell>
               </TableRow>
             </TableBody>
           </Table>
 
-          <Box mt={2}>
-            <Typography variant="caption" color="text.secondary">
-              *From the time of departure
+          <Box mt={4} p={3} sx={{ bgcolor: "warning.light", borderLeft: '4px solid', borderColor: 'warning.main' }}>
+            <Typography sx={{ color: "warning.dark", lineHeight: 1.6, fontWeight: 600 }}>
+              <WarningAmberIcon sx={{ verticalAlign: "middle", mr: 1, mb: 0.5 }} />
+              <strong>Important:</strong> The airline fee is indicative and not guaranteed. All fees are per passenger. Date change charges apply only when selecting the same airline on a new date.
             </Typography>
-          </Box>
-
-          <Box mt={2} p={2} bgcolor="#fff8e1" borderRadius={1}>
-            <Stack direction="row" spacing={1} alignItems="flex-start">
-              <WarningAmberIcon sx={{ color: "warning.main", mt: 0.5 }} />
-              <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
-                <strong>Important:</strong> The airline fee is indicative and not guaranteed. All fees are per passenger. Date change charges apply only when selecting the same airline on a new date. Fare differences between old and new bookings will be payable by the user.
-              </Typography>
-            </Stack>
           </Box>
         </DialogContent>
       </Dialog>
