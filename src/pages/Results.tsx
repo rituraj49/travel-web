@@ -71,9 +71,9 @@ function Results() {
                 boxShadow: '0 2px 16px rgba(0,0,0,0.07)',
                 border: '1px solid #EBEBEB',
                 overflowY: 'auto',
-                maxHeight: 'calc(100vh - 120px)',
-                position: 'sticky',
-                top: 16,
+                // maxHeight: 'calc(100vh - 10px)',
+                // position: 'sticky',
+                // top: 75,
               }}
             >
               <FlightSortAndFilter
@@ -101,9 +101,11 @@ function Results() {
                 alignItems: 'center',
                 gap: 1.5,
                 flexWrap: 'wrap',
+                position: 'sticky',
+                top: 75,
+                zIndex: 1,
               }}
             >
-
 
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                 {stepConfig.map((s, idx) => (

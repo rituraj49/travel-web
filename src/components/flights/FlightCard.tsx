@@ -67,7 +67,7 @@ function FlightCard({ flight }: FlightCardProps) {
 
           const isNonStop = trip.stops === 0;
           return (
-            <Box sx={{ display: 'flex', alignItems: 'stretch', gap: 2 }}>
+            <Box sx={{ display: 'flex', alignItems: 'stretch', gap: 2, mb: 2 }}>
 
               {/* LEFT SECTION — Airline + Route */}
               <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
@@ -97,12 +97,12 @@ function FlightCard({ flight }: FlightCardProps) {
                     <AirplanemodeActiveIcon sx={{ fontSize: 20, color: '#EF7722' }} />
                   </Avatar>
                   <Box>
-                    {/* <Typography sx={{ fontWeight: 700, fontSize: '0.88rem', color: '#1a1a2e', lineHeight: 1.2 }}>
-                    {firstLeg.carrierName}
-                  </Typography>
-                  <Typography sx={{ fontSize: '0.72rem', color: '#9E9E9E', fontWeight: 500 }}>
-                    {trip.legs.map((leg: any) => leg.flightNumber).filter(Boolean).join(' → ')}
-                  </Typography> */}
+                    <Typography sx={{ fontWeight: 700, fontSize: '0.88rem', color: '#1a1a2e', lineHeight: 1.2 }}>
+                      {firstLeg.carrierName}
+                    </Typography>
+                    <Typography sx={{ fontSize: '0.72rem', color: '#9E9E9E', fontWeight: 500 }}>
+                      Flight - {trip.legs.map((leg: any) => leg.flightNumber).filter(Boolean).join(' → ')}
+                    </Typography>
                   </Box>
                 </Box>
 
@@ -235,31 +235,30 @@ function FlightCard({ flight }: FlightCardProps) {
         <Box
           sx={{
             display: 'flex',
-            flexDirection: 'column',
+            flexDirection: 'row',
             alignItems: 'center',
-            justifyContent: 'center',
+            justifyContent: 'space-between',
             minWidth: { xs: 110, md: 130 },
             pl: 2,
             borderLeft: '1.5px solid #F0F0F0',
           }}
         >
-          <Typography sx={{ fontSize: '0.65rem', color: '#AAAAAA', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', mb: 0.25 }}>
-            {flight.currencyCode}
-          </Typography>
-          <Typography
-            sx={{
-              fontWeight: 800,
-              fontSize: { xs: '1.45rem', md: '1.65rem' },
-              color: '#EF7722',
-              lineHeight: 1,
-              letterSpacing: '-1px',
-            }}
-          >
-            {Number(flight.totalPrice).toLocaleString()}
-          </Typography>
-          <Typography sx={{ fontSize: '0.65rem', color: '#AAAAAA', fontWeight: 500, mt: 0.25, mb: 1.5 }}>
-            per person
-          </Typography>
+          <Box>
+            <Typography
+              sx={{
+                fontWeight: 800,
+                fontSize: { xs: '1.45rem', md: '1.65rem' },
+                color: '#EF7722',
+                lineHeight: 1,
+                letterSpacing: '-1px',
+              }}
+            >
+              {flight.currencyCode} {Number(flight.totalPrice).toLocaleString()}
+            </Typography>
+            <Typography sx={{ fontSize: '0.65rem', color: '#AAAAAA', fontWeight: 500, mt: 0.25, mb: 1.5 }}>
+              per person
+            </Typography>
+          </Box>
           <Button
             variant="contained"
             onClick={handleSelectFlight}

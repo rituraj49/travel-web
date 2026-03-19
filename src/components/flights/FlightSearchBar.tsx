@@ -41,6 +41,7 @@ function FlightSearchBar() {
   const { language, currency } = useAppSelector((state) => state.preferences)
 
   const [flightType, setFlightType] = useState("roundTrip");
+  const [rotated, setRotated] = useState(false);
 
   const debouncedFromSearch = createDebouncedFetcher((keyword: string) => {
     dispatch(fetchLocationSuggestions({ keyword, type: "from" }));
@@ -122,6 +123,22 @@ function FlightSearchBar() {
       });
   };
 
+  const handleLocationSwap = () => {
+    const currentFrom = params.from;
+    const currentTo = params.to;
+
+    const currentFromInput = fromInput;
+    const currentToInput = toInput;
+
+    dispatch(setFrom(currentTo));
+    dispatch(setTo(currentFrom));
+
+    dispatch(setFromInput(currentToInput));
+    dispatch(setToInput(currentFromInput));
+
+    setRotated(!rotated);
+  }
+
   return (
     <Box sx={{ width: "100%", maxWidth: "1400px", mx: "auto", position: "relative", zIndex: 2 }}>
       {/* Main Form Card */}
@@ -183,7 +200,7 @@ function FlightSearchBar() {
                   pt: 1,
                   pb: 1,
                   cursor: "pointer",
-                  color: isActive ? theme.palette.primary.main : "#ededed",
+                  color: isActive ? theme.palette.primary.main : "#dbd4d4",
                   position: "relative",
                   "&:after": {
                     content: '""',
@@ -196,7 +213,10 @@ function FlightSearchBar() {
                     transition: "background-color 0.2s ease",
                   },
                   "&:hover": {
+                    transform: "revertt(translateY(-2px))",
                     color: isActive ? theme.palette.primary.dark : theme.palette.primary.main,
+                    "&:hover": { borderColor: "#EF7722", color: "#EF7722" },
+                    transition: "all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)"
                   },
                   transition: "color 0.2s ease",
                 }}
@@ -291,15 +311,15 @@ function FlightSearchBar() {
                   }}
                 />
               </Box>
-
               {/* Swap Button Mock */}
               <Box
                 className="hide-mobile"
+                onClick={handleLocationSwap}
                 sx={{
                   position: "absolute",
                   left: "50%",
                   top: "50%",
-                  transform: "translate(-50%, -50%)",
+                  transform: `translate(-50%, -50%) rotate(90deg) rotate(${rotated ? 180 : 0}deg)`,
                   zIndex: 2,
                   bgcolor: "white",
                   borderRadius: "50%",
@@ -312,7 +332,7 @@ function FlightSearchBar() {
                   cursor: "pointer",
                   boxShadow: "0 4px 12px rgba(0,0,0,0.06)",
                   "&:hover": { borderColor: "#EF7722", color: "#EF7722" },
-                  transition: "all 0.2s ease"
+                  transition: "all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)"
                 }}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
