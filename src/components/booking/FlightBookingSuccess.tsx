@@ -136,101 +136,102 @@ function FlightBookingSuccess() {
     return (
         <Card
             sx={{
-                maxWidth: 960,
-                margin: "2rem auto",
+                maxWidth: 820,
+                margin: "1.5rem auto",
                 bgcolor: "background.paper",
-                borderRadius: "16px",
-                boxShadow: "0 8px 32px rgba(0,0,0,0.06)",
+                borderRadius: "14px",
+                boxShadow: "0 4px 20px rgba(0,0,0,0.04)",
                 overflow: "hidden",
+                border: "1px solid #f1f5f9"
             }}
         >
             <CardHeader
                 title={
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                        <CheckCircleIcon sx={{ color: "#4caf50", fontSize: 28 }} />
-                        <Typography variant="h5" sx={{ fontWeight: 800, color: "#0f172a" }}>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
+                        <CheckCircleIcon sx={{ color: "#4caf50", fontSize: 22 }} />
+                        <Typography sx={{ fontWeight: 800, color: "#0f172a", fontSize: "1.1rem" }}>
                             Flight Booking Confirmation
                         </Typography>
                     </Box>
                 }
                 subheader={
-                    <Typography variant="body2" sx={{ color: "#64748b", mt: 0.5, fontWeight: 500, ml: 5 }}>
+                    <Typography sx={{ color: "#64748b", mt: 0.25, fontWeight: 600, ml: 4, fontSize: "0.75rem" }}>
                         Order ID: {flightData.orderId}
                     </Typography>
                 }
-                sx={{ p: 4, pb: 2 }}
+                sx={{ p: 2.5, pb: 1.5 }}
             />
 
-            <Divider sx={{ mx: 4, borderColor: "#e2e8f0" }} />
+            <Divider sx={{ mx: 2.5, borderColor: "#f1f5f9" }} />
 
-            <CardContent sx={{ p: 4 }}>
+            <CardContent sx={{ p: 2.5 }}>
                 {/* Price Section */}
                 <Box
                     sx={{
                         textAlign: "center",
-                        mb: 4,
-                        p: 3,
-                        bgcolor: "rgba(239, 119, 34, 0.04)",
-                        borderRadius: "12px",
-                        border: "1px solid rgba(239, 119, 34, 0.1)",
+                        mb: 2.5,
+                        p: 2,
+                        bgcolor: "rgba(239, 119, 34, 0.03)",
+                        borderRadius: "10px",
+                        border: "1px solid rgba(239, 119, 34, 0.08)",
                     }}
                 >
-                    <Typography variant="caption" sx={{ color: "#64748b", fontWeight: 600, textTransform: "uppercase", letterSpacing: 1 }}>
+                    <Typography sx={{ color: "#64748b", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, fontSize: "0.65rem" }}>
                         Total Amount Paid
                     </Typography>
-                    <Typography variant="h3" sx={{ fontWeight: 800, color: "#0f172a", mt: 1, mb: 0.5 }}>
+                    <Typography sx={{ fontWeight: 900, color: "#0f172a", mt: 0.5, mb: 0.25, fontSize: "1.85rem", lineHeight: 1 }}>
                         {flightData.flightOffer.totalPrice}{" "}
-                        <Typography component="span" variant="h5" sx={{ color: "#64748b", fontWeight: 600 }}>
+                        <Typography component="span" sx={{ color: "#64748b", fontWeight: 700, fontSize: "1rem" }}>
                             {flightData.flightOffer.currencyCode}
                         </Typography>
                     </Typography>
-                    <Typography variant="body2" sx={{ color: "#64748b", fontWeight: 500 }}>
+                    <Typography sx={{ color: "#64748b", fontWeight: 600, fontSize: "0.75rem" }}>
                         Base Price: {flightData.flightOffer.basePrice} {flightData.flightOffer.currencyCode}
                     </Typography>
                 </Box>
 
                 {/* Traveler Details */}
-                <Typography variant="h6" sx={{ fontWeight: 700, color: "#0f172a", mb: 2 }}>
+                <Typography sx={{ fontWeight: 800, color: "#0f172a", mb: 1, fontSize: "0.9rem" }}>
                     Traveler Details
                 </Typography>
 
-                <Stack spacing={2} sx={{ mb: 4 }}>
+                <Stack spacing={1.25} sx={{ mb: 2.5 }}>
                     {flightData.travelers.map((traveler: any) => (
                         <Card
                             key={traveler.id}
                             elevation={0}
                             sx={{
-                                p: 2.5,
+                                p: 1.5,
                                 bgcolor: "#ffffff",
-                                borderRadius: "12px",
-                                border: "1px solid #e2e8f0",
-                                boxShadow: "0 2px 8px rgba(0,0,0,0.02)",
+                                borderRadius: "10px",
+                                border: "1px solid #f1f5f9",
+                                boxShadow: "0 1px 4px rgba(0,0,0,0.01)",
                                 transition: "all 0.2s ease",
                                 "&:hover": {
-                                    transform: "translateY(-2px)",
-                                    boxShadow: "0 8px 16px rgba(0,0,0,0.06)",
-                                    borderColor: "#cbd5e1"
+                                    transform: "translateY(-1px)",
+                                    boxShadow: "0 4px 12px rgba(0,0,0,0.04)",
+                                    borderColor: "#e2e8f0"
                                 }
                             }}
                         >
-                            <Box sx={{ display: "flex", gap: 2, alignItems: "flex-start" }}>
-                                <Avatar sx={{ bgcolor: "#f1f5f9", color: "#64748b", width: 40, height: 40 }}>
-                                    <PersonIcon />
+                            <Box sx={{ display: "flex", gap: 1.5, alignItems: "center" }}>
+                                <Avatar sx={{ bgcolor: "#f8fafc", color: "#64748b", width: 32, height: 32 }}>
+                                    <PersonIcon sx={{ fontSize: 18 }} />
                                 </Avatar>
                                 <Box sx={{ flex: 1 }}>
-                                    <Typography variant="subtitle1" sx={{ fontWeight: 700, color: "#1e293b" }}>
-                                        {traveler.firstName} {traveler.lastName} <Typography component="span" variant="body2" sx={{ color: "#64748b", fontWeight: 500 }}>({traveler.gender})</Typography>
+                                    <Typography sx={{ fontWeight: 700, color: "#1e293b", fontSize: "0.85rem", lineHeight: 1.2 }}>
+                                        {traveler.firstName} {traveler.lastName} <Typography component="span" sx={{ color: "#64748b", fontWeight: 600, fontSize: "0.75rem" }}>({traveler.gender})</Typography>
                                     </Typography>
 
-                                    <Stack direction={{ xs: "column", sm: "row" }} spacing={{ xs: 0.5, sm: 3 }} sx={{ mt: 1 }}>
-                                        <Typography variant="body2" sx={{ color: "#475569" }}>
+                                    <Stack direction={{ xs: "column", sm: "row" }} spacing={{ xs: 0.5, sm: 2 }} sx={{ mt: 0.25 }}>
+                                        <Typography sx={{ color: "#475569", fontSize: "0.75rem" }}>
                                             <span style={{ color: "#94a3b8" }}>DOB:</span> {traveler.dateOfBirth}
                                         </Typography>
-                                        <Typography variant="body2" sx={{ color: "#475569" }}>
+                                        <Typography sx={{ color: "#475569", fontSize: "0.75rem" }}>
                                             <span style={{ color: "#94a3b8" }}>Phone:</span> +{traveler.phones?.[0]?.countryCallingCode} {traveler.phones?.[0]?.number}
                                         </Typography>
                                         {traveler.documents?.length > 0 && (
-                                            <Typography variant="body2" sx={{ color: "#475569" }}>
+                                            <Typography sx={{ color: "#475569", fontSize: "0.75rem" }}>
                                                 <span style={{ color: "#94a3b8" }}>Passport:</span> {traveler.documents[0].number}
                                             </Typography>
                                         )}
@@ -242,54 +243,56 @@ function FlightBookingSuccess() {
                 </Stack>
 
                 {/* Flight Details */}
-                <Typography variant="h6" sx={{ fontWeight: 700, color: "#0f172a", mb: 2 }}>
+                <Typography sx={{ fontWeight: 800, color: "#0f172a", mb: 1, fontSize: "0.9rem" }}>
                     Flight Details
                 </Typography>
 
-                <Stack spacing={2}>
+                <Stack spacing={1.25}>
                     {flightData.flightOffer.trips.map((trip: any) => (
                         <Accordion
                             key={trip.tripNo}
                             elevation={0}
                             sx={{
-                                borderRadius: "12px",
-                                border: "1px solid #e2e8f0",
+                                borderRadius: "10px",
+                                border: "1px solid #f1f5f9",
                                 "&:before": { display: "none" },
                                 overflow: "hidden",
                             }}
                         >
                             <AccordionSummary
-                                expandIcon={<ExpandMoreIcon />}
+                                expandIcon={<ExpandMoreIcon sx={{ fontSize: 18 }} />}
                                 sx={{
                                     bgcolor: "#f8fafc",
-                                    p: { xs: 2, sm: 3 },
-                                    "&.Mui-expanded": { minHeight: 48, borderBottom: "1px solid #e2e8f0" },
+                                    p: { xs: 1.25, sm: 1.75 },
+                                    minHeight: 40,
+                                    "&.Mui-expanded": { minHeight: 40, borderBottom: "1px solid #f1f5f9" },
                                     "& .MuiAccordionSummary-content": { m: 0, alignItems: "center" }
                                 }}
                             >
-                                <Box sx={{ flexGrow: 1, display: "flex", flexDirection: { xs: "column", sm: "row" }, alignItems: { xs: "flex-start", sm: "center" }, gap: { xs: 1, sm: 3 } }}>
-                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+                                <Box sx={{ flexGrow: 1, display: "flex", flexDirection: { xs: "column", sm: "row" }, alignItems: { xs: "flex-start", sm: "center" }, gap: { xs: 1, sm: 2 } }}>
+                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                                         <Chip
                                             label={trip.tripType}
                                             size="small"
                                             sx={{
-                                                bgcolor: "rgba(239, 119, 34, 0.1)",
+                                                bgcolor: "rgba(239, 119, 34, 0.08)",
                                                 color: "#EF7722",
-                                                fontWeight: 700,
-                                                borderRadius: "6px",
-                                                px: 0.5
+                                                fontWeight: 800,
+                                                borderRadius: "4px",
+                                                fontSize: "0.65rem",
+                                                height: 20
                                             }}
                                         />
-                                        <Typography sx={{ fontWeight: 700, color: "#0f172a", fontSize: "1.05rem" }}>
+                                        <Typography sx={{ fontWeight: 800, color: "#0f172a", fontSize: "0.9rem" }}>
                                             {trip.from} → {trip.to}
                                         </Typography>
                                     </Box>
 
-                                    <Box sx={{ display: "flex", gap: 2, color: "#64748b" }}>
-                                        <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                                    <Box sx={{ display: "flex", gap: 1.5, color: "#64748b" }}>
+                                        <Typography sx={{ fontWeight: 600, fontSize: "0.75rem" }}>
                                             Stops: <span style={{ color: "#0f172a" }}>{trip.stops}</span>
                                         </Typography>
-                                        <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                                        <Typography sx={{ fontWeight: 600, fontSize: "0.75rem" }}>
                                             Duration: <span style={{ color: "#0f172a" }}>{trip.totalFlightDuration}</span>
                                         </Typography>
                                     </Box>
@@ -300,35 +303,35 @@ function FlightBookingSuccess() {
                                 <List disablePadding>
                                     {trip.legs.map((leg: any, index: number) => (
                                         <Box key={leg.legNo}>
-                                            <ListItem alignItems="flex-start" sx={{ p: 3 }}>
-                                                <ListItemIcon sx={{ minWidth: 40, mt: 1 }}>
-                                                    <FlightTakeoffIcon sx={{ color: "#94a3b8" }} />
+                                            <ListItem alignItems="flex-start" sx={{ p: 1.75, px: 2.25 }}>
+                                                <ListItemIcon sx={{ minWidth: 32, mt: 0.5 }}>
+                                                    <FlightTakeoffIcon sx={{ color: "#94a3b8", fontSize: 18 }} />
                                                 </ListItemIcon>
                                                 <ListItemText
                                                     primary={
-                                                        <Typography variant="subtitle1" sx={{ fontWeight: 700, color: "#1e293b", mb: 0.5 }}>
+                                                        <Typography sx={{ fontWeight: 800, color: "#1e293b", mb: 0.25, fontSize: "0.85rem" }}>
                                                             {leg.departureAirport} → {leg.arrivalAirport}
                                                         </Typography>
                                                     }
                                                     secondary={
-                                                        <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-                                                            <Typography component="div" variant="body2" sx={{ color: "#475569", fontWeight: 500 }}>
+                                                        <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
+                                                            <Typography component="div" sx={{ color: "#475569", fontWeight: 600, fontSize: "0.75rem" }}>
                                                                 {formatDateTime(leg.departureDateTime)} — {formatDateTime(leg.arrivalDateTime)}
                                                             </Typography>
-                                                            <Typography component="div" variant="body2" sx={{ color: "#64748b" }}>
+                                                            <Typography component="div" sx={{ color: "#64748b", fontSize: "0.7rem", fontWeight: 500 }}>
                                                                 Duration: {leg.duration}
                                                             </Typography>
-                                                            <Stack direction="row" spacing={1} mt={0.5}>
+                                                            <Stack direction="row" spacing={0.75} mt={0.25}>
                                                                 <Chip
                                                                     label={`${leg.carrierCode} ${leg.flightNumber}`}
                                                                     size="small"
-                                                                    sx={{ bgcolor: "#f1f5f9", color: "#475569", fontWeight: 600, borderRadius: "6px" }}
+                                                                    sx={{ bgcolor: "#f1f5f9", color: "#475569", fontWeight: 700, borderRadius: "4px", fontSize: "0.65rem", height: 18 }}
                                                                 />
                                                                 {leg.layoverAfter && (
                                                                     <Chip
                                                                         label={`Layover: ${leg.layoverAfter}`}
                                                                         size="small"
-                                                                        sx={{ bgcolor: "#fff3ec", color: "#EF7722", fontWeight: 600, borderRadius: "6px", border: "1px dashed rgba(239, 119, 34, 0.4)" }}
+                                                                        sx={{ bgcolor: "#fff3ec", color: "#EF7722", fontWeight: 700, borderRadius: "4px", border: "1px dashed rgba(239, 119, 34, 0.3)", fontSize: "0.65rem", height: 18 }}
                                                                     />
                                                                 )}
                                                             </Stack>
@@ -336,7 +339,7 @@ function FlightBookingSuccess() {
                                                     }
                                                 />
                                             </ListItem>
-                                            {index < trip.legs.length - 1 && <Divider sx={{ mx: 3, borderStyle: "dashed", borderColor: "#e2e8f0" }} />}
+                                            {index < trip.legs.length - 1 && <Divider sx={{ mx: 2.25, borderStyle: "dashed", borderColor: "#f1f5f9" }} />}
                                         </Box>
                                     ))}
                                 </List>
@@ -346,22 +349,23 @@ function FlightBookingSuccess() {
                 </Stack>
             </CardContent>
 
-            <Box sx={{ bgcolor: "#f8fafc", px: 4, py: 3, borderTop: "1px solid #e2e8f0" }}>
-                <CardActions sx={{ justifyContent: "flex-end", p: 0, gap: 2 }}>
+            <Box sx={{ bgcolor: "#f8fafc", px: 2.5, py: 2, borderTop: "1px solid #f1f5f9" }}>
+                <CardActions sx={{ justifyContent: "flex-end", p: 0, gap: 1.5 }}>
                     <Button
                         variant="outlined"
                         sx={{
-                            borderRadius: "10px",
-                            px: 3,
-                            py: 1.25,
-                            fontWeight: 600,
-                            borderColor: "#cbd5e1",
+                            borderRadius: "8px",
+                            px: 2.5,
+                            py: 0.75,
+                            fontWeight: 700,
+                            fontSize: "0.8rem",
+                            borderColor: "#e2e8f0",
                             color: "#475569",
                             textTransform: "none",
                             transition: "all 0.2s ease",
                             "&:hover": {
-                                bgcolor: "#f1f5f9",
-                                borderColor: "#94a3b8",
+                                bgcolor: "#f8fafc",
+                                borderColor: "#cbd5e1",
                                 transform: "translateY(-1px)"
                             }
                         }}
@@ -371,17 +375,18 @@ function FlightBookingSuccess() {
                     <Button
                         variant="contained"
                         sx={{
-                            borderRadius: "10px",
-                            px: 4,
-                            py: 1.25,
-                            fontWeight: 700,
+                            borderRadius: "8px",
+                            px: 3.5,
+                            py: 0.75,
+                            fontWeight: 800,
+                            fontSize: "0.8rem",
                             bgcolor: "#EF7722",
                             textTransform: "none",
-                            boxShadow: "0 4px 14px rgba(239, 119, 34, 0.25)",
+                            boxShadow: "0 4px 12px rgba(239, 119, 34, 0.2)",
                             transition: "all 0.2s ease",
                             "&:hover": {
                                 bgcolor: "#D65A0A",
-                                boxShadow: "0 6px 20px rgba(239, 119, 34, 0.35)",
+                                boxShadow: "0 6px 16px rgba(239, 119, 34, 0.3)",
                                 transform: "translateY(-1px)"
                             }
                         }}

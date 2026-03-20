@@ -96,52 +96,52 @@ const Booking: React.FC = () => {
             <Container maxWidth="xl">
                 
                 {/* Header Section */}
-                <Box sx={{ mb: 6, display: 'flex', alignItems: 'center', gap: 3 }}>
+                <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', gap: 2 }}>
                     <Button 
                         onClick={handleBack}
                         sx={{ 
-                            minWidth: 'auto', p: 2, borderRadius: '50%', border: '2px solid', borderColor: 'primary.main',
+                            minWidth: 'auto', p: 1.5, borderRadius: '50%', border: '2px solid', borderColor: 'primary.main',
                             color: 'primary.main', bgcolor: 'background.paper', '&:hover': { bgcolor: 'action.hover' },
-                            boxShadow: `4px 4px 0px ${theme.palette.primary.main}`
+                            boxShadow: `3px 3px 0px ${theme.palette.primary.main}`
                         }}
                     >
-                        <ArrowBackIcon />
+                        <ArrowBackIcon sx={{ fontSize: 20 }} />
                     </Button>
                     <Box>
-                        <Typography variant="h2" sx={{ fontWeight: 800, color: 'text.primary', letterSpacing: '-0.04em', fontSize: { xs: '2.5rem', md: '3.5rem' }, lineHeight: 1 }}>
+                        <Typography variant="h2" sx={{ fontWeight: 800, color: 'text.primary', letterSpacing: '-0.04em', fontSize: { xs: '1.8rem', md: '2.5rem' }, lineHeight: 1 }}>
                             {t("bookingPage.completeBooking")}
                         </Typography>
                     </Box>
                 </Box>
 
                 {/* Custom Brutalist Stepper */}
-                <Box sx={{ display: 'flex', gap: 2, mb: 6, overflowX: 'auto', pb: 2, '&::-webkit-scrollbar': { height: 6 }, '&::-webkit-scrollbar-thumb': { bgcolor: 'primary.main', borderRadius: 10 } }}>
+                <Box sx={{ display: 'flex', gap: 1.5, mb: 4, overflowX: 'auto', pb: 1, '&::-webkit-scrollbar': { height: 6 }, '&::-webkit-scrollbar-thumb': { bgcolor: 'primary.main', borderRadius: 10 } }}>
                     {bookingSteps.map((label, index) => {
                         const isActive = activeStep === index;
                         const isCompleted = activeStep > index;
                         return (
                             <Box key={label} sx={{ 
-                                flex: 1, minWidth: '180px', p: 2.5, 
+                                flex: 1, minWidth: '150px', p: 1.75, px: 2,
                                 border: '2px solid',
                                 borderColor: 'primary.main', 
                                 bgcolor: isActive ? 'primary.main' : isCompleted ? 'action.hover' : 'background.paper',
                                 color: isActive ? 'primary.contrastText' : 'text.primary',
-                                borderRadius: '16px',
-                                display: 'flex', alignItems: 'center', gap: 2,
-                                boxShadow: isActive ? 'none' : `4px 4px 0px ${theme.palette.primary.main}`,
+                                borderRadius: '14px',
+                                display: 'flex', alignItems: 'center', gap: 1.5,
+                                boxShadow: isActive ? 'none' : `3px 3px 0px ${theme.palette.primary.main}`,
                                 transition: 'all 0.2s ease',
                                 opacity: (!isActive && !isCompleted) ? 0.7 : 1
                             }}>
                                 <Box sx={{ 
-                                    width: 32, height: 32, borderRadius: '50%', flexShrink: 0,
+                                    width: 28, height: 28, borderRadius: '50%', flexShrink: 0,
                                     bgcolor: isActive ? 'background.paper' : isCompleted ? 'secondary.main' : 'divider',
                                     color: isActive ? 'primary.main' : isCompleted ? 'secondary.contrastText' : 'text.primary',
                                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                    fontWeight: 800, fontSize: '0.9rem'
+                                    fontWeight: 800, fontSize: '0.85rem'
                                 }}>
-                                    {isCompleted ? <CheckIcon sx={{ fontSize: 18, strokeWidth: 2 }} /> : (index + 1)}
+                                    {isCompleted ? <CheckIcon sx={{ fontSize: 16, strokeWidth: 3 }} /> : (index + 1)}
                                 </Box>
-                                <Typography sx={{ fontWeight: 800, fontSize: '1rem', letterSpacing: '-0.01em', lineHeight: 1.2 }}>
+                                <Typography sx={{ fontWeight: 800, fontSize: '0.9rem', letterSpacing: '-0.01em', lineHeight: 1.1 }}>
                                     {label}
                                 </Typography>
                             </Box>
@@ -154,8 +154,8 @@ const Booking: React.FC = () => {
                     {/* Main Content Area */}
                     <Box sx={{ flex: 1, width: '100%' }}>
                         <Paper elevation={0} sx={{ 
-                            p: { xs: 3, md: 5 }, 
-                            borderRadius: '24px', 
+                            p: { xs: 2.5, md: 3.5 }, 
+                            borderRadius: '20px', 
                             bgcolor: 'background.paper', 
                             border: '2px solid',
                             borderColor: 'primary.main'
