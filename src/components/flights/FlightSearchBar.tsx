@@ -306,16 +306,19 @@ function FlightSearchBar() {
       originLocationCode: params.from,
       destinationLocationCode: params.to,
       departureDate: params.departureDate ? params.departureDate.toISOString().split('T')[0] : '',
-      returnDate: params.returnDate ? params.returnDate.toISOString().split('T')[0] : '',
       adults: params.adults.toString(),
       children: params.children.toString(),
       infants: params.infants.toString(),
       travelClass: params.flightClass,
       maxPrice: '140000',
       currencyCode: currency,
-      max: '5',
+      max: '20',
       nonStop: "false"
     };
+
+    if (params.returnDate) {
+      Object.assign(searchParams, { returnDate: params.returnDate.toISOString().split('T')[0] });
+    }
 
     dispatch(searchFlights(searchParams)).unwrap()
       .then(() => {
@@ -450,39 +453,55 @@ function FlightSearchBar() {
 
         <Stack spacing={1} sx={{ px: { xs: 2 }, py: { xs: 0, md: 1 } }}>
           {/* Trip Type Selector */}
-          <Box sx={{ display: "flex", alignItems: "center", gap: 3, }}>
-            {[
-              { id: "roundTrip", label: "Round Trip" },
-              { id: "oneWay", label: "One Way" },
-              { id: "multiCity", label: "Multi City" },
-            ].map((type) => (
-              <Typography
-                key={type.id}
-                onClick={() => setTripType(type.id)}
-                sx={{
-                  cursor: "pointer",
-                  fontWeight: tripType === type.id ? 800 : 500,
-                  fontSize: "0.95rem",
-                  color: tripType === type.id ? "#dbdbdb" : "#bacfec",
-                  position: "relative",
-                  transition: "all 0.2s ease",
-                  "&:after": {
-                    content: '""',
-                    position: "absolute",
-                    bottom: -8,
-                    left: 0,
-                    width: tripType === type.id ? "100%" : "0%",
-                    height: "3px",
-                    bgcolor: theme.palette.primary.main,
-                    borderRadius: "4px",
-                    transition: "width 0.3s ease",
-                  },
-                  "&:hover": { color: theme.palette.primary.main },
-                }}
-              >
-                {type.label}
-              </Typography>
-            ))}
+          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 3, }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 3, }}>
+              {[
+                { id: "roundTrip", label: "Round Trip" },
+                { id: "oneWay", label: "One Way" },
+                { id: "multiCity", label: "Multi City" },
+              ].map((type) => (
+                <Typography
+                  key={type.id}
+                  onClick={() => setTripType(type.id)}
+                  sx={{
+                    cursor: "pointer",
+                    fontWeight: tripType === type.id ? 800 : 500,
+                    fontSize: "0.95rem",
+                    color: tripType === type.id ? "#dbdbdb" : "#bacfec",
+                    position: "relative",
+                    transition: "all 0.2s ease",
+                    "&:after": {
+                      content: '""',
+                      position: "absolute",
+                      bottom: -8,
+                      left: 0,
+                      width: tripType === type.id ? "100%" : "0%",
+                      height: "3px",
+                      bgcolor: theme.palette.primary.main,
+                      borderRadius: "4px",
+                      transition: "width 0.3s ease",
+                    },
+                    "&:hover": { color: theme.palette.primary.main },
+                  }}
+                >
+                  {type.label}
+                </Typography>
+              ))}
+            </Box>
+            <Box
+              sx={{
+                bgcolor: "#f8fafc",
+                borderRadius: "16px",
+                border: "1px solid #e2e8f0",
+                // height: { xs: "56px", md: "56px" },
+                display: "flex",
+                alignItems: "center",
+                transition: "all 0.2s ease",
+                "&:focus-within": { borderColor: "#EF7722", bgcolor: "#fff", boxShadow: "0 0 0 4px rgba(239, 119, 34, 0.1)" },
+              }}
+            >
+              <TravelerAndClassSelector />
+            </Box>
           </Box>
 
           {
@@ -617,6 +636,20 @@ function FlightSearchBar() {
                   >
                     {t("fsForm.addAnotherTrip")}
                   </Button>
+                  {/* <Box
+                    sx={{
+                      bgcolor: "#f8fafc",
+                      borderRadius: "16px",
+                      border: "1px solid #e2e8f0",
+                      height: { xs: "56px", md: "56px" },
+                      display: "flex",
+                      alignItems: "center",
+                      transition: "all 0.2s ease",
+                      "&:focus-within": { borderColor: "#EF7722", bgcolor: "#fff", boxShadow: "0 0 0 4px rgba(239, 119, 34, 0.1)" },
+                    }}
+                  >
+                    <TravelerAndClassSelector />
+                  </Box> */}
                   <Button
                     variant="contained"
                     onClick={handleSearch}
@@ -767,7 +800,7 @@ function FlightSearchBar() {
                   />
                 </Box>
 
-                <Box
+                {/* <Box
                   sx={{
                     bgcolor: "#f8fafc",
                     borderRadius: "16px",
@@ -780,7 +813,7 @@ function FlightSearchBar() {
                   }}
                 >
                   <TravelerAndClassSelector />
-                </Box>
+                </Box> */}
 
                 <Button
                   variant="contained"
