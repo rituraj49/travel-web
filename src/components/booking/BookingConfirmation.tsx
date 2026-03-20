@@ -420,148 +420,161 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
   const lastLeg = trip.legs[trip.legs.length - 1];
 
   return (
-    <Box sx={{ width: "100%", pb: 10 }}>
+    <Box sx={{ width: "100%", pb: 8 }}>
       {/* Header */}
-      <Box sx={{ mb: 2 }}>
-        <Typography variant="h6" sx={{ fontWeight: 700, color: "#0f172a", mb: 0.5 }}>
+      <Box sx={{ mb: 1.5 }}>
+        <Typography sx={{ fontWeight: 800, fontSize: "1.1rem", color: "#0f172a", mb: 0.25 }}>
           Review & Confirm Booking
         </Typography>
-        <Typography variant="body2" sx={{ color: "#64748b" }}>
+        <Typography sx={{ fontSize: "0.8rem", color: "#64748b" }}>
           Double-check your details before completing the booking.
         </Typography>
 
         {bookingError && (
-          <Alert severity="error" sx={{ mt: 2, borderRadius: "12px" }}>
+          <Alert severity="error" sx={{ mt: 1.5, borderRadius: "10px", py: 0.5 }}>
             {bookingError}
           </Alert>
         )}
       </Box>
 
-      <Stack spacing={2}>
+      <Stack spacing={1.5}>
         {/* Flight Details & Pricing (Dense Form) */}
         <Paper
           elevation={0}
           sx={{
-            p: { xs: 2.5, md: 3 },
-            borderRadius: "16px",
+            p: { xs: 1.75, md: 2.25 },
+            borderRadius: "14px",
             border: "1px solid #e2e8f0",
             bgcolor: "#ffffff",
           }}
         >
-          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", mb: 2 }}>
+          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", mb: 1.5 }}>
             <Box>
-              <Typography variant="subtitle1" sx={{ fontWeight: 700, color: "#0f172a" }}>
+              <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: "#0f172a" }}>
                 Flight Details
-              </Typography>
-              <Typography variant="body2" sx={{ color: "#64748b", display: "flex", alignItems: "center", gap: 0.5 }}>
-                <FlightTakeoffIcon sx={{ fontSize: 16 }} /> {firstLeg.carrierName} • {trip.stops === 0 ? "Non-stop" : `${trip.stops} stop(s)`} • {trip.totalFlightDuration}
               </Typography>
             </Box>
             <Box sx={{ textAlign: "right" }}>
-              <Typography variant="caption" sx={{ color: "#64748b" }}>Total Price</Typography>
-              <Typography variant="h6" sx={{ fontWeight: 800, color: "#EF7722", lineHeight: 1.2 }}>
+              <Typography sx={{ fontSize: "0.7rem", color: "#64748b", fontWeight: 600 }}>Total Price</Typography>
+              <Typography sx={{ fontWeight: 900, fontSize: "1.15rem", color: "#EF7722", lineHeight: 1.1 }}>
                 {selectedFlight.currencyCode} {selectedFlight.totalPrice}
               </Typography>
             </Box>
           </Box>
 
-          <Divider sx={{ my: 2 }} />
-
-          {/* ALL LEGS — iterate every segment */}
-          {trip.legs.map((leg: any, legIndex: number) => (
-            <Box key={legIndex}>
-              <Box sx={{ display: "flex", width: "100%", alignItems: "center", mt: 2, mb: 1 }}>
-                <Box sx={{ flex: 5 }}>
-                  <Typography variant="h5" sx={{ fontWeight: 800, color: "#0f172a" }}>
-                    {formatTime12(leg.departureDateTime)}
-                  </Typography>
-                  <Typography variant="body1" sx={{ fontWeight: 600, color: "#334155" }}>
-                    {leg.departureAirport}
-                  </Typography>
-                  <Typography variant="caption" sx={{ color: "#64748b" }}>
-                    {formatDate(leg.departureDateTime)}
-                  </Typography>
-                  {leg.carrierName && (
-                    <Typography variant="caption" sx={{ color: "#94a3b8", display: "block" }}>
-                      {leg.carrierName} {leg.flightNumber && `• ${leg.flightNumber}`}
-                    </Typography>
-                  )}
-                </Box>
-
-                <Box sx={{ flex: 2, display: "flex", flexDirection: "column", alignItems: "center", px: 2 }}>
-                  {leg.duration && (
-                    <Typography variant="caption" sx={{ color: "#94a3b8", mb: 0.5, fontWeight: 600 }}>
-                      {leg.duration}
-                    </Typography>
-                  )}
-                  <Box sx={{ width: "100%", height: "2px", bgcolor: "#e2e8f0", position: "relative" }}>
-                    <FlightTakeoffIcon sx={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", color: "#EF7722", bgcolor: "#ffffff", px: 0.5, fontSize: 24 }} />
-                  </Box>
-                  {trip.legs.length > 1 && (
-                    <Typography variant="caption" sx={{ color: "#94a3b8", mt: 0.5, fontSize: "0.65rem" }}>
-                      Leg {legIndex + 1}/{trip.legs.length}
-                    </Typography>
-                  )}
-                </Box>
-
-                <Box sx={{ flex: 5, textAlign: "right" }}>
-                  <Typography variant="h5" sx={{ fontWeight: 800, color: "#0f172a" }}>
-                    {formatTime12(leg.arrivalDateTime)}
-                  </Typography>
-                  <Typography variant="body1" sx={{ fontWeight: 600, color: "#334155" }}>
-                    {leg.arrivalAirport}
-                  </Typography>
-                  <Typography variant="caption" sx={{ color: "#64748b" }}>
-                    {formatDate(leg.arrivalDateTime)}
-                  </Typography>
-                </Box>
+          {selectedFlight.trips.map((trip: any, tripIndex: number) => (
+            <Box key={tripIndex} sx={{ mt: tripIndex > 0 ? 3 : 0 }}>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1, px: 1, py: 0.5, bgcolor: "#f8fafc", borderRadius: "8px" }}>
+                <FlightTakeoffIcon sx={{ fontSize: 16, color: "#EF7722", transform: tripIndex > 0 ? "rotate(180deg)" : "none" }} />
+                <Typography sx={{ fontSize: "0.8rem", fontWeight: 800, color: "#1e293b", textTransform: "uppercase" }}>
+                  {tripIndex === 0 ? "Departure" : "Return"} Flight • {trip.from} → {trip.to}
+                </Typography>
+                <Typography sx={{ fontSize: "0.7rem", color: "#64748b", fontWeight: 600, ml: "auto" }}>
+                  {trip.totalFlightDuration} • {trip.stops === 0 ? "Non-stop" : `${trip.stops} stop(s)`}
+                </Typography>
               </Box>
 
-              {/* Layover between legs */}
-              {leg.layoverAfter && legIndex < trip.legs.length - 1 && (
-                <Box sx={{
-                  display: "flex", alignItems: "center", justifyContent: "center", gap: 1,
-                  my: 1, py: 0.75, mx: "auto", maxWidth: "70%",
-                  borderRadius: "8px", bgcolor: "#FFF8E1", border: "1px dashed #FFCC80",
-                }}>
-                  <Typography sx={{ fontSize: "0.75rem", fontWeight: 600, color: "#E65100" }}>
-                    ✈ Layover: {leg.layoverAfter} in {leg.arrivalAirport}
-                  </Typography>
+              <Divider sx={{ my: 1.5 }} />
+
+              {/* ALL LEGS for this trip */}
+              {trip.legs.map((leg: any, legIndex: number) => (
+                <Box key={legIndex} sx={{ mb: legIndex < trip.legs.length - 1 ? 2 : 0 }}>
+                  <Box sx={{ display: "flex", width: "100%", alignItems: "center", mt: 1, mb: 0.5 }}>
+                    <Box sx={{ flex: 5 }}>
+                      <Typography sx={{ fontWeight: 900, fontSize: "1.1rem", color: "#0f172a", lineHeight: 1.1 }}>
+                        {formatTime12(leg.departureDateTime)}
+                      </Typography>
+                      <Typography sx={{ fontWeight: 700, fontSize: "0.85rem", color: "#334155" }}>
+                        {leg.departureAirport}
+                      </Typography>
+                      <Typography sx={{ fontSize: "0.75rem", color: "#64748b" }}>
+                        {formatDate(leg.departureDateTime)}
+                      </Typography>
+                      {leg.carrierName && (
+                        <Typography sx={{ fontSize: "0.7rem", color: "#94a3b8", display: "block" }}>
+                          {leg.carrierName} {leg.flightNumber && `• ${leg.flightNumber}`}
+                        </Typography>
+                      )}
+                    </Box>
+
+                    <Box sx={{ flex: 2, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", px: 1 }}>
+                      {leg.duration && (
+                        <Typography sx={{ fontSize: "0.65rem", color: "#94a3b8", fontWeight: 700, mb: 0.5 }}>
+                          {leg.duration}
+                        </Typography>
+                      )}
+                      <Box sx={{ width: "100%", height: "2px", bgcolor: "#e2e8f0", display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
+                        <FlightTakeoffIcon sx={{ 
+                          fontSize: 18, 
+                          color: "#EF7722", 
+                          bgcolor: "#ffffff", 
+                          px: 0.5, 
+                          zIndex: 1,
+                          position: "relative" // Maintain flow
+                        }} />
+                      </Box>
+                    </Box>
+
+                    <Box sx={{ flex: 5, textAlign: "right" }}>
+                      <Typography sx={{ fontWeight: 900, fontSize: "1.1rem", color: "#0f172a", lineHeight: 1.1 }}>
+                        {formatTime12(leg.arrivalDateTime)}
+                      </Typography>
+                      <Typography sx={{ fontWeight: 700, fontSize: "0.85rem", color: "#334155" }}>
+                        {leg.arrivalAirport}
+                      </Typography>
+                      <Typography sx={{ fontSize: "0.75rem", color: "#64748b" }}>
+                        {formatDate(leg.arrivalDateTime)}
+                      </Typography>
+                    </Box>
+                  </Box>
+
+                  {/* Layover between legs */}
+                  {leg.layoverAfter && legIndex < trip.legs.length - 1 && (
+                    <Box sx={{
+                      display: "flex", alignItems: "center", justifyContent: "center", gap: 1,
+                      my: 0.75, py: 0.5, mx: "auto", maxWidth: "80%",
+                      borderRadius: "6px", bgcolor: "#FFF8E1", border: "1px dashed #FFCC80",
+                    }}>
+                      <Typography sx={{ fontSize: "0.7rem", fontWeight: 700, color: "#E65100" }}>
+                        ✈ Layover: {leg.layoverAfter} in {leg.arrivalAirport}
+                      </Typography>
+                    </Box>
+                  )}
                 </Box>
-              )}
+              ))}
             </Box>
           ))}
         </Paper>
 
         {/* Passengers & Contact Info */}
-        <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, gap: 2 }}>
+        <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, gap: 1.5 }}>
           <Box sx={{ flex: { xs: "1 1 auto", md: "7" } }}>
             <Paper
               elevation={0}
               sx={{
-                p: { xs: 2, md: 2.5 },
-                borderRadius: "16px",
+                p: { xs: 1.5, md: 2 },
+                borderRadius: "14px",
                 border: "1px solid #e2e8f0",
                 bgcolor: "#ffffff",
                 height: "100%"
               }}
             >
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#0f172a", mb: 1.5 }}>
+              <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: "#0f172a", mb: 1 }}>
                 Passengers
               </Typography>
-              <Stack spacing={1}>
+              <Stack spacing={0.75}>
                 {passengers.slice(0, passengersCount).map((passenger, index) => (
-                  <Box key={index} sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", p: 1.5, bgcolor: "#f8fafc", borderRadius: "10px", border: "1px solid #f1f5f9" }}>
+                  <Box key={index} sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", p: 1, px: 1.5, bgcolor: "#f8fafc", borderRadius: "8px", border: "1px solid #f1f5f9" }}>
                     <Box>
-                      <Typography variant="body2" sx={{ fontWeight: 600, color: "#1e293b" }}>
+                      <Typography sx={{ fontWeight: 700, fontSize: "0.8rem", color: "#1e293b" }}>
                         {passenger.title} {passenger.firstName} {passenger.lastName}
                       </Typography>
-                      <Typography variant="caption" sx={{ color: "#64748b" }}>
+                      <Typography sx={{ fontSize: "0.7rem", color: "#64748b" }}>
                         {passenger.gender} • DOB: {formatDate(passenger.dob)}
                       </Typography>
                     </Box>
                     {passenger.passport && (
-                      <Typography variant="caption" sx={{ fontWeight: 500, color: "#475569", bgcolor: "#e2e8f0", px: 1, py: 0.5, borderRadius: "6px" }}>
+                      <Typography sx={{ fontWeight: 600, fontSize: "0.65rem", color: "#475569", bgcolor: "#e2e8f0", px: 0.75, py: 0.25, borderRadius: "4px" }}>
                         Passport: {passenger.passport}
                       </Typography>
                     )}
@@ -575,30 +588,30 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
             <Paper
               elevation={0}
               sx={{
-                p: { xs: 2, md: 2.5 },
-                borderRadius: "16px",
+                p: { xs: 1.5, md: 2 },
+                borderRadius: "14px",
                 border: "1px solid #e2e8f0",
                 bgcolor: "#ffffff",
                 height: "100%"
               }}
             >
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#0f172a", mb: 1.5 }}>
+              <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: "#0f172a", mb: 1 }}>
                 Contact Information
               </Typography>
-              <Stack spacing={1.5}>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                  <Box sx={{ width: 36, height: 36, borderRadius: "50%", bgcolor: "#fff3ec", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <EmailIcon sx={{ color: "#EF7722", fontSize: 18 }} />
+              <Stack spacing={1}>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                  <Box sx={{ width: 28, height: 28, borderRadius: "50%", bgcolor: "#fff3ec", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <EmailIcon sx={{ color: "#EF7722", fontSize: 14 }} />
                   </Box>
-                  <Typography variant="body2" sx={{ fontWeight: 500, color: "#334155", wordBreak: "break-all" }}>
+                  <Typography sx={{ fontWeight: 600, fontSize: "0.8rem", color: "#334155", wordBreak: "break-all" }}>
                     {contact.email}
                   </Typography>
                 </Box>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                  <Box sx={{ width: 36, height: 36, borderRadius: "50%", bgcolor: "#fff3ec", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <PhoneIcon sx={{ color: "#EF7722", fontSize: 18 }} />
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                  <Box sx={{ width: 28, height: 28, borderRadius: "50%", bgcolor: "#fff3ec", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <PhoneIcon sx={{ color: "#EF7722", fontSize: 14 }} />
                   </Box>
-                  <Typography variant="body2" sx={{ fontWeight: 500, color: "#334155" }}>
+                  <Typography sx={{ fontWeight: 600, fontSize: "0.8rem", color: "#334155" }}>
                     {contact.countryCode} {contact.phone}
                   </Typography>
                 </Box>
@@ -611,27 +624,27 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
         <Paper
           elevation={0}
           sx={{
-            p: { xs: 2, md: 2.5 },
-            borderRadius: "16px",
+            p: { xs: 1.5, md: 1.75 },
+            borderRadius: "14px",
             border: "1px solid #bae6fd",
             bgcolor: "#f0f9ff",
           }}
         >
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1.5 }}>
-            <InfoOutlinedIcon sx={{ color: "#0284c7", fontSize: 20 }} />
-            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#0369a1" }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, mb: 0.75 }}>
+            <InfoOutlinedIcon sx={{ color: "#0284c7", fontSize: 18 }} />
+            <Typography sx={{ fontWeight: 800, fontSize: "0.8rem", color: "#0369a1" }}>
               Important Information
             </Typography>
           </Box>
-          <Stack spacing={1.5}>
+          <Stack spacing={0.5}>
             {[
               "Arrive at the airport at least 2-3 hours before departure.",
               "Valid photo ID and passport are strictly required for check-in.",
               "By confirming, you agree to the airline's terms and conditions."
             ].map((text, idx) => (
-              <Box key={idx} sx={{ display: "flex", gap: 1.5, alignItems: "flex-start" }}>
-                <Box sx={{ width: 6, height: 6, borderRadius: "50%", bgcolor: "#38bdf8", mt: 1, flexShrink: 0 }} />
-                <Typography variant="body2" sx={{ color: "#0c4a6e", lineHeight: 1.5, fontWeight: 500 }}>
+              <Box key={idx} sx={{ display: "flex", gap: 1, alignItems: "flex-start" }}>
+                <Box sx={{ width: 4, height: 4, borderRadius: "50%", bgcolor: "#38bdf8", mt: 0.85, flexShrink: 0 }} />
+                <Typography sx={{ color: "#0c4a6e", lineHeight: 1.35, fontWeight: 500, fontSize: "0.75rem" }}>
                   {text}
                 </Typography>
               </Box>
@@ -647,11 +660,12 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
           bottom: 0,
           left: 0,
           right: 0,
-          bgcolor: "rgba(255, 255, 255, 0.85)",
+          bgcolor: "rgba(255, 255, 255, 0.9)",
           backdropFilter: "blur(12px)",
           borderTop: "1px solid #e2e8f0",
           boxShadow: "0 -4px 20px rgba(0,0,0,0.05)",
-          p: { xs: 2, md: 3 },
+          p: { xs: 1.5, md: 2 },
+          minHeight: 64,
           zIndex: 1000,
           display: "flex",
           justifyContent: "space-between",
@@ -659,25 +673,27 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
         }}
       >
         <Box sx={{ display: "flex", flexDirection: "column" }}>
-          <Typography variant="caption" sx={{ color: "#64748b", fontWeight: 500 }}>Total amount</Typography>
-          <Typography variant="h6" sx={{ fontWeight: 800, color: "#0f172a", lineHeight: 1 }}>
+          <Typography sx={{ fontSize: "0.65rem", color: "#64748b", fontWeight: 700, textTransform: "uppercase" }}>Total amount</Typography>
+          <Typography sx={{ fontWeight: 900, fontSize: "1.25rem", color: "#0f172a", lineHeight: 1 }}>
             {selectedFlight.currencyCode} {selectedFlight.totalPrice}
           </Typography>
         </Box>
 
-        <Stack direction="row" spacing={2}>
+        <Stack direction="row" spacing={1.5}>
           <Button
             variant="outlined"
             onClick={onBack}
             disabled={isProcessing}
             sx={{
               textTransform: "none",
-              borderRadius: "12px",
-              px: { xs: 2, md: 4 },
-              fontWeight: 600,
-              borderColor: "#cbd5e1",
+              borderRadius: "10px",
+              px: { xs: 2, md: 3 },
+              py: 0.75,
+              fontWeight: 700,
+              fontSize: "0.85rem",
+              borderColor: "#e2e8f0",
               color: "#475569",
-              "&:hover": { borderColor: "#94a3b8", bgcolor: "#f8fafc" },
+              "&:hover": { borderColor: "#cbd5e1", bgcolor: "#f8fafc" },
             }}
           >
             Back
@@ -686,14 +702,16 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ onBack }: Boo
             variant="contained"
             onClick={handleConfirmBooking}
             disabled={isProcessing}
-            startIcon={isProcessing ? <CircularProgress size={20} color="inherit" /> : <CheckCircleIcon />}
+            startIcon={isProcessing ? <CircularProgress size={16} color="inherit" /> : <CheckCircleIcon sx={{ fontSize: 18 }} />}
             sx={{
               bgcolor: "#EF7722",
               "&:hover": { bgcolor: "#D65A0A", boxShadow: "0 4px 12px rgba(239, 119, 34, 0.3)" },
               textTransform: "none",
-              borderRadius: "12px",
+              borderRadius: "10px",
               px: { xs: 3, md: 4 },
-              fontWeight: 700,
+              py: 0.75,
+              fontWeight: 800,
+              fontSize: "0.85rem",
               boxShadow: "0 4px 14px rgba(239, 119, 34, 0.2)",
             }}
           >
