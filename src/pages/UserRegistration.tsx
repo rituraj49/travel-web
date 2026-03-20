@@ -43,7 +43,7 @@ function UserRegistration() {
     const checkUserExists = async () => {
         try {
             const res = await user.userExists();
-            console.log('useprofiler exists res', res)
+            // console.log('useprofiler exists res', res)
             if (res.data == false) {
                 setShowRegistrationForm(true);
             } else {
@@ -55,8 +55,10 @@ function UserRegistration() {
     }
 
     useEffect(() => {
-        if (initialized) {
+        if (initialized && keycloak?.authenticated) {
             checkUserExists();
+        } else if (initialized && !keycloak?.authenticated) {
+            navigate("/");
         }
     }, [initialized]);
 

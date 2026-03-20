@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { flights, locations } from "../../config/api/endpoints";
-import type { FlightSearchApiParams } from "../../types/flightTypes";
+import type { FlightSearchApiParams, MultiCityFlightSearchApiParams } from "../../types/flightTypes";
 
 interface FlightSearchParams {
     from: string;
@@ -120,6 +120,21 @@ export const searchFlights = createAsyncThunk(
     }
 );
 
+export const searchMulticityFlights = createAsyncThunk(
+    "flights/multicity",
+    async (params: MultiCityFlightSearchApiParams, { rejectWithValue }) => {
+        try {
+            console.log("multicity ssearch api called")
+            const response = await flights.multicitySearch(params);
+            console.log("response multi: ", response)
+            return response.data;
+        } catch (err: any) {
+            console.error('failed to search flights from slice: ', err)
+            return rejectWithValue(err.response?.data || "Failed to search flights");
+        }
+    }
+);
+
 const flightSearchSlice = createSlice({
     name: "flightSearch",
     initialState,
@@ -200,6 +215,18 @@ const flightSearchSlice = createSlice({
                 state.onwardFlights = action.payload;
             })
             .addCase(searchFlights.rejected, (state, action) => {
+                state.loading = false;
+                state.error = (action.payload as string) || "failed to search flights";
+            })
+            .addCase(searchMulticityFlights.pending, (state, action) => {
+                state.loading = true;
+                state.error = null;
+            })
+            .addCase(searchMulticityFlights.fulfilled, (state, action) => {
+                state.loading = false;
+                state.onwardFlights = action.payload;
+            })
+            .addCase(searchMulticityFlights.rejected, (state, action) => {
                 state.loading = false;
                 state.error = (action.payload as string) || "failed to search flights";
             })

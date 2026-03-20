@@ -1,5 +1,5 @@
 import type { ActivitySearchParams, UserRegister } from "../../types/activityTypes"
-import type { FlightOrderParams, FlightPricingParams, FlightSearchApiParams, PaymentInitiateRequest } from "../../types/flightTypes"
+import type { FlightOrderParams, FlightPricingParams, FlightSearchApiParams, MultiCityFlightSearchApiParams, PaymentInitiateRequest } from "../../types/flightTypes"
 import axiosInstance from "./axios.config"
 
 export const locations = {
@@ -11,6 +11,9 @@ export const locations = {
 export const flights = {
     search: (params: FlightSearchApiParams) => {
         return axiosInstance.get("flights/search", { params });
+    },
+    multicitySearch: (params: MultiCityFlightSearchApiParams) => {
+        return axiosInstance.post("flights/search", params);
     },
     confirmPrice: (params: FlightPricingParams) => {
         return axiosInstance.get("flights/price", { params });

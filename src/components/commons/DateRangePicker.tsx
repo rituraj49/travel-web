@@ -77,7 +77,7 @@ export default function DateRangePicker(
                 sx={{
                     bgcolor: isSelectedStart || isSelectedEnd ? "primary.main" : inRange ? "primary.light" : undefined,
                     color: isSelectedStart || isSelectedEnd ? "white" : undefined,
-                    borderRadius: isSelectedStart || isSelectedEnd ? "50%" : 0,
+                    borderRadius: "50%",
                 }}
             />
         );
@@ -130,6 +130,7 @@ export default function DateRangePicker(
                 <DateCalendar
                     onChange={handleSelectDate}
                     slots={{ day: renderDay }}
+                    disablePast
                 />
             </Popover>
         </>

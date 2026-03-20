@@ -89,12 +89,75 @@ const Navbar: React.FC = () => {
           <Box sx={{ display: 'flex', justifyContent: 'center', mb: 1 }}>
             <LanguageCurrencySelector isTransparent={false} />
           </Box>
-          <Button onClick={handleLoginLogout} variant="text" fullWidth sx={{ py: 1.5, fontSize: '16px', fontWeight: 500, border: 'none' }}>
-            {t("navbar.signIn")}
-          </Button>
-          <Button onClick={handleSignup} variant="contained" fullWidth sx={{ py: 1.5, fontSize: '16px', fontWeight: 500, border: 'none' }}>
-            {t("navbar.signUp")}
-          </Button>
+          <Button onClick={() => {
+            if (!keycloak?.authenticated) {
+              console.log("not auth...");
+            } else {
+              console.log("auth true...");
+            }
+          }}>kc</Button>
+          {
+            !keycloak?.authenticated ? (
+              <>
+                <Button onClick={handleLoginLogout} variant="text" fullWidth sx={{ py: 1.5, fontSize: '16px', fontWeight: 500, border: 'none' }}>
+                  {t("navbar.signIn")}
+                </Button>
+                <Button onClick={handleSignup} variant="contained" fullWidth sx={{ py: 1.5, fontSize: '16px', fontWeight: 500, border: 'none' }}>
+                  {t("navbar.signUp")}
+                </Button>
+              </>
+            ) : (
+              <Stack direction="row" spacing={2} alignItems="center">
+                <Typography variant="body2" sx={{ fontWeight: 600, color: theme.palette.text.primary }}>
+                  {t("navbar.welcome")}, &nbsp;
+                  <Box component="span" onClick={() => navigate("/profile")} sx={{
+                    color: theme.palette.primary.main,
+                    // fontWeight: 850,
+                    border: 'none',
+                    background: 'none',
+                    cursor: 'pointer',
+                  }}>
+                    <Typography variant="button" component="span" sx={{ fontWeight: 700, textDecoration: 'underline' }}>
+                      {keycloak?.tokenParsed?.name || t("navbar.guest")}
+                    </Typography>
+                    <IconButton
+                      sx={{
+                        bgcolor: "#EF7722",
+                        color: "white",
+                        width: 30,
+                        height: 30,
+                        ml: 1,
+                        borderRadius: "100px",
+                        "&:hover": {
+                          bgcolor: "#d65a0a",
+                          transform: "scale(1.05) rotate(10deg)"
+                        },
+                        transition: "all 0.3s ease"
+                      }}
+                    >
+                      <PersonTwoTone />
+                    </IconButton>
+                  </Box>
+                </Typography>
+                <Button
+                  variant="outlined"
+                  onClick={handleLoginLogout}
+                  sx={{
+                    borderRadius: '100px',
+                    textTransform: 'none',
+                    borderWidth: '2px',
+                    px: 3,
+                    color: "#0f172a",
+                    borderColor: theme.palette.divider,
+                    bgcolor: theme.palette.primary.main,
+                    '&:hover': { borderWidth: '2px', borderColor: theme.palette.primary.main, bgcolor: theme.palette.action.hover }
+                  }}
+                >
+                  {t("navbar.signOut")}
+                </Button>
+              </Stack>
+            )}
+
         </Stack>
       </Box>
     </Box>

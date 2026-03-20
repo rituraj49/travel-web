@@ -194,3 +194,20 @@ export interface PaymentInitiateRequest {
     bookingType: string;
     bookingRequest: any;
 }
+
+export type MultiCityFlightApiSegment = {
+    id: number,
+    from: string,
+    to: string,
+    departureDate: Date | string,
+    cabin: string
+}
+
+export type MultiCityFlightSearchApiParams = {
+    currencyCode: string,
+    tripDetails: MultiCityFlightApiSegment[],
+    adults: string,
+    children: string,
+    infants: string,
+    maxCount: string,
+}
